@@ -1,0 +1,57 @@
+import NavBar from "../components/shared/NavBar";
+import { FONTS, GRADIENTS } from "../uiconstants/constants";
+import dash from "../assets/Admin icon.png";
+import logout from "../assets/logout.png";
+import { Outlet, useNavigate } from "react-router-dom";
+import Cards from "../components/Cards/Cards";
+const LogoutButton = () => {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    navigate("/logout");
+  };
+
+  return (
+    <button
+      onClick={handleLogout}
+      className="flex items-center gap-2 bg-white/20 px-4 py-2 rounded-lg text-white hover:bg-white/30 transition"
+    >
+      <img src={logout} alt="Logout" className="h-4 w-4" />
+      <span className="text-sm">Logout</span>
+    </button>
+  );
+};
+
+const MainLayout = () => {
+  return (
+    <>
+      <div
+        style={{ ...FONTS.header, background: GRADIENTS.primary }}
+        className="flex items-center justify-between px-8 py-6 scrollbar-hide"
+      >
+        <div className="flex items-center gap-4">
+          <div className="bg-white/20 h-14 w-14 rounded-xl flex items-center justify-center">
+            <img src={dash} alt="Dashboard" className="h-7 w-7" />
+          </div>
+
+          <div>
+            <h1 className="text-white text-xl font-semibold">
+              Admin Dashboard
+            </h1>
+            <p className="text-white/80 text-sm">
+              Complete Library Management System
+            </p>
+          </div>
+        </div>
+        <LogoutButton />
+      </div>
+      <Cards/>
+      <NavBar />
+      <div className="ml-3 mt-4">
+        <Outlet />
+      </div>
+    </>
+  );
+};
+
+export default MainLayout;

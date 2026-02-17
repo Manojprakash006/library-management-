@@ -1,0 +1,129 @@
+import { X } from "lucide-react";
+import add from "../../../assets/addnew.png";
+
+interface AddNewMemberModalProps {
+  onClose: () => void;
+}
+
+const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      
+      <div className="w-full max-w-3xl rounded-3xl bg-white p-6 shadow-lg 
+                      max-h-[90vh] overflow-y-auto scrollbar-hide">
+
+        <div className="flex items-center justify-between pb-3">
+          <div className="flex gap-4">
+            <div className="bg-[#4F39F6] w-9 h-9 rounded-xl flex items-center justify-center">
+              <img src={add} alt="" className="h-5 w-5" />
+            </div>
+
+            <div>
+              <h2 className="text-lg font-semibold text-gray-900">
+                Add New Member
+              </h2>
+              <p className="text-sm text-gray-500">
+                Add a new member to the library
+              </p>
+            </div>
+          </div>
+
+          <button onClick={onClose}>
+            <X className="h-5 w-5 text-gray-500" />
+          </button>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <div className="md:col-span-2">
+            <label className="text-sm font-medium">
+              Member ID <span className="text-red-500">*</span>
+            </label>
+            <input
+              value="MEM1769253404998"
+              disabled
+              className="mt-1 w-full rounded-lg bg-[#F3F3F5] px-4 py-3 text-sm"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label className="text-sm font-medium">
+              Full Name <span className="text-red-500">*</span>
+            </label>
+            <input
+              placeholder="Enter full name"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium">
+              Email <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="email"
+              placeholder="member@example.com"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium">
+              Phone Number <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="tel"
+              placeholder="1234567890"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label className="text-sm font-medium">
+              Address
+            </label>
+            <input
+              placeholder="Enter full address"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="text-sm font-medium">
+              Default Password
+            </label>
+            <input
+              value="member123"
+              disabled
+              className="mt-1 w-full rounded-lg bg-[#F3F3F5] px-4 py-3 text-sm"
+            />
+            <p className="text-xs text-gray-400 mt-1">
+              Member can change this password after first login
+            </p>
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="text-sm font-medium">
+              Membership Date
+            </label>
+            <input
+              type="date"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-col sm:flex-row justify-end gap-3">
+          <button
+            onClick={onClose}
+            className="rounded-lg border border-[#0000001A] px-4 py-2 text-sm w-full sm:w-auto"
+          >
+            Cancel
+          </button>
+
+          <button className="rounded-lg bg-[#4F39F6] px-4 py-2 text-sm text-white w-full sm:w-auto">
+            Add Member
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AddNewMemberModal;

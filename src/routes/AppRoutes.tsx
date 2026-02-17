@@ -1,0 +1,37 @@
+import { Route, Routes } from "react-router-dom"
+import MainLayout from "../layout/MainLayout"
+import Logout from "../pages/Profile/Logout"
+import OverView from "../pages/Dashboard/OverView"
+import Books from "../pages/Books/Books"
+import Members from "../pages/Members/Members"
+import StaffManagement from "../pages/Staff/StaffManagement"
+import IssuedBooks from "../pages/Issued/IssuedBooks"
+import BooksRequest from "../pages/Requests/BooksRequest"
+import RackWiseManagement from "../pages/Racks/RackWiseManagement"
+import Reports from "../pages/Reports/Reports"
+import System from "../pages/System/System"
+import Login from "../pages/Profile/Login"
+
+const AppRoutes = () => {
+  return (
+   <>
+   <Routes>
+      <Route path="/" element={<MainLayout />}>
+        <Route index element={<OverView />} />
+        <Route path="books" element={<Books />} />
+        <Route path="members" element={<Members />} />
+        <Route path="staff" element={<StaffManagement />} />
+        <Route path="issued" element={<IssuedBooks />} />
+        <Route path="requests" element={<BooksRequest />} />
+        <Route path="racks" element={<RackWiseManagement />} />
+        <Route path="reports" element={<Reports />} />
+        <Route path="system" element={<System />} />
+        <Route path="logout" element={<Logout />} />
+      </Route>
+      <Route path="login" element={<Login/>} />
+    </Routes>
+   </>
+  )
+}
+
+export default AppRoutes
