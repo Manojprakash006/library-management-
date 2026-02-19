@@ -15,6 +15,7 @@ type IssueRecord = {
   dueDate: string;
   type: string;
   status: string;
+
 };
 
 type CurrentIssue = {
@@ -95,8 +96,7 @@ export default function Books() {
           placeholder="Search books by title, author, ISBN..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full md:w-96 rounded-lg bg-gray-100 px-4 py-2 text-sm outline-none"
-        />
+          className="w-full md:w-96 rounded-lg bg-gray-100 px-4 py-2 text-sm outline-none"/>
 
         <div className="flex gap-3">
           <button
@@ -172,8 +172,7 @@ export default function Books() {
                       book.status === "Available"
                         ? "bg-[#00C950]"
                         : "bg-[#FB2C36]"
-                    }`}
-                  >
+                    }`}>
                     {book.status}
                   </span>
                 </td>
@@ -222,11 +221,8 @@ export default function Books() {
           book={selectedBook}
           onClose={() => {
             setShowViewModal(false);
-            setSelectedBook(null);
-          }}
-        />
+            setSelectedBook(null);}}/>
       )}
-
       {showEditModel && selectedBook && (
         <EditNewBookModal
           book={selectedBook}
