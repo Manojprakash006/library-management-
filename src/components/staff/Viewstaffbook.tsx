@@ -2,221 +2,168 @@ import React from "react";
 
 import email from "../../assets/email.png";
 import phone from "../../assets/phone.png";
-import date from "../../assets/dateblue.png";
-import bookImg from "../../assets/open book.png";
-import user from "../../assets/userblue.png";
-import deletered from "../../assets/overdue.png";
+// import date from "../../assets/dateblue.png";
+// import user from "../../assets/userblue.png";
+import location from "../../assets/viewstaff/Icon (8).png"
+import department from"../../assets/viewstaff/Icon (1).png";
+import qualification from"../../assets/viewstaff/Icon (2).png";
+import shift from "../../assets/viewstaff/Icon (3).png";
+import role from "../../assets/viewstaff/Icon (4).png";
+import date from "../../assets/viewstaff/Icon (5).png";
+import active from "../../assets/viewstaff/Icon (6).png";
+import status from "../../assets/viewstaff/Icon (7).png";
 
-export type IssuedBook = {
-  id: number;
-  title: string;
-  author: string;
-  rack: string;
-  issueDate: string;
-  dueDate: string;
-  issueType: "Take Home" | "In Library";
-  status: "Active" | "Returned";
-};
-
-export type Member = {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  joined: string;
-  memberId?: string;
-  issuedBooks?: IssuedBook[];
-};
-
-type ViewMemberModalProps = {
-  member: Member;
+type ViewstaffbookProps = {
   onClose: () => void;
-  finePerDay?: number;
 };
 
-const FINE_PER_DAY = 5;
-
-function daysBetween(dateStr: string): number {
-  const due = new Date(dateStr);
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  due.setHours(0, 0, 0, 0);
-  return Math.floor((now.getTime() - due.getTime()) / (1000 * 60 * 60 * 24));
-}
-
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-function fineFor(book: IssuedBook, rate: number): number {
-  const days = daysBetween(book.dueDate);
-  return days > 0 ? days * rate : 0;
-}
-
-const InfoRow = ({
-  icon,
-  label,
-  value,
-}: {
-  icon: string;
-  label: string;
-  value: string;
-}) => (
-  <div className="flex flex-col gap-1">
-    <span className="flex items-center gap-2 text-[11px] text-gray-400 uppercase">
-      <img src={icon} className="h-4 w-4" />
-      {label}
-    </span>
-    <span className="text-sm font-semibold text-gray-900 pl-6">{value}</span>
-  </div>
-);
-
-const StatCard = ({
-  value,
-  label,
-  color,
-}: {
-  value: string | number;
-  label: string;
-  color: string;
-}) => (
-  <div className="flex-1 flex flex-col items-center justify-center py-3 bg-gray-50 rounded-xl border">
-    <span className={`text-xl font-bold ${color}`}>{value}</span>
-    <span className="text-[11px] text-gray-400">{label}</span>
-  </div>
-);
-
-const Viewstaffbook: React.FC<ViewMemberModalProps> = ({
-  member,
-  onClose,
-  finePerDay = FINE_PER_DAY,
-}) => {
-  const books = member.issuedBooks?.filter((b) => b.status === "Active") || [];
-
-  const atHome = books.filter((b) => b.issueType === "Take Home").length;
-  const totalFine = books.reduce((sum, b) => sum + fineFor(b, finePerDay), 0);
-
+const Viewstaffbook: React.FC<ViewstaffbookProps> = ({ onClose }) => {
   return (
-    <div
-      className="fixed inset-0 bg-black/40 flex justify-center items-center z-50"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+    <div className=" fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-1">
 
+      <div className="w-full max-w-3xl rounded-3xl bg-white p-1 shadow-lg 
+                      max-h-[90vh] overflow-y-auto scrollbar-hide">
         {/* Header */}
-        <div className="flex items-center gap-3 px-5 py-4 border-b">
-          <img src={user} className="w-10 h-10" />
-          <div className="flex-1">
-            <p className="font-bold">Member Details</p>
-            <p className="text-xs text-gray-400">
-              Complete information about member
-            </p>
+        <div className="flex items-center gap-3 px-5 py-4 ">
+          <div className="h-10 w-10 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold">
+            JS
           </div>
-          <button onClick={onClose} className="text-gray-500 text-xl">✕</button>
+
+          <div className="flex-1">
+            <p className="font-bold">John Smith</p>
+            <p className="text-xs text-gray-400">STAFF001</p>
+            <span className="bg-black text-white px-2 py-1 rounded-full text-xs">
+              ACTIVE
+            </span>
+          </div>
+
+          <button onClick={onClose} className="text-xl">✕</button>
         </div>
 
-        <div className="px-5 py-5 space-y-4">
+        <div className="p-4 space-y-4">
 
-          {/* Member Info */}
-          <div className="bg-[#F5F3FF] p-4 rounded-xl grid grid-cols-2 gap-4 border">
-            <InfoRow icon={user} label="Member Name" value={member.name} />
-            <InfoRow icon={user} label="Member ID" value={member.memberId || String(member.id)} />
-            <InfoRow icon={email} label="Email" value={member.email} />
-            <InfoRow icon={phone} label="Phone" value={member.phone} />
-            <InfoRow icon={date} label="Member Since" value={member.joined} />
+          {/* Contact Information */}
+          <div className="border border-gray-300 rounded-xl p-4">
+            <p className="font-semibold mb-3">Contact Information</p>
+
+            <div className="grid grid-cols-2 gap-4 text-sm">
+
+              <div>
+                <img src={email} alt="email" className="h-4 w-4 mb-1" />
+                <p className="text-gray-400 text-xs">Email Address</p>
+                <p>john.smith@library.com</p>
+              </div>
+
+              <div>
+                <img src={phone} alt="phone" className="h-4 w-4 mb-1" />
+                <p className="text-gray-400 text-xs">Phone Number</p>
+                <p>+91-9876543220</p>
+              </div>
+
+              <div>
+                <img src={location} alt="address" className=" h-4 w-4 mb-1" />
+                <p className="text-gray-400 text-xs">Address</p>
+                <p>123 Library Street, Bangalore</p>
+              </div>
+
+              <div>
+                <img src={phone} alt="emergency" className="h-4 w-4 mb-1" />
+                <p className="text-gray-400 text-xs">Emergency Contact</p>
+                <p>+91-9876543221</p>
+              </div>
+
+            </div>
           </div>
 
-          {/* Stats */}
-          <div className="flex gap-3">
-            <StatCard value={books.length} label="Books Held" color="text-blue-600" />
-            <StatCard value={atHome} label="At Home" color="text-orange-500" />
-            <StatCard value={`₹${totalFine}`} label="Total Fines" color="text-red-500" />
+          {/* Professional Details */}
+          <div className="border border-gray-300 rounded-xl p-4">
+            <p className="font-semibold mb-3">Professional Details</p>
+
+            <div className="grid grid-cols-2 gap-4 text-sm">
+
+              <div>
+                <img src={department} alt="department" className="h-4 w-4 mb-1" />
+                <p className="text-gray-400 text-xs">Department</p>
+                <p>Technical Services</p>
+              </div>
+
+              <div>
+                <img src={qualification} alt="qualification" className="h-4 w-4 mb-1" />
+                <p className="text-gray-400 text-xs">Qualification</p>
+                <p>Master of Information Science</p>
+              </div>
+
+              <div>
+                <img src={shift} alt="shift" className="h-4 w-4 mb-1" />
+                <p className="text-gray-400 text-xs">Shift</p>
+                <p>Evening</p>
+              </div>
+
+              <div>
+                <img src={role} alt="role" className="h-4 w-4 mb-1" />
+                <p className="text-gray-400 text-xs">Role</p>
+                <span className="border border-gray-300 px-2 py-1 rounded-full text-xs">
+                  Staff
+                </span>
+              </div>
+
+            </div>
           </div>
 
-          {/* Books */}
-          {books.length > 0 && (
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <img src={bookImg} className="h-4 w-4" />
-                <p className="font-semibold text-sm">Books Currently Held</p>
+          {/* Employment Status */}
+          <div className=" border border-gray-300 rounded-xl p-4">
+            <p className="font-semibold mb-3">Employment Status</p>
+
+            <div className="grid grid-cols-3 gap-4 text-sm text-center">
+
+              <div>
+                <img src={date} alt="join date" className="h-4 w-4 mx-auto mb-1" />
+                <p className="text-gray-400 text-xs">Join Date</p>
+                <p>15 Jan 2023</p>
+                <p className="text-xs text-gray-400">1108 days (3 years)</p>
               </div>
 
-              <div className="flex flex-col gap-3">
-                {books.map((book) => {
-                  const overdueDays = daysBetween(book.dueDate);
-                  const isOverdue = overdueDays > 0;
-                  const bookFine = fineFor(book, finePerDay);
+              <div>
+                <img src={active} alt="last active" className="h-4 w-4 mx-auto mb-1" />
+                <p className="text-gray-400 text-xs">Last Active</p>
+                <p>27 Jan 2026</p>
+                <span className="bg-black text-white px-2 py-1 rounded-full text-xs">
+                  Active Today
+                </span>
+              </div>
 
-                  return (
-                    <div
-                      key={book.id}
-                      className={`p-3 rounded-xl border ${
-                        isOverdue ? "bg-red-50 border-red-200" : "bg-gray-50"
-                      }`}
-                    >
-                      <p className="font-semibold">{book.title}</p>
-                      <p className="text-xs text-gray-500">{book.author}</p>
+              <div>
+                <img src={status} alt="status" className="h-4 w-4 mx-auto mb-1" />
+                <p className="text-gray-400 text-xs">Status</p>
+                <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">
+                  Active Employee
+                </span>
+              </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-xs mt-2">
-                        <div>
-                          Issue Date<br />
-                          <b>{formatDate(book.issueDate)}</b>
-                        </div>
-                        <div>
-                          Due Date<br />
-                          <b className={isOverdue ? "text-red-500" : ""}>
-                            {formatDate(book.dueDate)}
-                          </b>
-                        </div>
-                        <div>
-                          Issue Type<br />
-                          <b>{book.issueType}</b>
-                        </div>
-                        <div>
-                          Status<br />
-                          <b className={isOverdue ? "text-red-500" : "text-green-600"}>
-                            {isOverdue ? `${overdueDays} days overdue` : "Active"}
-                          </b>
-                        </div>
-                      </div>
+            </div>
+          </div>
 
-                      {isOverdue && (
-                        <div className="mt-2 bg-red-100 px-3 py-1 rounded text-xs flex justify-between">
-                          <span>Fine:</span>
-                          <span>₹{bookFine}</span>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+          {/* Activity Summary */}
+          <div className="bg-[#F5F6FF] border border-gray-300 rounded-xl p-4">
+            <p className="font-semibold mb-3">Activity Summary</p>
+
+            <div className="grid grid-cols-3 text-center">
+              <div>
+                <p className="text-blue-600 text-xl font-bold">36</p>
+                <p className="text-xs text-gray-400">Months</p>
+              </div>
+
+              <div>
+                <p className="text-purple-600 text-xl font-bold">Active</p>
+                <p className="text-xs text-gray-400">Status</p>
+              </div>
+
+              <div>
+                <p className="text-pink-600 text-xl font-bold">M</p>
+                <p className="text-xs text-gray-400">Shift</p>
               </div>
             </div>
-          )}
-
-          {/* No Books */}
-          {books.length === 0 && (
-            <div className="bg-green-50 border border-green-200 p-3 rounded-xl">
-              <p className="font-semibold text-green-700">No Active Issues</p>
-              <p className="text-xs text-green-500">
-                This member has no books currently checked out.
-              </p>
-            </div>
-          )}
-
-          {/* Total Fine */}
-          {totalFine > 0 && (
-            <div className="flex justify-between bg-red-50 border border-red-200 p-3 rounded-xl">
-              <div className="flex gap-2 items-center text-red-600 font-semibold">
-                <img src={deletered} className="h-4 w-4" />
-                Total Outstanding Fine
-              </div>
-              <span className="font-bold text-red-700">₹{totalFine}</span>
-            </div>
-          )}
+          </div>
 
         </div>
       </div>

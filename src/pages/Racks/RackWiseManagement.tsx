@@ -1,180 +1,137 @@
-// const RackWiseManagement = () => {
-//   return (
-//     <div>RackWiseManagement</div>
-//   )
-// }
+import React, { useState } from "react";
+import { FONTS } from "../../uiconstants/constants";
+import location from "../../assets/locationblack.png";
+import RackDetails from "../../components/rack/Rackdetail";
+const racks = [
+  {
+    id: "Rack 01",
+    location: "Main Hall",
+    books: 2,
+    available: 2,
+    issued: 0,
+    capacity: 50,
+    recentBooks: ["The Great Gatsby", "To Kill a Mockingbird"],
+  },
+  {
+    id: "Rack 02",
+    location: "Main Hall",
+    books: 2,
+    available: 2,
+    issued: 0,
+    capacity: 50,
+    recentBooks: ["Sapiens", "Educated"],
+  },
+  {
+    id: "Rack 03",
+    location: "Main Hall",
+    books: 2,
+    available: 2,
+    issued: 0,
+    capacity: 50,
+    recentBooks: ["Sapiens", "Educated"],
+  },
+  {
+    id: "Rack 04",
+    location: "Main Hall",
+    books: 2,
+    available: 2,
+    issued: 0,
+    capacity: 50,
+    recentBooks: ["Sapiens", "Educated"],
+  },
+];
 
-// export default RackWiseManagement
-
-import { X } from "lucide-react";
-import add from "../../assets/addnew.png";
-
-interface AddStaffModalProps {
-  onClose: () => void;
-}
-
-const RackWiseManagement: React.FC<AddStaffModalProps> = ({ onClose }) => {
+const RackWiseBookManagement = () => {
+  const [showrackdetails,setrackdetails]=useState(false);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div className="p-6 bg-white">
+      {/* Title */}
+      <div className="flex justify-between items-center mb-4">
+        <h2 style={{ ...FONTS.model.header }}>
+          Rack-Wise Book Management
+        </h2>
 
-      <div className="w-full max-w-3xl rounded-3xl bg-white p-6 shadow-lg 
-                      max-h-[90vh] overflow-y-auto scrollbar-hide">
-
-        {/* Header */}
-        <div className="flex items-center justify-between pb-3">
-          <div className="flex gap-4">
-            <div className="bg-[#4F39F6] w-9 h-9 rounded-xl flex items-center justify-center">
-              <img src={add} alt="" className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900">
-                Add Staff
-              </h2>
-              <p className="text-sm text-gray-500">
-                Fill in the details below to add a new staff member to the system.
-              </p>
-            </div>
-          </div>
-
-          <button onClick={onClose}>
-            <X className="h-5 w-5 text-gray-500" />
-          </button>
-        </div>
-
-        {/* Basic Information */}
-        <h3 className="mt-4 font-semibold text-sm">Basic Information</h3>
-
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-
-          <div>
-            <label className="text-sm font-medium">
-              Full Name <span className="text-red-500">*</span>
-            </label>
-            <input
-              placeholder="Enter full name"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="text-sm font-medium">
-              Email <span className="text-red-500">*</span>
-            </label>
-            <input
-              placeholder="staff@example.com"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="text-sm font-medium">
-              Phone <span className="text-red-500">*</span>
-            </label>
-            <input
-              placeholder="1234567890"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="text-sm font-medium">
-              Password <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="password"
-              placeholder="Minimum 6 characters"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
-          </div>
-
-        </div>
-
-        {/* Work Information */}
-        <h3 className="mt-6 font-semibold text-sm">Work Information</h3>
-
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
-
-          <div>
-            <label className="text-sm font-medium">
-              Department <span className="text-red-500">*</span>
-            </label>
-            <select className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm">
-              <option>Select department</option>
-              <option>Cataloging</option>
-              <option>Reference Services</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="text-sm font-medium">
-              Shift <span className="text-red-500">*</span>
-            </label>
-            <select className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm">
-              <option>Morning (8 AM - 2 PM)</option>
-              <option>Afternoon (2 PM - 8 PM)</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="text-sm font-medium">Status</label>
-            <select className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm">
-              <option>Active</option>
-              <option>Inactive</option>
-            </select>
-          </div>
-
-          <div className="md:col-span-3">
-            <label className="text-sm font-medium">Qualification</label>
-            <input
-              placeholder="e.g., Bachelor's in Library Science"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
-          </div>
-
-        </div>
-
-        {/* Additional Information */}
-        <h3 className="mt-6 font-semibold text-sm">Additional Information</h3>
-
-        <div className="mt-4 space-y-4">
-
-          <div>
-            <label className="text-sm font-medium">Address</label>
-            <input
-              placeholder="Enter complete address"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="text-sm font-medium">Emergency Contact</label>
-            <input
-              placeholder="Name and phone number"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
-          </div>
-
-        </div>
-
-        {/* Buttons */}
-        <div className="mt-6 flex flex-col sm:flex-row justify-end gap-3">
-
-          <button
-            onClick={onClose}
-            className="rounded-lg border border-[#0000001A] px-4 py-2 text-sm w-full sm:w-auto"
-          >
-            Cancel
-          </button>
-
-          <button className="rounded-lg bg-[#4F39F6] px-4 py-2 text-sm text-white flex items-center justify-center gap-2 w-full sm:w-auto">
-            Add Staff Member
-          </button>
-
-        </div>
-
+        <button className="bg-black text-white px-4 py-2 rounded-lg text-sm">
+          + Issue Book
+        </button>
       </div>
+
+      {/* Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 py-5 gap-6">
+        {racks.map((rack, index) => (
+          <div
+            key={index}
+            className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+          >
+            {/* Header */}
+            <div className="flex justify-between items-center bg-blue-50 p-3 rounded-lg mb-4">
+              <div className="flex items-center gap-2">
+                <img src={location} alt="location" className="w-5 h-5" />
+                <div>
+                  <p className="font-semibold">{rack.id}</p>
+                  <p className="text-sm text-gray-500">{rack.location}</p>
+                </div>
+              </div>
+
+              <span className="text-sm border border-gray-200 px-3 py-1 rounded-full"
+                          onClick={() => setrackdetails(true)}
+>
+                {rack.books} books
+              </span>
+            </div>
+
+            {/* Stats */}
+            <div className="space-y-2 text-sm text-gray-500 mb-4">
+              <div className="flex justify-between">
+                <p>Available:</p>
+                <p className="text-green-600 font-semibold">
+                  {rack.available}
+                </p>
+              </div>
+
+              <div className="flex justify-between">
+                <p>Issued:</p>
+                <p className="text-red-600 font-semibold">
+                  {rack.issued}
+                </p>
+              </div>
+
+              <div className="flex justify-between">
+                <p>Capacity:</p>
+                <p className="font-semibold text-black">
+                  {rack.capacity}
+                </p>
+              </div>
+            </div>
+
+            <hr className="my-1 border border-gray-200" />
+
+            {/* Recent Books */}
+            <p className="font-semibold text-sm text-gray-500 mb-2">
+              Recent Books:
+            </p>
+
+            <div className="space-y-2">
+              {rack.recentBooks.map((book, i) => (
+                <div
+                  key={i}
+                  className="flex justify-between items-center bg-gray-50 p-2 rounded-lg text-sm"
+                >
+                  <p>{book}</p>
+                  <span className="bg-green-100 border border-gray-300 text-green-700 px-2 py-0.5 rounded-full text-xs">
+                    A
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      {showrackdetails && (
+  <RackDetails onClose={() => setrackdetails(false)} />
+)}
     </div>
   );
 };
 
-export default RackWiseManagement;
+export default RackWiseBookManagement;

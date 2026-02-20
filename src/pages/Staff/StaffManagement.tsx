@@ -6,10 +6,11 @@ import activeIcon from "../../assets/staff/Icon (2).png";
 import inactiveIcon from "../../assets/staff/Icon (3).png";
 import deptIcon from "../../assets/staff/Icon (4).png";
 import filterIcon from "../../assets/staff/Icon (5).png";
-
+import Inactivestaff from "../../components/staff/Inactivestaff";
+import EditStaffbook from "../../components/staff/Editstaffbook";
 import Addstafbook from "../../components/staff/Addstaffbook";
 import Viewstaffbook from "../../components/staff/Viewstaffbook";
-
+import DeleteStaffbooks from "../../components/staff/Deletestaffbook";
 import view from "../../assets/view.png";
 import edit from "../../assets/edit.png";
 import deletei from "../../assets/delete.png";
@@ -46,7 +47,7 @@ const staffData = [
     shift: "Afternoon",
     joinDate: "15 Jan 2023",
     lastActive: "27 Jan 2026",
-    status: "active",
+    status: "Inactive",
   },
   {
     id: "STAFF004",
@@ -59,15 +60,29 @@ const staffData = [
     lastActive: "27 Jan 2026",
     status: "active",
   },
+  {
+    id: "STAFF005",
+    name: "John Smith",
+    email: "john.smith@library.com",
+    phone: "+91-9876543220",
+    department: "Reference Services",
+    shift: "Afternoon",
+    joinDate: "15 Jan 2023",
+    lastActive: "27 Jan 2026",
+    status: "Inactive",
+  },
 ];
 
 const StaffManagement = () => {
   const [showAddstaffBook, setShowAddBook] = useState(false);
-  const [showviewstaffbook, setshowviewbook] = useState(false);
+  const [showViewstaffbook, setshowviewbook] = useState(false);
   const [selectedStaff, setSelectedStaff] = useState<any>(null);
+  const [showInactiveStaff, setShowInactiveStaff] = useState(false);
+const [showEditstaffbook,setshowEditstaffbook]=useState(false);
+const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
 
   return (
-    <div className="p-6 min-h-screen bg-white">
+    <div className="p-6 min-h-screen bg-white" >
 
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
@@ -136,18 +151,18 @@ const StaffManagement = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <select className="border bg-gray-100 p-2 rounded-lg">
+          <select className="border border-gray-200 bg-gray-100 p-2 rounded-lg">
             <option>All Departments</option>
           </select>
 
-          <select className="border bg-gray-100 p-2 rounded-lg">
+          <select className="border border-gray-200 bg-gray-100 p-2 rounded-lg">
             <option>All Shifts</option>
           </select>
 
           <input
             type="text"
             placeholder="Search by name, ID, email, or phone..."
-            className="border bg-gray-100 p-2 rounded-lg outline-none"
+            className="border border-gray-200 bg-gray-100 p-2 rounded-lg outline-none"
           />
         </div>
       </div>
@@ -197,44 +212,53 @@ const StaffManagement = () => {
                 <td className="p-3">{staff.phone}</td>
 
                 <td className="p-3">
-                  <span className="border px-2 py-1 rounded-full text-xs">
+                  <span className="border border-gray-300 px-2 py-1 rounded-full text-xs">
                     {staff.department}
                   </span>
                 </td>
 
                 <td className="p-3">
-                  <span className="border px-2 py-1 rounded-full text-xs">
+                  <span className="border border-gray-300 px-2 py-1 rounded-full text-xs">
                     {staff.shift}
                   </span>
                 </td>
 
-                <td className="p-3">{staff.joinDate}</td>
+                <td className="p-3  ">{staff.joinDate}</td>
 
-                <td className="p-3">
+                <td className="p-3 ">
                   {staff.lastActive}
-                  <span className="ml-2 bg-black text-white px-2 py-1 rounded-full text-xs">
+                  <span className=" flex bg-black text-white px-2 py-1 rounded-full text-xs">
                     Today
                   </span>
                 </td>
 
                 <td className="p-3">
                   <span className="bg-black text-white px-2 py-1 rounded-full text-xs">
-                    active
+                  {staff.status}
                   </span>
+                 
                 </td>
 
                 <td className="p-3">
                   <div className="flex gap-4">
                     <img
-                      src={view}
-                      className="h-4 w-4 cursor-pointer"
-                      onClick={() => {
-                        setSelectedStaff(staff);
-                        setshowviewbook(true);
-                      }}
-                    />
-                    <img src={edit} className="h-4 w-4 cursor-pointer" />
-                    <img src={deletei} className="h-4 w-4 cursor-pointer" />
+  src={view}
+  className="h-4 w-4 cursor-pointer"
+  onClick={() => {
+    setSelectedStaff(staff);
+
+    if (staff.status === "Inactive") {
+      setShowInactiveStaff(true);
+    } else {
+      setshowviewbook(true);
+    }
+  }}
+/>
+
+                    <img src={edit} className="h-4 w-4 cursor-pointer"
+                                onClick={() => setshowEditstaffbook(true)}/>
+                    <img src={deletei} className="h-4 w-4 cursor-pointer" 
+                    onClick={() => setDeletestaffbook(true)}/>
                   </div>
                 </td>
 
@@ -249,13 +273,24 @@ const StaffManagement = () => {
       {showAddstaffBook && (
         <Addstafbook onClose={() => setShowAddBook(false)} />
       )}
+     {showEditstaffbook&&(
+      <EditStaffbook onClose={()=>setshowEditstaffbook(false)}/>
+     )}
 
-      {showviewstaffbook && selectedStaff && (
-        <Viewstaffbook
-          viewstaffbook={selectedStaff}
-          onClose={() => setshowviewbook(false)}
-        />
-      )}
+     {showDeletestaffbooks &&(
+      <DeleteStaffbooks onClose={()=>setDeletestaffbook(false)}/>
+     )} 
+
+    {showViewstaffbook && selectedStaff && (
+  <Viewstaffbook
+    onClose={() => setshowviewbook(false)}/>
+)}
+
+{showInactiveStaff && selectedStaff && (
+  <Inactivestaff
+    onClose={() => setShowInactiveStaff(false)}/>
+)}
+
 
     </div>
   );
