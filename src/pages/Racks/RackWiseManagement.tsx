@@ -61,8 +61,8 @@ const RackWiseBookManagement = () => {
         {racks.map((rack, index) => (
           <div
             key={index}
-            className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
-          >
+             onClick={() => setrackdetails(true)}
+            className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"          >
             {/* Header */}
             <div className="flex justify-between items-center bg-blue-50 p-3 rounded-lg mb-4">
               <div className="flex items-center gap-2">
@@ -73,9 +73,7 @@ const RackWiseBookManagement = () => {
                 </div>
               </div>
 
-              <span className="text-sm border border-gray-200 px-3 py-1 rounded-full"
-                          onClick={() => setrackdetails(true)}
->
+              <span className="text-sm border border-gray-200 px-3 py-1 rounded-full">
                 {rack.books} books
               </span>
             </div>

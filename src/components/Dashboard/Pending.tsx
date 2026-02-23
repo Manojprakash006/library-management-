@@ -127,7 +127,7 @@ export const Pending = () => {
                     <p className="text-sm font-semibold text-[#312C85]" style={{...FONTS.dashboard.header}}>
                       {user.name}
                     </p>
-                   <div className=" flex justify-between gap-4" style={{...FONTS.smalltext}} >
+                   <div className=" flex-col justify-between gap-4" style={{...FONTS.smalltext}} >
                      <span className="text-xs text-gray-500 border rounded-md border-[#DAB2FF] pl-2 pr-2">
                       ID: {user.memberId}
                     </span>
