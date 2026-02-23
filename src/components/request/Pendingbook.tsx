@@ -170,23 +170,7 @@ const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose }) => {
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="mt-8 flex justify-end gap-3">
-          <button
-            onClick={onClose}
-            className="rounded-lg border border-gray-200 px-4 py-2 text-sm"
-          >
-            Close
-          </button>
-
-          <button className="rounded-lg bg-green-600 text-white px-4 py-2 text-sm">
-            Approve
-          </button>
-
-          <button className="rounded-lg bg-red-600 text-white px-4 py-2 text-sm">
-            Reject
-          </button>
-        </div>
+        
 
       </div>
     </div>

@@ -1,7 +1,8 @@
 import { FONTS } from "../../uiconstants/constants";
 import clock from "../../assets/blueclock.png";
 import view from "../../assets/login/view.png";
-
+import RescentIssueview from "./QuickAction/Issuebook";
+import { useState } from "react";
 const recentIssues = [
   {
     id: 1,
@@ -26,6 +27,8 @@ const recentIssues = [
   },
 ];
 const RecentIssues = () => {
+    const [showRescentIssueview, setRescentIssueview]=useState(false);
+  
   return (
     <>
     <div className=" rounded-xl bg-white p-4  border-[#0000001A] border">
@@ -65,7 +68,10 @@ const RecentIssues = () => {
                   <span className="rounded-full bg-white px-3 py-1  border-[#0000001A] border text-gray-700">
                     Due: {issue.due}
                   </span>
-                  <button className="rounded-lg p-2 hover:bg-gray-100 border-[#0000001A] border bg-white ">
+                  <button
+                  onClick={() => {
+                   setRescentIssueview(true);}} 
+                   className="rounded-lg p-2 hover:bg-gray-100 border-[#0000001A] border bg-white ">
                     <img src={view} alt="view" className="h-5 w-5 " />
                   </button>
                 </div>
@@ -73,6 +79,8 @@ const RecentIssues = () => {
             ))}
           </div>
         </div>
+              {showRescentIssueview && <RescentIssueview onClose={() => setRescentIssueview(false)} />}
+
     </>
   )
 }

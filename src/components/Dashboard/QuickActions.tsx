@@ -1,12 +1,12 @@
 import { use, useState } from "react";
 import issue from "../../assets/blackissue.png";
-import download from "../../assets/download.png";
+// import download from "../../assets/download.png";
 import addbtn from "../../assets/addbtn.png";
 import quick from "../../assets/speed.png";
 import { FONTS } from "../../uiconstants/constants";
 import AddNewBookModal from "../Dashboard/QuickAction/AddNewBook";
 import AddNewMemberModal from "./QuickAction/AddNewMember";
-import IssueBookModal from "./QuickAction/IssueBookModel";
+import  IssueBook from "../IssueBook/IssueBook";
 
 const quickActions = [
   { id: 1, label: "Add New Book", icon: addbtn },
@@ -59,7 +59,7 @@ const QuickActions = () => {
         <AddNewMemberModal onClose={()=> setShowAddMember(false)}/>
       )}
        {showIssueBook &&(
-        <IssueBookModal onClose={()=> setShowIssueBook(false)}/>
+        < IssueBook    onClose={()=> setShowIssueBook(false)}/>
       )}
     </>
   );
