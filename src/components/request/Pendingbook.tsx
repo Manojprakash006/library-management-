@@ -11,8 +11,6 @@ const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div className="w-full max-w-4xl rounded-3xl bg-white p-6 shadow-lg max-h-[90vh] overflow-y-auto scrollbar-hide">
-        
-        {/* Header */}
         <div className="flex items-start justify-between">
           <div className="flex items-start gap-3 ">
             <img src={pending} alt="" className="w-8 h-8     rounded-lg" />
@@ -30,8 +28,6 @@ const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose }) => {
             <X className="h-5 w-5 text-gray-500" />
           </button>
         </div>
-
-        {/* Pending Banner */}
         <div className="mt-6 bg-gradient-to-r from-orange-500 to-orange-400 text-white rounded-xl p-4 flex items-center gap-3">
           <div className="bg-white/100 p-2 rounded-lg">
             <img src={pending} alt="" className="w-8 h-8" />
@@ -43,8 +39,6 @@ const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose }) => {
             </p>
           </div>
         </div>
-
-        {/* Request Information */}
         <div className="mt-6">
           <div className="flex items-center gap-2 mb-3">
             <img src={pending} alt="" className="w-5 h-5" />
@@ -70,8 +64,6 @@ const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose }) => {
             </div>
           </div>
         </div>
-
-        {/* Requested Book */}
         <div className="mt-6">
           <div className="flex items-center gap-2 mb-3">
             <img src={openbook} alt="" className="w-5 h-5" />
@@ -111,8 +103,6 @@ const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose }) => {
             </div>
           </div>
         </div>
-
-        {/* Member Information */}
         <div className="mt-6">
           <div className="flex items-center gap-2 mb-3">
             <img src={member} alt="" className="w-5 h-5" />
@@ -150,8 +140,6 @@ const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose }) => {
             </div>
           </div>
         </div>
-
-        {/* Borrowing Status */}
         <div className="mt-6">
           <h3 className="text-sm font-semibold mb-3">Borrowing Status</h3>
 
@@ -169,9 +157,6 @@ const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose }) => {
             </div>
           </div>
         </div>
-
-        
-
       </div>
     </div>
   );

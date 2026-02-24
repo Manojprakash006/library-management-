@@ -13,6 +13,10 @@ import Editmember from "./QuickAction/Editmember";
 import { FONTS } from '../../uiconstants/constants';
 import ViewMemberModal from "../../components/members/ViewMember";
  import Pendingbook from "../request/Pendingbook";
+import ApproveBookRequest from "../../components/Dashboard/QuickAction/Approverequest";
+import DeclineRentalRequest from "./QuickAction/Rejectbook";
+
+
 const filters = [
   { id: 1, label: "By Request", icon: bookk },
   { id: 2, label: "By Member", icon: users },
@@ -79,6 +83,8 @@ export const Pending = () => {
   const [activeFilter, setActiveFilter] = useState<number>(2); 
 const [selectedMember, setSelectedMember] = useState<any>(null);
 const [viewMember, setViewMember] = useState<any | null>(null);
+const [showApproveBookRequest, setApproveBookRequest] = useState<any | null>(null);
+const [showDeclineRentalRequest, setDeclineRentalRequest] = useState<any | null>(null);
 const [showEditmember, setEditmember] = useState(false);
   const [showPendingbook, setshowPendingbook]=useState(false);
 
@@ -92,7 +98,6 @@ const [showEditmember, setEditmember] = useState(false);
          <div className="inline-flex rounded-full bg-gray-100 p-1">
       {filters.map((filter) => {
         const isActive = activeFilter === filter.id;
-
         return (
           <button
             key={filter.id}
@@ -101,16 +106,12 @@ const [showEditmember, setEditmember] = useState(false);
               ${
                 isActive
                   ? "bg-black text-white shadow"
-                  : "text-gray-600 hover:text-gray-900"
-              }`}
-          >
+                  : "text-gray-600 hover:text-gray-900" }`}>
             <img
               src={filter.icon}
               alt=""
               className={`h-4 w-4 ${
-                isActive ? "invert" : "opacity-70"
-              }`}
-            />
+                isActive ? "invert" : "opacity-70" }`}/>
             {filter.label}
           </button>
         );
@@ -121,8 +122,7 @@ const [showEditmember, setEditmember] = useState(false);
         {pendingRequests.map((user) => (
           <div
             key={user.id}
-            className="rounded-lg border border-gray-200 bg-[#FAF5FF] p-4 shadow-sm"
-          >
+            className="rounded-lg border border-gray-200 bg-[#FAF5FF] p-4 shadow-sm" >
             <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex gap-3">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-purple-400 to-pink-400 text-lg font-semibold text-white">
@@ -155,7 +155,6 @@ const [showEditmember, setEditmember] = useState(false);
                     <span className="hidden sm:inline">•</span>
                     <span>Oldest request: {user.oldestRequest}</span>
                   </div>
-
                   <div className="flex flex-wrap gap-4  text-gray-600"style={{...FONTS.smalltext}}>
                     <span>Currently borrowed: {user.currentlyBorrowed} book(s)</span>
                     <span className="hidden sm:inline">•</span>
@@ -163,7 +162,6 @@ const [showEditmember, setEditmember] = useState(false);
                   </div>
                 </div>
               </div>
-
             </div>
             <div className=" pt-4">
               <div className="mb-3 flex items-center gap-2">
@@ -206,14 +204,19 @@ const [showEditmember, setEditmember] = useState(false);
                       <button 
                       onClick={() => {
                    setshowPendingbook(true);}}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-300 bg-white hover:bg-gray-50"
->
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-300 bg-white hover:bg-gray-50">
                         <img src={view} alt="" className="h-4 w-4 text-gray-600"/>
                       </button>
-                      <button className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#00A63E] hover:bg-green-600">
+                      <button 
+                      onClick={() => {
+                   setApproveBookRequest(true);}}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#00A63E] hover:bg-green-600">
                         <img src={accept} alt="" className="h-4 w-4"/>
                       </button>
-                      <button className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D4183D] hover:bg-red-600">
+                      <button
+                       onClick={() => {
+                   setDeclineRentalRequest(true);}}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D4183D] hover:bg-red-600">
                         <img src={reject} alt="" className="h-4 w-4"/>
                       </button>
                     </div>
@@ -304,6 +307,14 @@ const [showEditmember, setEditmember] = useState(false);
       {showPendingbook&&(
         <Pendingbook
         onClose={()=>setshowPendingbook(false)}/>
+      )}
+      {showApproveBookRequest &&(
+        <ApproveBookRequest
+        onClose={()=>setApproveBookRequest(false)}/>
+      )}
+      {showDeclineRentalRequest &&(
+        <DeclineRentalRequest
+        onClose={()=>setDeclineRentalRequest(false)}/>
       )}
     </div>
   );

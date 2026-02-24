@@ -23,7 +23,6 @@ const Inactivestaff: React.FC<ViewstaffbookProps> = ({ onClose }) => {
 
       <div className="w-full max-w-3xl rounded-3xl bg-white p-1 shadow-lg 
                       max-h-[90vh] overflow-y-auto scrollbar-hide">
-        {/* Header */}
         <div className="flex items-center gap-3 px-5 py-4 ">
           
    <div className="bg-[#4F39F6] w-9 h-9 rounded-xl flex items-center justify-center">
@@ -41,7 +40,6 @@ const Inactivestaff: React.FC<ViewstaffbookProps> = ({ onClose }) => {
 
         <div className="p-4 space-y-4">
 
-          {/* Contact Information */}
           <div className="border border-gray-300 rounded-xl p-4">
             <p className="font-semibold mb-3">Contact Information</p>
 
@@ -74,7 +72,6 @@ const Inactivestaff: React.FC<ViewstaffbookProps> = ({ onClose }) => {
             </div>
           </div>
 
-          {/* Professional Details */}
           <div className="border border-gray-300 rounded-xl p-4">
             <p className="font-semibold mb-3">Professional Details</p>
 
@@ -108,8 +105,6 @@ const Inactivestaff: React.FC<ViewstaffbookProps> = ({ onClose }) => {
 
             </div>
           </div>
-
-          {/* Employment Status */}
           <div className=" border border-gray-300 rounded-xl p-4">
             <p className="font-semibold mb-3">Employment Status</p>
 
@@ -141,8 +136,6 @@ const Inactivestaff: React.FC<ViewstaffbookProps> = ({ onClose }) => {
 
             </div>
           </div>
-
-          {/* Activity Summary */}
           <div className="bg-[#F5F6FF] border border-gray-300 rounded-xl p-4">
             <p className="font-semibold mb-3">Activity Summary</p>
 

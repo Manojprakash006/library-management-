@@ -104,33 +104,25 @@ const ViewBookModal: React.FC<ViewBookModalProps> = ({ book, onClose }) => {
   return (
     <div
       className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
+      onClick={(e) => e.target === e.currentTarget && onClose()} >
       <div className="bg-white rounded-2xl w-120 max-w-[95vw] max-h-[90vh] overflow-y-auto shadow-2xl">
-        {/* Header */}
         <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
           <div className="w-10 h-10 rounded-xl bg-[#4F39F6] flex items-center justify-center shrink-0">
             <img src={bookIcon} alt="book" className="w-5 h-5" />
           </div>
-
           <div>
             <p className="font-bold text-base text-gray-900">Book Details</p>
             <p className="text-xs text-gray-400 mt-0.5">
               View detailed information about the book.
             </p>
           </div>
-
           <button
             onClick={onClose}
-            className="ml-auto p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
-          >
+            className="ml-auto p-1.5 rounded-lg hover:bg-gray-100 transition-colors"  >
             ✕
           </button>
         </div>
-
-        {/* Body */}
         <div className="px-5 py-5 space-y-5">
-          {/* Title Card */}
           <div className="bg-gray-50 rounded-xl px-4 py-4 border border-gray-100">
             <div className="flex justify-between items-start flex-wrap gap-2">
               <p className="font-bold text-lg text-gray-900 flex-1">

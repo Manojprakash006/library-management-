@@ -45,7 +45,6 @@ const RackWiseBookManagement = () => {
   const [showrackdetails,setrackdetails]=useState(false);
   return (
     <div className="p-6 bg-white">
-      {/* Title */}
       <div className="flex justify-between items-center mb-4">
         <h2 style={{ ...FONTS.model.header }}>
           Rack-Wise Book Management
@@ -55,15 +54,12 @@ const RackWiseBookManagement = () => {
           + Issue Book
         </button>
       </div>
-
-      {/* Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 py-5 gap-6">
         {racks.map((rack, index) => (
           <div
             key={index}
              onClick={() => setrackdetails(true)}
             className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"          >
-            {/* Header */}
             <div className="flex justify-between items-center bg-blue-50 p-3 rounded-lg mb-4">
               <div className="flex items-center gap-2">
                 <img src={location} alt="location" className="w-5 h-5" />
@@ -72,13 +68,10 @@ const RackWiseBookManagement = () => {
                   <p className="text-sm text-gray-500">{rack.location}</p>
                 </div>
               </div>
-
               <span className="text-sm border border-gray-200 px-3 py-1 rounded-full">
                 {rack.books} books
               </span>
             </div>
-
-            {/* Stats */}
             <div className="space-y-2 text-sm text-gray-500 mb-4">
               <div className="flex justify-between">
                 <p>Available:</p>
@@ -103,18 +96,14 @@ const RackWiseBookManagement = () => {
             </div>
 
             <hr className="my-1 border border-gray-200" />
-
-            {/* Recent Books */}
             <p className="font-semibold text-sm text-gray-500 mb-2">
               Recent Books:
             </p>
-
             <div className="space-y-2">
               {rack.recentBooks.map((book, i) => (
                 <div
                   key={i}
-                  className="flex justify-between items-center bg-gray-50 p-2 rounded-lg text-sm"
-                >
+                  className="flex justify-between items-center bg-gray-50 p-2 rounded-lg text-sm" >
                   <p>{book}</p>
                   <span className="bg-green-100 border border-gray-300 text-green-700 px-2 py-0.5 rounded-full text-xs">
                     A

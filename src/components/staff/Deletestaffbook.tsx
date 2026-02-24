@@ -10,8 +10,6 @@ const DeleteStaffbooks: React.FC<Props> = ({ onClose}) => {
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
 
       <div className="bg-white rounded-2xl w-[600px] p-6">
-
-        {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className="bg-red-600 w-10 h-10 rounded-xl flex items-center justify-center">
@@ -30,8 +28,6 @@ const DeleteStaffbooks: React.FC<Props> = ({ onClose}) => {
 
           <button onClick={onClose} className="text-xl">✕</button>
         </div>
-
-        {/* Info Box */}
         <div className="bg-gray-100 rounded-xl p-4 mt-5 space-y-3">
           <div className="flex justify-between">
             <span className="text-gray-600">Staff ID:</span>
@@ -53,8 +49,6 @@ const DeleteStaffbooks: React.FC<Props> = ({ onClose}) => {
             <span className="font-medium">Cataloging</span>
           </div>
         </div>
-
-        {/* Buttons */}
         <div className="flex justify-end gap-3 mt-6">
           <button
             onClick={onClose}

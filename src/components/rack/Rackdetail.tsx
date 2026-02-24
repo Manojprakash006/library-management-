@@ -23,8 +23,6 @@ const RackDetails: React.FC<RackDetailsProps> = ({ onClose }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 ">
       <div className="w-full max-w-3xl rounded-3xl bg-white p-3 px-9 shadow-lg 
                       max-h-[90vh] overflow-y-auto scrollbar-hide">
-
-        {/* Header */}
         <div className="flex justify-between items-center  pb-3">
           <div className="flex items-center gap-2">
             <img src={location} className="w-10 h-10" />
@@ -35,10 +33,7 @@ const RackDetails: React.FC<RackDetailsProps> = ({ onClose }) => {
           </div>
           <button onClick={onClose} className="text-gray-500 text-xl">✕</button>
         </div>
-
-        {/* Stats */}
-        <div className="grid grid-cols-4 gap-3 mt-4">
-
+       <div className="grid grid-cols-4 gap-3 mt-4">
           <div className="border border-gray-300 p-3 rounded-lg text-center">
             <div className="flex items-center justify-center gap-2">
               <img src={openbook} className="w-9 h-9" />
@@ -46,7 +41,6 @@ const RackDetails: React.FC<RackDetailsProps> = ({ onClose }) => {
             </div>
             <p className="text-sm mt-1">Total Books</p>
           </div>
-
           <div className="border border-gray-300 p-3 rounded-lg text-center">
             <div className="flex items-center justify-center gap-2">
               <img src={availble} className="w-9 h-9" />
@@ -54,7 +48,6 @@ const RackDetails: React.FC<RackDetailsProps> = ({ onClose }) => {
             </div>
             <p className="text-sm mt-1">Available</p>
           </div>
-
           <div className="border border-gray-300 p-3 rounded-lg text-center">
             <div className="flex items-center justify-center gap-2">
               <img src={reject} className="w-9 h-9" />
@@ -62,7 +55,6 @@ const RackDetails: React.FC<RackDetailsProps> = ({ onClose }) => {
             </div>
             <p className="text-sm mt-1">Issued</p>
           </div>
-
           <div className="border border-gray-300 p-3 rounded-lg text-center">
             <div className="flex items-center justify-center gap-2">
               <img src={capacity} className="w-9 h-9" />
@@ -70,11 +62,8 @@ const RackDetails: React.FC<RackDetailsProps> = ({ onClose }) => {
             </div>
             <p className="text-sm mt-1">Capacity</p>
           </div>
-
         </div>
-
         <div className="flex  gap-45 mt-4 border border-gray-300 p-3 rounded-lg">
-
           <div className="flex gap-2">
             <img src={arival} className="w-5 h-5 mt-1" />
             <div>
@@ -92,17 +81,13 @@ const RackDetails: React.FC<RackDetailsProps> = ({ onClose }) => {
           </div>
 
         </div>
-
-        {/* Fiction Header */}
         <div className="flex justify-between items-center mt-5">
           <h3 className="font-semibold text-blue-600">Fiction</h3>
           <span className="text-sm border border-gray-300 px-2 py-1 rounded-full">4 books</span>
         </div>
 
-        {/* Books */}
         <div className="grid grid-cols-2 gap-4 mt-3">
 
-          {/* Available Book */}
           <div className="border border-green-300 bg-green-50 p-4 rounded-lg">
             <div className="flex justify-between">
               <p className="text-sm text-blue-600">ID: 4</p>
@@ -134,7 +119,6 @@ const RackDetails: React.FC<RackDetailsProps> = ({ onClose }) => {
             <p className="text-xs text-gray-400 mt-3">Added: 10 Mar 2024</p>
           </div>
 
-          {/* Issued Book */}
           <div className="border border-red-300 bg-red-50 p-4 rounded-lg">
             <div className="flex justify-between">
               <p className="text-sm text-blue-600">ID: 3</p>
@@ -168,7 +152,6 @@ const RackDetails: React.FC<RackDetailsProps> = ({ onClose }) => {
 
         </div>
 
-        {/* Footer */}
         <div className="flex justify-between items-center mt-6 border border-gray-300 pt-3">
           <div className="flex gap-4 text-sm items-center">
             <span className="text-green-800">● 4 Available</span>

@@ -73,16 +73,14 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ onClose }) => {
             <input
               value="BK1769253368226"
               disabled
-              className="mt-1 w-full rounded-lg bg-[#F3F3F5] px-4 py-3 text-sm"
-            />
+              className="mt-1 w-full rounded-lg bg-[#F3F3F5] px-4 py-3 text-sm" />
           </div>
           <div>
             <label className="text-sm font-medium">ISBN</label>
             <input
               value="978-3-16-148410-0"
               disabled
-              className="mt-1 w-full rounded-lg bg-[#F3F3F5] px-4 py-3 text-sm"
-            />
+              className="mt-1 w-full rounded-lg bg-[#F3F3F5] px-4 py-3 text-sm" />
           </div>
           <div className="md:col-span-2">
             <label className="text-sm font-medium">
@@ -90,8 +88,7 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ onClose }) => {
             </label>
             <input
               placeholder="Enter book title"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm" />
           </div>
 
           <div className="md:col-span-2">

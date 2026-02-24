@@ -48,16 +48,14 @@ const EditMember: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
             <input
               value="BK1769253368226"
               disabled
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm" />
           </div>
           <div className="md:col-span-2">
             <label className="text-sm font-medium">Full Name</label>
             <input
               value="Gueto"
               disabled
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm" />
           </div>
           <div className="md:col-span-2">
             <label className="text-sm font-medium">

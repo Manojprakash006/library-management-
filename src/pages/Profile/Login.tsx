@@ -77,8 +77,7 @@ const Login = () => {
               <input
                 type="text"
                 placeholder="Enter your username"
-                className="w-full outline-none"
-              />
+                className="w-full outline-none" />
             </div>
           </div>
           <div className="mb-6">
@@ -88,8 +87,7 @@ const Login = () => {
               <input
                 type="password"
                 placeholder="Enter your password"
-                className="w-full outline-none"
-              />
+                className="w-full outline-none" />
               <img src={view} alt="" className="w-4 ml-2 cursor-pointer" />
             </div>
           </div>

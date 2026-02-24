@@ -83,8 +83,6 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
 
   return (
     <div className="p-6 min-h-screen bg-white" >
-
-      {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 style={{ ...FONTS.header }}>Staff Management</h1>
@@ -94,8 +92,7 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
         <div className="flex gap-3">
           <button
             className="bg-[#6D5DF6] text-white px-4 py-2 rounded-lg text-sm"
-            onClick={() => setShowAddBook(true)}
-          >
+            onClick={() => setShowAddBook(true)}>
             + Add Staff
           </button>
 
@@ -104,8 +101,6 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
           </button>
         </div>
       </div>
-
-      {/* Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
 
         <div className="bg-[#6366F1] p-4 rounded-xl text-white flex justify-between">
@@ -141,8 +136,6 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
         </div>
 
       </div>
-
-      {/* Filters */}
       <div className="p-4 rounded-xl mb-4 border border-gray-200">
 
         <div className="flex items-center gap-2 mb-3">
@@ -166,8 +159,6 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
           />
         </div>
       </div>
-
-      {/* Tabs */}
       <div className="flex gap-3 mb-4 bg-gray-100 px-4 py-2 rounded-full w-fit">
         <button className="bg-white px-3 py-1 rounded-full text-sm">
           All Staff (9)
@@ -175,8 +166,6 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
         <button className="px-3 py-1 text-sm">Active (7)</button>
         <button className="px-3 py-1 text-sm">Inactive (2)</button>
       </div>
-
-      {/* Table */}
       <div className="bg-white rounded-xl overflow-x-auto">
 
         <table className="w-full text-sm">
@@ -268,8 +257,6 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
         </table>
 
       </div>
-
-      {/* Modals */}
       {showAddstaffBook && (
         <Addstafbook onClose={() => setShowAddBook(false)} />
       )}

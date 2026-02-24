@@ -11,8 +11,6 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
 
       <div className="w-full max-w-3xl rounded-3xl bg-white p-6 shadow-lg 
                       max-h-[90vh] overflow-y-auto scrollbar-hide">
-
-        {/* Header */}
         <div className="flex items-center justify-between pb-3">
           <div className="flex gap-4">
             <div className="bg-[#4F39F6] w-9 h-9 rounded-xl flex items-center justify-center">
@@ -32,8 +30,6 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
             <X className="h-5 w-5 text-gray-500" />
           </button>
         </div>
-
-        {/* Basic Information */}
         <h3 className="mt-4 font-semibold text-sm">Basic Information</h3>
 
         <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -80,8 +76,6 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
           </div>
 
         </div>
-
-        {/* Work Information */}
         <h3 className="mt-6 font-semibold text-sm">Work Information</h3>
 
         <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -124,8 +118,6 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
           </div>
 
         </div>
-
-        {/* Additional Information */}
         <h3 className="mt-6 font-semibold text-sm">Additional Information</h3>
 
         <div className="mt-4 space-y-4">
@@ -148,7 +140,6 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
 
         </div>
 
-        {/* Buttons */}
         <div className="mt-6 flex flex-col sm:flex-row justify-end gap-3">
 
           <button

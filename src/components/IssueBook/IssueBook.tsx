@@ -11,9 +11,7 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-white w-full max-w-lg rounded-xl shadow-xl p-5">
-
-        {/* Header */}
+      <div className="bg-white w-full max-w-lg rounded-xl shadow-xl p-1 m-1">
         <div className="flex justify-between items-start  pb-3">
           <div>
             <h1 style={{ ...FONTS.header }} className="text-[#0A0A0A]">
@@ -30,11 +28,7 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
             ✕
           </button>
         </div>
-
-        {/* Body */}
         <div className="space-y-4 mt-4">
-
-          {/* Select Book */}
           <div>
             <label className="text-sm font-medium text-gray-700">Select Book</label>
             <select className="w-full mt-1 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-sm">
@@ -43,8 +37,6 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
               <option>Clean Code</option>
             </select>
           </div>
-
-          {/* Select Member */}
           <div>
             <label className="text-sm font-medium text-gray-700">Select Member</label>
             <select className="w-full mt-1 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-sm">
@@ -53,8 +45,6 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
               <option>Priya Sharma</option>
             </select>
           </div>
-
-          {/* Issue Type */}
           <div>
             <label className="text-sm font-medium text-gray-700">Issue Type</label>
 
@@ -64,8 +54,7 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
                   type="radio"
                   name="issueType"
                   checked={issueType === "inside"}
-                  onChange={() => setIssueType("inside")}
-                />
+                  onChange={() => setIssueType("inside")} />
                 Reading Inside Library (No due date)
               </label>
 
@@ -74,14 +63,11 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
                   type="radio"
                   name="issueType"
                   checked={issueType === "home"}
-                  onChange={() => setIssueType("home")}
-                />
+                  onChange={() => setIssueType("home")} />
                 Taking Home (With due date)
               </label>
             </div>
           </div>
-
-          {/* Number of Days */}
           {issueType === "home" && (
             <>
               <div>
@@ -90,8 +76,7 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
                   type="number"
                   value={days}
                   onChange={(e) => setDays(Number(e.target.value))}
-                  className="w-full mt-1 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-sm"
-                />
+                  className="w-full mt-1 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-sm"/>
               </div>
 
               <p className="text-xs text-gray-500">
@@ -100,13 +85,10 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
             </>
           )}
         </div>
-
-        {/* Footer */}
         <div className="flex justify-end gap-3 mt-6  pt-4">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-gray-300 text-sm text-gray-700 hover:bg-gray-50"
-          >
+            className="px-4 py-2 rounded-lg border border-gray-300 text-sm text-gray-700 hover:bg-gray-50" >
             Cancel
           </button>
           <button className="px-4 py-2 rounded-lg bg-black text-white text-sm hover:bg-gray-800">

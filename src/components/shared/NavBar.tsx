@@ -27,7 +27,6 @@ const NavBar = () => {
     <div className="w-full flex justify-center">
 
 <div className="w-[77%] px-2 mt-4 relative">
-  {/* Scroll Container */}
   <div className="bg-[#ECECF0] rounded-full shadow px-2 py-2 flex items-center gap-2 overflow-x-auto scrollbar-hide">
     {navItems.map((item) => (
       <NavLink
@@ -49,8 +48,6 @@ const NavBar = () => {
       </NavLink>
     ))}
   </div>
-
-  {/* Right fade shadow */}
   <div className="pointer-events-none absolute right-2 top-0 h-full w-8 bg-linear-to-l from-[#7878bb] to-transparent rounded-r-full" />
 </div>
 

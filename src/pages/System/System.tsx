@@ -35,8 +35,6 @@ const System = () => {
         <img src={clock} alt="clock" className="w-4 h-4" />
         <h1 className="font-semibold text-lg">Recent Activity Log (History)</h1>
       </div>
-
-      {/* Activity logs container */}
       <div className=" rounded-md space-y-4">
         {activityLogs.map((log, idx) => (
           <div key={idx} className="border-[#ECEEF2] border pb-4 last:pb-0 p-3 rounded-xl">

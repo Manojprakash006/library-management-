@@ -101,15 +101,13 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
       <div className="flex gap-3 px-5 pb-5">
         <button
           onClick={onCancel}
-          className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-        >
+          className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors" >
           Cancel
         </button>
         <button
           onClick={onConfirm}
           className="flex-1 px-4 py-2 rounded-lg bg-[#FFBEC1] text-[#E60707] text-sm font-semibold flex items-center justify-center gap-1.5"
-         style={{...FONTS.smalltext}}
-       >
+         style={{...FONTS.smalltext}}>
           
           <img src={deletered} alt="" className="w-4 h-4 mb-0.5"  />
           {confirmLabel}

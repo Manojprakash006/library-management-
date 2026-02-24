@@ -30,17 +30,14 @@ const IssuedBooks: React.FC = () => {
    const [issueModal, setIssueModal] = useState(false);
   return (
    <>
-     {/* Header */}
       <div className="flex justify-between items-center mb-4">
         <h2 className="font-semibold text-lg">Issued Books Management</h2>
         <button className="bg-black text-white px-4 py-2 rounded-lg text-sm"
-     onClick={() => setIssueModal(true)}
-        >
+     onClick={() => setIssueModal(true)}>
           + Issue Book
         </button>
       </div>
     <div className="bg-white ">
-      {/* Desktop Table */}
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-sm] rounded-xl shadow border border-[#0000001A] ">
           <thead  className="bg-[#F9FAFB] text-gray-600 uppercase text-xs"
@@ -64,38 +61,30 @@ const IssuedBooks: React.FC = () => {
       <tr key={book.id}>
         <td
           className="py-3 font-medium"
-          style={{ ...FONTS.Boldtext }}
-        >
+          style={{ ...FONTS.Boldtext }}>
           {book.title}
         </td>
 
         <td>{book.member}</td>
         <td>{book.issueDate}</td>
-
-        {/* Due Date */}
         <td className={isOverdue ? "text-[#D4183D] font-medium" : ""}>
           {book.dueDate}
         </td>
-
         <td>
           <span className="border border-[#0000001A] px-2 py-1 rounded text-xs">
             {book.type}
           </span>
         </td>
-
-        {/* Status */}
         <td>
           <span
             className={`px-2 py-1 text-xs rounded-md ${
               isOverdue
                 ? "bg-[#D4183D] text-white"
                 : "bg-[#F0FDF4] text-black border border-[#F0FDF4]"
-            }`}
-          >
+            }`}  >
             {book.status}
           </span>
         </td>
-
         <td className="text-center">
           <button className="bg-green-500 text-white px-3 py-1 rounded text-xs flex gap-2">
             <img src={accept} alt="" className="w-4 h-4" />
@@ -106,11 +95,8 @@ const IssuedBooks: React.FC = () => {
     );
   })}
 </tbody>
-
         </table>
       </div>
-
-      {/* Mobile Card Layout */}
      <div className="md:hidden space-y-4">
   {books.map((book) => {
     const isOverdue = book.status.includes("Overdue");
@@ -129,7 +115,6 @@ const IssuedBooks: React.FC = () => {
             <br />
             {book.issueDate}
           </div>
-
           <div>
             <span className="text-gray-400">Due:</span>
             <br />
@@ -137,21 +122,18 @@ const IssuedBooks: React.FC = () => {
               {book.dueDate}
             </span>
           </div>
-
           <div>
             <span className="text-gray-400">Type:</span>
             <br />
             {book.type}
           </div>
-
           <div>
             <span className="text-gray-400">Status:</span>
             <br />
             <span
               className={`font-medium ${
                 isOverdue ? "text-red-600" : "text-green-600"
-              }`}
-            >
+              }`}  >
               {book.status}
             </span>
           </div>

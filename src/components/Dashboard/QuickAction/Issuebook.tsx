@@ -14,8 +14,6 @@ const RescentIssueview: React.FC<IssueDetailsProps> = ({ onClose }) => {
     <div className="fixed  inset-0 bg-black/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white  p-6   w-full max-w-4xl   max-h-[90vh] rounded-2xl shadow-lg  overflow-y-auto scrollbar-hide">
       {/* <div className="w-full max-w-4xl rounded-3xl bg-white p-6 shadow-lg  max-h-[90vh] overflow-y-auto scrollbar-hide"> */}
-
-        {/* Header */}
         <div className="flex justify-between items-center px-5 py-4 border-b">
           <div className="flex items-center gap-3">
             <div className="bg-indigo-600 p-2 rounded-lg">
@@ -30,8 +28,6 @@ const RescentIssueview: React.FC<IssueDetailsProps> = ({ onClose }) => {
           </div>
           <button onClick={onClose} className="text-xl">✕</button>
         </div>
-
-        {/* Active Issue Bar */}
         <div className="bg-green-500 text-white px-5 py-4 flex flex-col sm:flex-row justify-between gap-2">
           <div>
             <p className="font-semibold flex items-center gap-2">ACTIVE ISSUE</p>
@@ -42,17 +38,12 @@ const RescentIssueview: React.FC<IssueDetailsProps> = ({ onClose }) => {
             <p className="font-bold">03 Feb 2026</p>
           </div>
         </div>
-
-        {/* Body */}
         <div className="p-5 space-y-6 text-sm">
-
-          {/* Book Information */}
-          <div>
+         <div>
             <h3 className="font-semibold mb-3 flex items-center gap-2">
               <img src={book} className="w-5 h-5" />
               Book Information
             </h3>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               <Info label="Book ID" value="#3" />
               <Info label="Title" value="The Great Gatsby" />
@@ -61,14 +52,11 @@ const RescentIssueview: React.FC<IssueDetailsProps> = ({ onClose }) => {
               <Info label="Location" value="Rack 01" />
             </div>
           </div>
-
-          {/* Member Information */}
           <div>
             <h3 className="font-semibold mb-3 flex items-center gap-2">
               <img src={userIcon} className="w-5 h-5" />
               Member Information
             </h3>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               <Info label="Member ID" value="2025004" />
               <Info label="Name" value="Arun Kumar" />
@@ -77,16 +65,13 @@ const RescentIssueview: React.FC<IssueDetailsProps> = ({ onClose }) => {
               <Info label="Member Since" value="15 Jun 2026" />
             </div>
           </div>
-
-          {/* Issue Timeline */}
-          {/* Issue Timeline */}
 <div className="mt-4">
   <h3 className="font-semibold mb-3 flex items-center gap-2">
     <img src={clock} className="w-5 h-5" />
     Issue Timeline
   </h3>
 
-  <div className="bg-gray-50 border rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div className="bg-gray-50 border border-gray-300 rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-6">
 
     {/* Issue Date */}
     <div className="flex items-start gap-3">
@@ -120,8 +105,6 @@ const RescentIssueview: React.FC<IssueDetailsProps> = ({ onClose }) => {
 </div>
 
         </div>
-
-        {/* Footer */}
         <div className="border-t px-5 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
           <div className="flex gap-15 text-sm">
            <div>

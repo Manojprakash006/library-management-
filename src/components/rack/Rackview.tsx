@@ -18,8 +18,6 @@ const RackViews: React.FC<RackViewsProps> = ({ status, onClose }) => {
         >
             <div className="w-full max-w-3xl rounded-3xl bg-white p-3 px-5 shadow-lg 
                       max-h-[90vh] overflow-y-auto scrollbar-hide">
-
-                {/* Header */}
                 <div className="flex items-center gap-3 px-5 py-4 ">
                     <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center">
                         <img src={bookIcon} className="w-5 h-5" />
@@ -39,11 +37,7 @@ const RackViews: React.FC<RackViewsProps> = ({ status, onClose }) => {
                         ✕
                     </button>
                 </div>
-
-                {/* Body */}
                 <div className="p-5 space-y-5">
-
-                    {/* Title Card */}
                     <div className="bg-indigo-50 rounded-xl p-4 border  ">
                         <div className="flex justify-between items-start">
                             <div>
@@ -71,11 +65,7 @@ const RackViews: React.FC<RackViewsProps> = ({ status, onClose }) => {
                             </div>
                         </div>
                     </div>
-
-                    {/* Info Grid */}
                    <div className="grid grid-cols-2 gap-y-4 text-sm">
-
-  {/* Book ID */}
   <div className="flex flex-col gap-2">
     <div className="flex items-center gap-2">
       <img src={idIcon} className="w-4 h-4" />
@@ -85,8 +75,6 @@ const RackViews: React.FC<RackViewsProps> = ({ status, onClose }) => {
       {status === "Issued" ? "7" : "3"}
     </span>
   </div>
-
-  {/* Location */}
   <div className="flex flex-col gap-2">
     <div className="flex items-center gap-2">
       <img src={locationIcon} className="w-4 h-4" />
@@ -96,8 +84,6 @@ const RackViews: React.FC<RackViewsProps> = ({ status, onClose }) => {
       {status === "Issued" ? "Rack 05" : "Rack 01"}
     </span>
   </div>
-
-  {/* ISBN */}
   <div className="flex flex-col gap-2">
     <div className="flex items-center gap-2">
       <img src={isbnIcon} className="w-4 h-4" />
@@ -105,8 +91,6 @@ const RackViews: React.FC<RackViewsProps> = ({ status, onClose }) => {
     </div>
     <span className="font-semibold">N/A</span>
   </div>
-
-  {/* Category */}
   <div className="flex flex-col gap-2">
     <div className="flex items-center gap-2">
       <img src={bookIcon} className="w-4 h-4 " />
@@ -116,8 +100,6 @@ const RackViews: React.FC<RackViewsProps> = ({ status, onClose }) => {
       {status === "Issued" ? "Science" : "Fiction"}
     </span>
   </div>
-
-  {/* Date Added */}
   <div className="flex flex-col gap-2">
     <div className="flex items-center gap-2">
       <img src={dateIcon} className="w-4 h-4" />
@@ -130,8 +112,7 @@ const RackViews: React.FC<RackViewsProps> = ({ status, onClose }) => {
 
 </div>
 
-                    {/* Issued Section */}
-                    {status === "Issued" && (
+            {status === "Issued" && (
                         <div className="bg-red-50 border border-red-200 rounded-xl p-4 space-y-2 ">
                             <p className="text-red-600 font-semibold">Currently Issued</p>
 
@@ -155,8 +136,6 @@ const RackViews: React.FC<RackViewsProps> = ({ status, onClose }) => {
                             </span>
                         </div>
                     )}
-
-                    {/* Issue History */}
                     <div>
                         <h4 className=" font-semibold mb-2">Issue History</h4>
 

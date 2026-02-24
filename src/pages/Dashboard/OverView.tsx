@@ -23,8 +23,7 @@ const OverView = () => {
         <div className="flex gap-3">
           <button
             className="flex items-center gap-2 rounded-lg border border-[#0000001A] px-4 py-2 text-sm hover:bg-gray-100"
-            style={{ ...FONTS.model.subheader }}
-          >
+            style={{ ...FONTS.model.subheader }} >
             <img src={loading} alt="refresh" className="h-4 w-4" />
             Refresh
           </button>
@@ -33,8 +32,7 @@ const OverView = () => {
                onClick={() => setIssueModal(true)}
 
             className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
-            style={{ ...FONTS.model.subheader, background: COLORS.primary }}
-          >
+            style={{ ...FONTS.model.subheader, background: COLORS.primary }} >
             <img src={add} alt="add"
 
             className="h-4 w-4" />

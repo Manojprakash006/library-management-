@@ -52,8 +52,6 @@ const BooksRequest = () => {
 
   return (
     <div className="w-full rounded-xl bg-white p-4 overflow-x-auto">
-
-      {/* Header */}
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 style={{ ...FONTS.model.header }}>Online Book Requests</h2>
         <div className="flex items-center gap-2">
@@ -65,8 +63,6 @@ const BooksRequest = () => {
           </button>
         </div>
       </div>
-
-      {/* Table Header */}
       <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 border border-gray-200 px-2 py-3 text-sm font-medium text-gray-700">
         <p>Request ID</p>
         <p>Book Title</p>
@@ -75,23 +71,15 @@ const BooksRequest = () => {
         <p>Status</p>
         <p className="text-center">Actions</p>
       </div>
-
-      {/* Rows */}
       {requests.map((item, index) => (
         <div
           key={index}
-          className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 items-start border border-gray-200 py-5 px-2 text-sm gap-3"
-        >
-          {/* Request ID */}
+          className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 items-start border border-gray-200 py-5 px-2 text-sm gap-3" >
           <p className="font-medium">{item.id}</p>
-
-          {/* Book */}
           <div>
             <p className="font-semibold">{item.book}</p>
             <p className="text-xs text-gray-500">by {item.author}</p>
           </div>
-
-          {/* Member */}
           <div>
             <p className="font-semibold">
               {item.member}{" "}
@@ -103,11 +91,7 @@ const BooksRequest = () => {
               {item.activeIssues} Active Issues
             </span>
           </div>
-
-          {/* Requested On */}
           <p>{item.requestedOn}</p>
-
-          {/* Status */}
           <div>
             {item.status === "Rejected" && (
               <span className="rounded-full bg-red-500 px-3 py-1 text-xs text-white">
@@ -128,8 +112,6 @@ const BooksRequest = () => {
               </span>
             )}
           </div>
-
-          {/* Actions */}
           <div className="flex justify-start md:justify-center gap-2">
             {item.status === "Pending" && (
               <>

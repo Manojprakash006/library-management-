@@ -1,7 +1,8 @@
+import { useState } from "react";
 import view from "../../assets/login/view.png";
 import overdue from "../../assets/overdue.png";
 import { FONTS } from "../../uiconstants/constants";
-
+import OverdueIssueView from "./QuickAction/Overduedetailpage";
 const overdueBooks = [
   {
     id: 1,
@@ -13,6 +14,8 @@ const overdueBooks = [
   },
 ];
 const OverdueBooks = () => {
+       const [showOverdueIssueView, setOverdueIssueView] = useState(false);
+  
   return (
     <>
        <div className="rounded-xl border border-red-200 p-4">
@@ -60,7 +63,9 @@ const OverdueBooks = () => {
                     {book.days} days
                   </span>
 
-                  <button className="rounded-md bg-white p-2 hover:bg-red-50 border-[#0000001A] border ">
+                  <button 
+               onClick={() => setOverdueIssueView(true)}
+                  className="rounded-md bg-white p-2 hover:bg-red-50 border-[#0000001A] border ">
                     <img src={view} alt="view" className="h-5 w-5" />
                   </button>
                 </div>
@@ -68,6 +73,10 @@ const OverdueBooks = () => {
             ))}
           </div>
         </div>
+         {showOverdueIssueView &&(
+        <OverdueIssueView
+        onClose={()=>setOverdueIssueView(false)}/>
+      )}
     </>
   )
 }

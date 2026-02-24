@@ -64,9 +64,8 @@ const Members = () => {
   );
 
   return (
-    <div className="p-6 min-h-screen">
-      {/* Top bar */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-6">
+    <div className="p-8">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
         <input
           type="text"
           placeholder="Search members by name, email..."
@@ -93,7 +92,7 @@ const Members = () => {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl overflow-x-auto">
         <table className="min-w-full text-sm">
           <thead className="bg-gray-50 text-gray-500 uppercase text-xs">
             <tr>
@@ -134,19 +133,16 @@ const Members = () => {
                       <button
                         className="p-2 rounded-lg border border-[#0000001A] hover:bg-gray-50"
                         onClick={() => setViewMember(member)}
-                        title="View member"
-                      >
+                        title="View member" >
                         <img src={view} alt="" className="h-4 w-4"/>
                       </button>
                       <button className="p-2 border border-[#0000001A] rounded-lg hover:bg-gray-50"
-                      onClick={()=> setEditMember(member)}
-                      >   
+                      onClick={()=> setEditMember(member)} >   
                         <img src={edit} alt="" className="h-4 w-4" />
                       </button>
                       
                       <button className="p-2 border border-[#0000001A] rounded-lg hover:bg-gray-50"
-                      onClick={()=> setDeleteModal(member)}
-                      >
+                      onClick={()=> setDeleteModal(member)}  >
                        
                         <img src={deletei} alt=""  className="h-4 w-4 "/>
                       </button>
