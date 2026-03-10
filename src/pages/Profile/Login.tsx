@@ -1,4 +1,8 @@
+import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
+import { useAppDispatch, useAppSelector } from "../../hooks/redux"
+import { login, clearError } from "../../store/slices/authSlice"
+import { useAuth } from "../../contexts/AuthContext"
 import back from "../../assets/login/back.png"
 import library from "../../assets/login/book.png"
 import shield from "../../assets/login/shield.png"
@@ -12,9 +16,35 @@ import { FONTS } from "../../uiconstants/constants"
 
 const Login = () => {
   const navigate = useNavigate()
+  const dispatch = useAppDispatch()
+  const { isLoading, error } = useAppSelector((state) => state.auth)
+  const { login: authLogin, isAuthenticated } = useAuth()
+  
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
 
-  const handleLogin = () => {
-    navigate("/")
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate("/")
+    }
+  }, [isAuthenticated, navigate])
+
+  useEffect(() => {
+    dispatch(clearError())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const handleLogin = async () => {
+    if (!email || !password) {
+      return
+    }
+    
+    const result = await dispatch(login({ email, password }))
+    
+    if (login.fulfilled.match(result)) {
+      authLogin(result.payload.token)
+    }
   }
 
   return (
@@ -70,14 +100,23 @@ const Login = () => {
           <p className="text-cente mb-6" style={{...FONTS.model.subheader}}>
             Enter your credentials to access the admin dashboard
           </p>
+          
+          {error && (
+            <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm">
+              {error}
+            </div>
+          )}
+          
           <div className="mb-4">
-            <label className="block mb-1 text-[#364153]" style={{...FONTS.cards}} >Administrator Username</label>
+            <label className="block mb-1 text-[#364153]" style={{...FONTS.cards}} >Administrator Email</label>
             <div className="flex items-center border rounded-xl px-3 py-2 border-gray-200">
               <img src={user} alt="" className="w-4 mr-2" />
               <input
-                type="text"
-                placeholder="Enter your username"
-                className="w-full outline-none" />
+                type="email"
+                placeholder="Enter your email"
+                className="w-full outline-none"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)} />
             </div>
           </div>
           <div className="mb-6">
@@ -85,18 +124,25 @@ const Login = () => {
             <div className="flex items-center border rounded-xl px-3 py-2 border-gray-200">
               <img src={lock} alt="" className="w-4 mr-2" />
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
-                className="w-full outline-none" />
-              <img src={view} alt="" className="w-4 ml-2 cursor-pointer" />
+                className="w-full outline-none"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)} />
+              <img 
+                src={view} 
+                alt="" 
+                className="w-4 ml-2 cursor-pointer"
+                onClick={() => setShowPassword(!showPassword)} />
             </div>
           </div>
           <button
             onClick={handleLogin}
-            className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl transition"
+            disabled={isLoading}
+            className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed"
             style={{ ...FONTS.model.subheader }}
           >
-            Sign In as Administrator
+            {isLoading ? "Signing In..." : "Sign In as Administrator"}
           </button>
         </div>
       </div>

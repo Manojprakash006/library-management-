@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom"
+import { Route, Routes, Navigate } from "react-router-dom"
 import MainLayout from "../layout/MainLayout"
 import Logout from "../pages/Profile/Logout"
 import OverView from "../pages/Dashboard/OverView"
@@ -11,12 +11,19 @@ import RackWiseManagement from "../pages/Racks/RackWiseManagement"
 import Reports from "../pages/Reports/Reports"
 import System from "../pages/System/System"
 import Login from "../pages/Profile/Login"
+import { useAuth } from "../contexts/AuthContext"
 
 const AppRoutes = () => {
+  const { isAuthenticated, isLoading } = useAuth()
+
+  if (isLoading) {
+    return <div>Loading...</div>
+  }
+
   return (
    <>
    <Routes>
-      <Route path="/" element={<MainLayout />}>
+      <Route path="/" element={isAuthenticated ? <MainLayout /> : <Navigate to="/login" replace />}>
         <Route index element={<OverView />} />
         <Route path="books" element={<Books />} />
         <Route path="members" element={<Members />} />
@@ -28,7 +35,7 @@ const AppRoutes = () => {
         <Route path="system" element={<System />} />
         <Route path="logout" element={<Logout />} />
       </Route>
-      <Route path="login" element={<Login/>} />
+      <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/" replace />} />
     </Routes>
    </>
   )
