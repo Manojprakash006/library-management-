@@ -1,5 +1,5 @@
 import React from "react";
-import book from "../../../assets/open book.png";
+import bookIcon from "../../../assets/open book.png";
 import clock from "../../../assets/clock.png";
 import calendarIcon from "../../../assets/dateblack.png";
 import userIcon from "../../../assets/usersblack.png";
@@ -10,9 +10,37 @@ import payment from "../../../assets/dateblue.png";
 
 type Props = {
   onClose: () => void;
+  issue?: {
+    _id?: string;
+    book?: {
+      _id?: string;
+      bookId?: string;
+      title?: string;
+      author?: string;
+      isbn?: string;
+      category?: string;
+    };
+    member?: {
+      _id?: string;
+      memberId?: string;
+      name?: string;
+      email?: string;
+    };
+    issueType?: string;
+    issueDate?: string;
+    dueDate?: string;
+    status?: string;
+    daysOverdue?: number;
+    fine?: number;
+    finePerDay?: number;
+  };
 };
 
-const OverdueIssueView: React.FC<Props> = ({ onClose }) => {
+const OverdueIssueView: React.FC<Props> = ({ onClose, issue = {} }) => {
+  const book = issue?.book || {};
+  const member = issue?.member || {};
+  const formatDate = (dateStr?: string) => dateStr ? new Date(dateStr).toLocaleDateString() : '-';
+
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white  p-6   w-full max-w-4xl   max-h-[90vh] rounded-2xl shadow-lg  overflow-y-auto scrollbar-hide">
@@ -35,26 +63,26 @@ const OverdueIssueView: React.FC<Props> = ({ onClose }) => {
             <img src={warning} className="w-5 h-5" />
             <div>
               <p className="font-semibold">OVERDUE</p>
-              <p className="text-sm">2 days past due date</p>
+              <p className="text-sm">{issue?.daysOverdue || 0} days past due date</p>
             </div>
           </div>
           <div className="text-right">
             <p className="text-sm">Fine Amount</p>
-            <p className="font-bold">₹ 10</p>
+            <p className="font-bold">₹ {issue?.fine || 0}</p>
           </div>
         </div>
         <div className="p-5 space-y-6 text-sm">
           <div>
             <h3 className="font-semibold mb-3 flex items-center gap-2">
-              <img src={book} className="w-5 h-5" />
+              <img src={bookIcon} className="w-5 h-5" />
               Book Information
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 p-2 md:grid-cols-3 gap-4">
-              <Info label="Book ID" value="#2" />
-              <Info label="Title" value="Operating Systems" />
-              <Info label="Author" value="Abraham Silberschatz" />
-              <Info label="Category" value="Computer Science" />
-              <Info label="Location" value="Rack 03" />
+              <Info label="Book ID" value={`#${book?.bookId || book?._id || 'N/A'}`} />
+              <Info label="Title" value={book?.title || '-'} />
+              <Info label="Author" value={book?.author || '-'} />
+              <Info label="Category" value={book?.category || '-'} />
+              <Info label="ISBN" value={book?.isbn || '-'} />
             </div>
           </div>
           <div>
@@ -63,11 +91,9 @@ const OverdueIssueView: React.FC<Props> = ({ onClose }) => {
               Member Information
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 p-2 md:grid-cols-3 gap-4">
-              <Info label="Member ID" value="2026001" />
-              <Info label="Name" value="Arun Kumar" />
-              <Info label="Email" value="arun@gmail.com" />
-              <Info label="Phone" value="+91-9876543210" />
-              <Info label="Member Since" value="15 Jun 2026" />
+              <Info label="Member ID" value={`#${member?.memberId || member?._id || 'N/A'}`} />
+              <Info label="Name" value={member?.name || '-'} />
+              <Info label="Email" value={member?.email || '-'} />
             </div>
           </div>
           <div>
@@ -83,7 +109,7 @@ const OverdueIssueView: React.FC<Props> = ({ onClose }) => {
                 </div>
                 <div>
                   <p className="text-gray-500">Issue Date</p>
-                  <p className="font-semibold">15 Jan 2026, 05:30 AM</p>
+                  <p className="font-semibold">{formatDate(issue?.issueDate)}</p>
                 </div>
               </div>
 
@@ -93,7 +119,7 @@ const OverdueIssueView: React.FC<Props> = ({ onClose }) => {
                 </div>
                 <div>
                   <p className="text-gray-500">Due Date</p>
-                  <p className="font-semibold">25 Jan 2026</p>
+                  <p className="font-semibold">{formatDate(issue?.dueDate)}</p>
                 </div>
               </div>
 
@@ -103,9 +129,9 @@ const OverdueIssueView: React.FC<Props> = ({ onClose }) => {
                 </div>
                 <div>
                   <p className="text-red-500 font-semibold">Overdue</p>
-                  <p className="text-sm">2 days overdue</p>
+                  <p className="text-sm">{issue?.daysOverdue || 0} days overdue</p>
                   <span className="bg-red-500 text-white text-xs px-2 py-0.5 rounded">
-                    Fine: ₹10
+                    Fine: ₹{issue?.fine || 0}
                   </span>
                 </div>
               </div>
@@ -121,27 +147,28 @@ const OverdueIssueView: React.FC<Props> = ({ onClose }) => {
               <div className="bg-gray-50 border border-gray-200  rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <img src={clock} className="w-5 h-5" />
-                  <p className="font-semibold">Reason</p>
+                  <p className="font-semibold">Fine Per Day</p>
                 </div>
-                <p className="text-gray-500">Lost</p>
+                <p className="text-gray-500">₹{issue?.finePerDay || 0}</p>
               </div>
               <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <img src={payment} className="w-5 h-5" />
-                  <p className="font-semibold">Payment Status</p>
+                  <p className="font-semibold">Issue Type</p>
                 </div>
-                <p className="text-gray-500">Non Paid</p>
+                <p className="text-gray-500">{issue?.issueType || '-'}</p>
               </div>
               <div className="bg-green-50 border border-green-200 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-1 text-green-600">
                   <img src={rupee} className="w-5 h-5" />
-                  <p className="font-semibold">Amount</p>
+                  <p className="font-semibold">Total Fine</p>
                 </div>
-                <p className="font-bold text-green-600 ">₹ 540</p>
-     </div>         </div>
+                <p className="font-bold text-green-600 ">₹ {issue?.fine || 0}</p>
+              </div>
+            </div>
           </div>
-     </div>
-  </div>
+        </div>
+      </div>
     </div>
   );
 };

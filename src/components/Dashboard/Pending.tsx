@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
-import pending from "../../assets/Admin icon.png";
+import { useSelector, useDispatch } from "react-redux";
+import type { RootState, AppDispatch } from "../../store/store";
+import { fetchPendingRequests } from "../../store/slices/dashboardSlice";
+
+import pendingIcon from "../../assets/Admin icon.png";
 import bookk from "../../assets/open book.png";
 import users from "../../assets/users.png";
 import view from "../../assets/login/view.png";
@@ -12,7 +16,7 @@ import location from "../../assets/location.png"
 import Editmember from "./QuickAction/Editmember";
 import { FONTS } from '../../uiconstants/constants';
 import ViewMemberModal from "../../components/members/ViewMember";
- import Pendingbook from "../request/Pendingbook";
+import Pendingbook from "../request/Pendingbook";
 import ApproveBookRequest from "../../components/Dashboard/QuickAction/Approverequest";
 import DeclineRentalRequest from "./QuickAction/Rejectbook";
 
@@ -22,78 +26,78 @@ const filters = [
   { id: 2, label: "By Member", icon: users },
 ];
 
-const pendingRequests = [
-  {
-    id: 1,
-    name: "Arun Kumar",
-    email: "arun@example.com",
-    phone: "+91-9876543210",
-    memberId: "2026001",
-    memberSince: "Jun 15, 2023",
-    oldestRequest: "2 days ago",
-    currentlyBorrowed: 4,
-    totalBorrowingHistory: 7,
-    requests: 2,
-    activeIssues: 4,
-    books: [
-      {
-        id: 1,
-        title: "To Kill a Mockingbird",
-        author: "Harper Lee",
-        rack: "Rack 01",
-        requestedAgo: "2d ago",
-        status: "Available"
-      },
-      {
-        id: 2,
-        title: "Educated",
-        author: "Tara Westover",
-        rack: "Rack 02",
-        requestedAgo: "Yesterday",
-        status: "Available"
-      }
-    ]
-  },
-  {
-    id: 2,
-    name: "Priya Sharma",
-    email: "priya@example.com",
-    phone: "+91-9876543211",
-    memberId: "2026002",
-    memberSince: "Jul 20, 2023",
-    oldestRequest: "1 day ago",
-    currentlyBorrowed: 2,
-    totalBorrowingHistory: 5,
-    requests: 1,
-    activeIssues: 1,
-    books: [
-      {
-        id: 1,
-        title: "The Great Gatsby",
-        author: "F. Scott Fitzgerald",
-        rack: "Rack 03",
-        requestedAgo: "1d ago",
-        status: "Available"
-      }
-    ]
-  },
-];
-
 export const Pending = () => {
   const [activeFilter, setActiveFilter] = useState<number>(2); 
-const [selectedMember, setSelectedMember] = useState<any>(null);
-const [viewMember, setViewMember] = useState<any | null>(null);
-const [showApproveBookRequest, setApproveBookRequest] = useState<any | null>(null);
-const [showDeclineRentalRequest, setDeclineRentalRequest] = useState<any | null>(null);
-const [showEditmember, setEditmember] = useState(false);
-  const [showPendingbook, setshowPendingbook]=useState(false);
+  const [selectedMember, setSelectedMember] = useState<any>(null);
+  const [viewMember, setViewMember] = useState<any | null>(null);
+  const [showApproveBookRequest, setApproveBookRequest] = useState<any | null>(null);
+  const [selectedApproveRequest, setSelectedApproveRequest] = useState<any>(null);
+  const [showDeclineRentalRequest, setDeclineRentalRequest] = useState<any | null>(null);
+  const [showEditmember, setEditmember] = useState(false);
+  const [showPendingbook, setshowPendingbook] = useState(false);
+  const [selectedRequest, setSelectedRequest] = useState<any>(null);
+
+  const dispatch = useDispatch<AppDispatch>();
+  const { pendingRequests } = useSelector((state: RootState) => state.dashboard);
+  const hasFetched = useRef(false);
+
+  useEffect(() => {
+    console.log('Pending - pendingRequests from Redux:', pendingRequests);
+  }, [pendingRequests]);
+
+  useEffect(() => {
+    if (!hasFetched.current) {
+      hasFetched.current = true;
+      dispatch(fetchPendingRequests());
+    }
+  }, [dispatch]);
+
+  const pendingRequestsList = pendingRequests || [];
+
+  // Transform flat list of requests into grouped by member structure
+  const groupedByMember = pendingRequestsList.reduce((acc: any, request: any) => {
+    const memberId = request?.member?._id || request?.memberId;
+    if (!acc[memberId]) {
+      acc[memberId] = {
+        _id: memberId,
+        id: memberId,
+        name: request?.member?.name || 'Unknown',
+        email: request?.member?.email || 'No email',
+        phone: request?.member?.phone || 'No phone',
+        memberId: request?.member?.memberId || memberId,
+        memberSince: request?.member?.memberSince ? new Date(request.member.memberSince).toLocaleDateString() : 'Unknown',
+        oldestRequest: request?.requestDate ? new Date(request.requestDate).toLocaleDateString() : 'Unknown',
+        currentlyBorrowed: request?.currentlyBorrowed || 0,
+        totalBorrowingHistory: request?.totalHistory || 0,
+        requests: 0,
+        activeIssues: request?.activeBookIds?.length || 0,
+        books: []
+      };
+    }
+    acc[memberId].requests += 1;
+    acc[memberId].books.push({
+      _id: request?._id,
+      id: request?._id,
+      title: request?.book?.title || 'Unknown Title',
+      author: request?.book?.author || 'Unknown',
+      category: request?.book?.category || '-',
+      rack: request?.book?.location || request?.book?.rackNumber || 'Unknown',
+      requestedAgo: request?.requestDate ? new Date(request.requestDate).toLocaleDateString() : 'Unknown',
+      status: request?.book?.status || 'Unknown',
+      requestId: request?.requestId
+    });
+    return acc;
+  }, {});
+
+  const groupedUsers = Object.values(groupedByMember);
+  const totalRequests = pendingRequestsList.length;
 
   return (
     <div className="w-full rounded-xl border border-[#FFF085] bg-white p-4">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <img src={pending} alt="" className="h-5 w-5" />
-          <p style={{ ...FONTS.model.subheader }}>Pending Requests (4)</p>
+          <img src={pendingIcon} alt="" className="h-5 w-5" />
+          <p style={{ ...FONTS.model.subheader }}>Pending Requests ({totalRequests})</p>
         </div>
          <div className="inline-flex rounded-full bg-gray-100 p-1">
       {filters.map((filter) => {
@@ -118,47 +122,52 @@ const [showEditmember, setEditmember] = useState(false);
       })}
     </div>
       </div>
-      <div className="flex flex-col gap-4">
-        {pendingRequests.map((user) => (
+      <div className="flex flex-col gap-4 max-h-[500px] overflow-y-auto pr-1">
+        {groupedUsers.length === 0 && (
+          <p className="text-gray-500 text-center py-4">No pending requests found</p>
+        )}
+        {groupedUsers.slice(0, 2).map((user: any, index: number) => {
+          console.log(`Pending user ${index}:`, user);
+          return (
           <div
-            key={user.id}
+            key={user._id || user.id || index}
             className="rounded-lg border border-gray-200 bg-[#FAF5FF] p-4 shadow-sm" >
             <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex gap-3">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-purple-400 to-pink-400 text-lg font-semibold text-white">
-                  {user.name.charAt(0)}
+                  {user.name?.charAt(0) || '?'}
                 </div>
                 <div className="flex flex-col gap-1">
                   <div className="flex justify-between ">
                     <p className="text-sm font-semibold text-[#312C85]" style={{...FONTS.dashboard.header}}>
-                      {user.name}
+                      {user.name || 'Unknown'}
                     </p>
                    <div className=" flex-col justify-between gap-4" style={{...FONTS.smalltext}} >
                      <span className="text-xs text-gray-500 border rounded-md border-[#DAB2FF] pl-2 pr-2">
-                      ID: {user.memberId}
+                      ID: {user.memberId || user._id || 'N/A'}
                     </span>
                     <span className="rounded-md bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-700">
-                      {user.requests} Requests
+                      {user.requests || 0} Requests
                     </span>
                     <span className="rounded-md bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
-                      {user.activeIssues} Active Issues
+                      {user.activeIssues || 0} Active Issues
                     </span>
                    </div>
                   </div>
                   <div className="flex flex-wrap gap-4  text-gray-600 mt-4" style={{...FONTS.smalltext}}>
-                    <span>{user.email}</span>
+                    <span>{user.email || 'No email'}</span>
                     <span className="hidden sm:inline">•</span>
-                    <span>{user.phone}</span>
+                    <span>{user.phone || 'No phone'}</span>
                   </div>
                   <div className="flex flex-wrap gap-4  text-gray-600"style={{...FONTS.smalltext}}>
-                    <span>Member since {user.memberSince}</span>
+                    <span>Member since {user.memberSince || 'Unknown'}</span>
                     <span className="hidden sm:inline">•</span>
-                    <span>Oldest request: {user.oldestRequest}</span>
+                    <span>Oldest request: {user.oldestRequest || 'Unknown'}</span>
                   </div>
                   <div className="flex flex-wrap gap-4  text-gray-600"style={{...FONTS.smalltext}}>
-                    <span>Currently borrowed: {user.currentlyBorrowed} book(s)</span>
+                    <span>Currently borrowed: {user.currentlyBorrowed || 0} book(s)</span>
                     <span className="hidden sm:inline">•</span>
-                    <span>Total borrowing history: {user.totalBorrowingHistory} book(s)</span>
+                    <span>Total borrowing history: {user.totalBorrowingHistory || 0} book(s)</span>
                   </div>
                 </div>
               </div>
@@ -169,9 +178,9 @@ const [showEditmember, setEditmember] = useState(false);
                 <p className=" text-gray-700" style={{...FONTS.dashboard.subheader}}>Requested Books:</p>
               </div>
               <div className="flex flex-col gap-3">
-                {user.books.map((book) => (
+                {(user.books || []).map((book: any, bookIndex: number) => (
                   <div
-                    key={book.id}
+                    key={book._id || book.id || bookIndex}
                     className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex flex-1 items-start gap-3">
@@ -180,36 +189,85 @@ const [showEditmember, setEditmember] = useState(false);
 
                       </div>
                       <div className="flex-1 ">
-                        <p className="text-sm font-semibold text-gray-800" style={{...FONTS.dashboard.subheader}}>{book.title}</p>
+                        <p className="text-sm font-semibold text-gray-800" style={{...FONTS.dashboard.subheader}}>{book.title || 'Unknown Title'}</p>
                        <div className="flex gap-3 mt-2">
-                         <p className="text-xs text-gray-600" style={{...FONTS.smalltext}}>by {book.author}</p>
+                         <p className="text-xs text-gray-600" style={{...FONTS.smalltext}}>by {book.author || 'Unknown'}</p>
 
                       <div className="flex items-center">
                         <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 ">
-                          {book.status}
+                          {book.status || 'Unknown'}
                         </span>
                        </div>
                       </div>
                         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500" style={{...FONTS.smalltext}}>
                           <span className="flex items-center gap-1">
                             <img src={location} alt="" className="w-4 h-4" />
-                            {book.rack}
+                            {book.rack || 'Unknown Location'}
                           </span>
                           <span>•</span>
-                          <span>{book.requestedAgo}</span>
+                          <span>Requested: {book.requestedAgo || 'Unknown'}</span>
+                          {book.requestId && (
+                            <>
+                              <span>•</span>
+                              <span>Req ID: {book.requestId}</span>
+                            </>
+                          )}
                         </div>
                       </div>                      
                     </div>
                     <div className="flex gap-2">
                       <button 
                       onClick={() => {
-                   setshowPendingbook(true);}}
+                        setSelectedRequest({
+                          _id: book._id,
+                          requestId: book.requestId,
+                          requestDate: book.requestedAgo,
+                          status: 'Pending',
+                          book: {
+                            _id: book._id,
+                            title: book.title,
+                            author: book.author,
+                            category: book.category,
+                            location: book.rack,
+                            status: book.status
+                          },
+                          member: {
+                            _id: user._id,
+                            memberId: user.memberId,
+                            name: user.name,
+                            email: user.email,
+                            phone: user.phone,
+                            memberSince: user.memberSince
+                          },
+                          currentlyBorrowed: user.currentlyBorrowed,
+                          totalHistory: user.totalBorrowingHistory
+                        });
+                        setshowPendingbook(true);
+                      }}
                       className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-300 bg-white hover:bg-gray-50">
                         <img src={view} alt="" className="h-4 w-4 text-gray-600"/>
                       </button>
                       <button 
                       onClick={() => {
-                   setApproveBookRequest(true);}}
+                        // Build the request object for approve modal
+                        const requestData = {
+                          _id: book._id,
+                          requestId: book.requestId,
+                          book: {
+                            _id: book._id,
+                            title: book.title,
+                            author: book.author,
+                            category: book.category,
+                          },
+                          member: {
+                            _id: user._id,
+                            name: user.name,
+                            email: user.email,
+                          }
+                        };
+                        setSelectedApproveRequest(requestData);
+                        setApproveBookRequest(true);
+                      }}
                       className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#00A63E] hover:bg-green-600">
                         <img src={accept} alt="" className="h-4 w-4"/>
                       </button>
@@ -225,70 +283,9 @@ const [showEditmember, setEditmember] = useState(false);
               </div>
             </div>
               <div className="flex gap-2 sm:ml-auto border-t mt-4 justify-end pt-4  border-[#E9D4FF]" style={{...FONTS.navbar}}>
-              <button
- onClick={() => {
-  const mappedMember = {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    phone: user.phone,
-    memberId: user.memberId,
-    joined: user.memberSince,
-    issuedBooks: user.books.map((b) => ({
-      id: b.id,
-      title: b.title,
-      author: b.author,
-      rack: b.rack,
-      issueDate: "2024-02-01",
-      dueDate: "2024-02-10",
-      issueType: "Take Home",
-      status: "Active",
-    })),
-  };
-
-  setSelectedMember(mappedMember);
-  setEditmember(true);
-}}
-  className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
->
-  <span className="flex items-center gap-1">
-    <img src={edit} alt="" className="h-4 w-4" />
-    Edit
-  </span>
-</button>
-<button
-  onClick={() => {
-    const mappedMember = {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      phone: user.phone,
-      memberId: user.memberId,
-      joined: user.memberSince,
-      issuedBooks: user.books.map((b) => ({
-        id: b.id,
-        title: b.title,
-        author: b.author,
-        rack: b.rack,
-        issueDate: "2024-02-01",
-        dueDate: "2024-02-10",
-        issueType: "Take Home",
-        status: "Active",
-      })),
-    };
-
-    setViewMember(mappedMember);
-  }}
-  className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
->
-  <span className="flex items-center gap-1">
-    <img src={view} alt="" className="h-4 w-4" />
-    View Profile
-  </span>
-</button>
               </div>
           </div>
-        ))}
+        )})}
       </div>
       
   {showEditmember && selectedMember && (
@@ -304,13 +301,21 @@ const [showEditmember, setEditmember] = useState(false);
           finePerDay={5}
         />
       )}
-      {showPendingbook&&(
+      {showPendingbook && selectedRequest && (
         <Pendingbook
-        onClose={()=>setshowPendingbook(false)}/>
+          request={selectedRequest}
+          onClose={() => {
+            setshowPendingbook(false);
+            setSelectedRequest(null);
+          }}/>
       )}
-      {showApproveBookRequest &&(
+      {showApproveBookRequest && selectedApproveRequest && (
         <ApproveBookRequest
-        onClose={()=>setApproveBookRequest(false)}/>
+          request={selectedApproveRequest}
+          onClose={() => {
+            setApproveBookRequest(false);
+            setSelectedApproveRequest(null);
+          }}/>
       )}
       {showDeclineRentalRequest &&(
         <DeclineRentalRequest

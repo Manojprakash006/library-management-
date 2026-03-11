@@ -50,14 +50,14 @@ export const API_END_POINTS = {
     create: "/library/books/book-requests",
     update: "/library/books/book-requests/:id",
     delete: "/library/books/book-requests/:id",
-    approve: "/library/books/book-requests/:id/approve",
-    reject: "/library/books/book-requests/:id/reject",
+    approve: "/library/requests/requests/:id/approve",
+    reject: "/library/requests/requests/:id/reject",
   },
 
   issueBooks: {
     getAll: "/library/issues/issue-books",
     getById: "/library/issues/issue-books/:id",
-    create: "/library/issues/issue-books",
+    create: "/library/issues/issues",
     update: "/library/issues/issue-books/:id",
     return: "/library/issues/issue-books/:id/return",
     delete: "/library/issues/issue-books/:id",
