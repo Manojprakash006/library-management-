@@ -4,6 +4,8 @@ import locationIcon from "../../assets/location.png";
 import dateIcon from "../../assets/date.png";
 import isbnIcon from "../../assets/ISBN.png";
 import bookIcon from "../../assets/book.png";
+import type { Book } from "../../types/Types";
+
 export type IssueRecord = {
   id: string;
   borrowerName: string;
@@ -23,20 +25,25 @@ export type CurrentIssue = {
 };
 
 export type Book = {
-  id: string | number;
+  _id: string;
+  bookId?: string;
   title: string;
   author: string;
-  isbn: string;
+  isbn?: string;
   category: string;
-  rack: string;
-  dateAdded: string;
-  status: "Available" | "Issued";
+  rack?: string;
+  rackNumber?: string;
+  shelfNumber?: string;
+  location?: string;
+  dateAdded?: string;
+  createdAt?: string;
+  status: string;
   currentIssue?: CurrentIssue;
   issueHistory?: IssueRecord[];
 };
 
 type ViewBookModalProps = {
-  book: Book ;
+  book: Book;
   onClose: () => void;
 };
 
@@ -53,20 +60,29 @@ function formatDate(dateStr: string): string {
 }
 
 type StatusBadgeProps = {
-  status: "Available" | "Issued";
+  status: string;
 };
 
-const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => (
-  <span
-    className={`inline-block px-3 py-0.5 rounded-full text-xs font-semibold tracking-wide ${
-      status === "Available"
-        ? "bg-[#00C950] text-white"
-        : "bg-[#FB2C36] text-white"
-    }`}
-  >
-    {status}
-  </span>
-);
+const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
+  const normalizedStatus = status?.toLowerCase() || '';
+  return (
+    <span
+      className={`inline-block px-3 py-0.5 rounded-full text-xs font-semibold tracking-wide ${
+        normalizedStatus === "available"
+          ? "bg-[#00C950] text-white"
+          : normalizedStatus === "issued"
+          ? "bg-[#FB2C36] text-white"
+          : normalizedStatus === "reserved"
+          ? "bg-yellow-500 text-white"
+          : normalizedStatus === "damaged"
+          ? "bg-gray-500 text-white"
+          : "bg-gray-400 text-white"
+      }`}
+    >
+      {status || "Unknown"}
+    </span>
+  );
+};
 
 type CategoryBadgeProps = {
   label: string;
@@ -139,9 +155,9 @@ const ViewBookModal: React.FC<ViewBookModalProps> = ({ book, onClose }) => {
           </div>
 
           <div className="grid grid-cols-2 gap-x-6 gap-y-4">
-            <MetaField icon={idIcon} label="Book ID" value={String(book.id)} />
+            <MetaField icon={idIcon} label="Book ID" value={book.bookId || book._id} />
 
-            <MetaField icon={locationIcon} label="Location" value={book.rack} />
+            <MetaField icon={locationIcon} label="Location" value={book.rackNumber || book.location || 'N/A'} />
 
             <MetaField
               icon={isbnIcon}
@@ -154,7 +170,7 @@ const ViewBookModal: React.FC<ViewBookModalProps> = ({ book, onClose }) => {
             <MetaField
               icon={dateIcon}
               label="Date Added"
-              value={formatDate(book.dateAdded)}
+              value={formatDate(book.createdAt || book.dateAdded || "")}
             />
           </div>
 

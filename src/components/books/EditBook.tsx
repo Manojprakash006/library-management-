@@ -1,45 +1,46 @@
 import { X } from "lucide-react";
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import type { AppDispatch } from "../../store/store";
+import { editBook } from "../../store/slices/booksSlice";
+import type { Book } from "../../types/Types";
 import print from "../../assets/print.png";
 import add from "../../assets/addnew.png";
-type IssueRecord = {
-  id: string;
-  borrowerName: string;
-  borrowerId: string;
-  issueDate: string;
-  dueDate: string;
-  type: string;
-  status: string;
-};
-
-type CurrentIssue = {
-  borrowerName: string;
-  borrowerId: string;
-  issueDate: string;
-  dueDate: string;
-  type: string;
-};
-
-type Book = {
-  id: string | number;
-  title: string;
-  author: string;
-  isbn: string;
-  category: string;
-  rack: string;
-  dateAdded: string;
-  status: string;
-  currentIssue?: CurrentIssue;
-  issueHistory?: IssueRecord[];
-};
-
 
 interface EditNewBookModalProps {
-  book: Book;   
+  book: Book;
   onClose: () => void;
 }
 
+const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const [formData, setFormData] = useState({
+    title: book.title || '',
+    author: book.author || '',
+    category: book.category || '',
+    rackNumber: book.rackNumber || book.location || '',
+    shelfNumber: book.shelfNumber || '',
+  });
+  const [isSaving, setIsSaving] = useState(false);
 
-const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ onClose }) => {
+  const handleChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await dispatch(editBook({
+        id: book._id,
+        data: formData
+      })).unwrap();
+      onClose();
+    } catch (error) {
+      console.error("Failed to update book:", error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
     
@@ -71,14 +72,14 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ onClose }) => {
               Book ID <span className="text-red-500">*</span>
             </label>
             <input
-              value="BK1769253368226"
+              value={book.bookId || book._id}
               disabled
               className="mt-1 w-full rounded-lg bg-[#F3F3F5] px-4 py-3 text-sm" />
           </div>
           <div>
             <label className="text-sm font-medium">ISBN</label>
             <input
-              value="978-3-16-148410-0"
+              value={book.isbn || "N/A"}
               disabled
               className="mt-1 w-full rounded-lg bg-[#F3F3F5] px-4 py-3 text-sm" />
           </div>
@@ -87,6 +88,8 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ onClose }) => {
               Book Title <span className="text-red-500">*</span>
             </label>
             <input
+              value={formData.title}
+              onChange={(e) => handleChange('title', e.target.value)}
               placeholder="Enter book title"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm" />
           </div>
@@ -96,6 +99,8 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ onClose }) => {
               Author <span className="text-red-500">*</span>
             </label>
             <input
+              value={formData.author}
+              onChange={(e) => handleChange('author', e.target.value)}
               placeholder="Enter author name"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
@@ -105,12 +110,16 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ onClose }) => {
             <label className="text-sm font-medium">
               Category <span className="text-red-500">*</span>
             </label>
-            <select className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm">
-              <option>Select category</option>
-              <option>Fiction</option>
-              <option>Non Fiction</option>
-              <option>Science</option>
-              <option>Technology</option>
+            <select 
+              value={formData.category}
+              onChange={(e) => handleChange('category', e.target.value)}
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm">
+              <option value="">Select category</option>
+              <option value="Fiction">Fiction</option>
+              <option value="Non Fiction">Non Fiction</option>
+              <option value="Science">Science</option>
+              <option value="Technology">Technology</option>
+              <option value="Computer Science">Computer Science</option>
             </select>
           </div>
 
@@ -118,16 +127,18 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ onClose }) => {
             <label className="text-sm font-medium">
               Rack Number <span className="text-red-500">*</span>
             </label>
-            <select className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm">
-              <option>Select rack</option>
-              <option>Rack A</option>
-              <option>Rack B</option>
-              <option>Rack C</option>
-            </select>
+            <input 
+              value={formData.rackNumber}
+              onChange={(e) => handleChange('rackNumber', e.target.value)}
+              placeholder="e.g., R1, Rack 01"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
           </div>
           <div>
             <label className="text-sm font-medium">Shelf Number</label>
             <input
+              value={formData.shelfNumber}
+              onChange={(e) => handleChange('shelfNumber', e.target.value)}
               placeholder="e.g., S1, S2"
               className="mt-1 w-full rounded-lg px-4 py-3 text-sm bg-[#F3F3F5]"
             />
@@ -141,9 +152,12 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ onClose }) => {
             Cancel
           </button>
 
-          <button className="rounded-lg bg-[#4F39F6] px-4 py-2 text-sm text-white flex items-center justify-center gap-2 w-full sm:w-auto">
+          <button 
+            onClick={handleSave}
+            disabled={isSaving}
+            className="rounded-lg bg-[#4F39F6] px-4 py-2 text-sm text-white flex items-center justify-center gap-2 w-full sm:w-auto disabled:opacity-50">
             <img src={print} alt="" className="h-5 w-5" />
-            Add Book
+            {isSaving ? 'Saving...' : 'Save Changes'}
           </button>
         </div>
       </div>

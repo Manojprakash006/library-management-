@@ -33,6 +33,7 @@ export const Pending = () => {
   const [showApproveBookRequest, setApproveBookRequest] = useState<any | null>(null);
   const [selectedApproveRequest, setSelectedApproveRequest] = useState<any>(null);
   const [showDeclineRentalRequest, setDeclineRentalRequest] = useState<any | null>(null);
+  const [selectedRejectRequest, setSelectedRejectRequest] = useState<any>(null);
   const [showEditmember, setEditmember] = useState(false);
   const [showPendingbook, setshowPendingbook] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
@@ -273,7 +274,24 @@ export const Pending = () => {
                       </button>
                       <button
                        onClick={() => {
-                   setDeclineRentalRequest(true);}}
+                        const requestData = {
+                          _id: book._id,
+                          requestId: book.requestId,
+                          book: {
+                            _id: book._id,
+                            title: book.title,
+                            author: book.author,
+                            category: book.category,
+                          },
+                          member: {
+                            _id: user._id,
+                            name: user.name,
+                            email: user.email,
+                          }
+                        };
+                        setSelectedRejectRequest(requestData);
+                        setDeclineRentalRequest(true);
+                      }}
                       className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D4183D] hover:bg-red-600">
                         <img src={reject} alt="" className="h-4 w-4"/>
                       </button>
@@ -317,9 +335,13 @@ export const Pending = () => {
             setSelectedApproveRequest(null);
           }}/>
       )}
-      {showDeclineRentalRequest &&(
+      {showDeclineRentalRequest && selectedRejectRequest &&(
         <DeclineRentalRequest
-        onClose={()=>setDeclineRentalRequest(false)}/>
+          request={selectedRejectRequest}
+          onClose={()=>{
+            setDeclineRentalRequest(false);
+            setSelectedRejectRequest(null);
+          }}/>
       )}
     </div>
   );

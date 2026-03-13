@@ -17,14 +17,19 @@ export type CurrentIssue = {
 };
 
 export type Book = {
-  id: string | number;
+  _id: string;
+  bookId?: string;
   title: string;
   author: string;
-  isbn: string;
+  isbn?: string;
   category: string;
-  rack: string;
-  dateAdded: string;
-  status: "Available" | "Issued";
+  rack?: string;
+  rackNumber?: string;
+  shelfNumber?: string;
+  location?: string;
+  dateAdded?: string;
+  createdAt?: string;
+  status: "Available" | "Issued" | "Reserved" | "Damaged";
   currentIssue?: CurrentIssue;
   issueHistory?: IssueRecord[];
 };
