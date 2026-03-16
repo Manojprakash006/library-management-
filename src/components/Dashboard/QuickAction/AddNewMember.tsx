@@ -1,4 +1,8 @@
 import { X } from "lucide-react";
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import type { AppDispatch } from "../../../store/store";
+import { addMember } from "../../../store/slices/membersSlice";
 import add from "../../../assets/addnew.png";
 
 interface AddNewMemberModalProps {
@@ -6,6 +10,37 @@ interface AddNewMemberModalProps {
 }
 
 const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState({
+    memberId: "",
+    fullName: "",
+    email: "",
+    phoneNumber: "",
+    address: "",
+    password: "member123",
+  });
+
+  const handleChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.fullName || !formData.email || !formData.phoneNumber) {
+      alert("Please fill in required fields: Full Name, Email, Phone Number");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await dispatch(addMember(formData)).unwrap();
+      onClose();
+    } catch (error) {
+      console.error("Failed to add member:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       
@@ -37,11 +72,12 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
 
           <div className="md:col-span-2">
             <label className="text-sm font-medium">
-              Member ID <span className="text-red-500">*</span>
+              Member ID
             </label>
             <input
-              value="MEM1769253404998"
-              disabled
+              value={formData.memberId}
+              onChange={(e) => handleChange('memberId', e.target.value)}
+              placeholder="Auto-generated if empty"
               className="mt-1 w-full rounded-lg bg-[#F3F3F5] px-4 py-3 text-sm"
             />
           </div>
@@ -50,6 +86,8 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
               Full Name <span className="text-red-500">*</span>
             </label>
             <input
+              value={formData.fullName}
+              onChange={(e) => handleChange('fullName', e.target.value)}
               placeholder="Enter full name"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
@@ -60,6 +98,8 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
             </label>
             <input
               type="email"
+              value={formData.email}
+              onChange={(e) => handleChange('email', e.target.value)}
               placeholder="member@example.com"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
@@ -70,6 +110,8 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
             </label>
             <input
               type="tel"
+              value={formData.phoneNumber}
+              onChange={(e) => handleChange('phoneNumber', e.target.value)}
               placeholder="1234567890"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
@@ -79,6 +121,8 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
               Address
             </label>
             <input
+              value={formData.address}
+              onChange={(e) => handleChange('address', e.target.value)}
               placeholder="Enter full address"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
@@ -89,23 +133,14 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
               Default Password
             </label>
             <input
-              value="member123"
-              disabled
+              value={formData.password}
+              onChange={(e) => handleChange('password', e.target.value)}
+              placeholder="Enter default password"
               className="mt-1 w-full rounded-lg bg-[#F3F3F5] px-4 py-3 text-sm"
             />
             <p className="text-xs text-gray-400 mt-1">
               Member can change this password after first login
             </p>
-          </div>
-
-          <div className="md:col-span-2">
-            <label className="text-sm font-medium">
-              Membership Date
-            </label>
-            <input
-              type="date"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
           </div>
         </div>
 
@@ -117,8 +152,11 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
             Cancel
           </button>
 
-          <button className="rounded-lg bg-[#4F39F6] px-4 py-2 text-sm text-white w-full sm:w-auto">
-            Add Member
+          <button 
+            onClick={handleSubmit}
+            disabled={isSubmitting}
+            className="rounded-lg bg-[#4F39F6] px-4 py-2 text-sm text-white w-full sm:w-auto disabled:opacity-50">
+            {isSubmitting ? 'Adding...' : 'Add Member'}
           </button>
         </div>
       </div>

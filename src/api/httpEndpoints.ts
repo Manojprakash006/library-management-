@@ -1,3 +1,5 @@
+import type { get } from "http";
+
 export const API_END_POINTS = {
   
   auth: {
@@ -17,6 +19,7 @@ export const API_END_POINTS = {
 
   staff: {
     login: "/library/members/staff/login",
+    getStats: "/library/members/staff/stats",
     getAll: "/library/members/staff",
     getById: "/library/members/staff/:id",
     create: "/library/members/staff",

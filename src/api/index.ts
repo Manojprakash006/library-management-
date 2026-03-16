@@ -26,6 +26,7 @@ class Client {
       create: (data: any) => httpClient.post(API_END_POINTS.staff.create, data),
       update: (id: string, data: any) => httpClient.update(API_END_POINTS.staff.update.replace(":id", id), data),
       delete: (id: string) => httpClient.delete(API_END_POINTS.staff.delete.replace(":id", id)),
+      getStats: () => httpClient.get(API_END_POINTS.staff.getStats),
     },
 
     members: {

@@ -33,3 +33,41 @@ export type Book = {
   currentIssue?: CurrentIssue;
   issueHistory?: IssueRecord[];
 };
+
+export type Member = {
+  _id: string;
+  memberId?: string;
+  name: string;
+  fullName?: string;
+  email: string;
+  phone?: string;
+  phoneNumber?: string;
+  address?: string;
+  joined?: string;
+  memberSince?: string;
+  membershipDate?: string;
+  createdAt?: string;
+  status?: string;
+  isActive?: boolean;
+  issuedBooks?: any[];
+  borrowingHistory?: any[];
+  activeBookIds?: string[];
+  currentlyBorrowed?: number;
+  totalBorrowingHistory?: number;
+};
+
+export type Staff = {
+  _id: string;
+  staffId?: string;
+  name: string;
+  fullName?: string;
+  email: string;
+  phone?: string;
+  phoneNumber?: string;
+  shift?: string;
+  joinDate?: string;
+  createdAt?: string;
+  lastActive?: string;
+  status?: string;
+  isActive?: boolean;
+};
