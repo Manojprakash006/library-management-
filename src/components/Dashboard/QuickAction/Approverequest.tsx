@@ -1,7 +1,7 @@
-import React, { useState } from "react";
-import { useDispatch } from "react-redux";
-import type { AppDispatch } from "../../../store/store";
-import { approveBookRequest, fetchPendingRequests } from "../../../store/slices/dashboardSlice";
+import React, { useState, useMemo } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch, RootState } from "../../../store/store";
+import { approveBookRequest, fetchAllRequests } from "../../../store/slices/requestsSlice";
 import image from "../../../assets/image 1.png"
 import accept from "../../../assets/accept.png"
 import SuccessModal from "./Approvesucess";
@@ -11,30 +11,56 @@ type Props = {
   request?: {
     _id?: string;
     requestId?: string;
-    book?: {
-      _id?: string;
-      bookId?: string;
-      title?: string;
-      author?: string;
-      isbn?: string;
-      category?: string;
-    };
-    member?: {
-      _id?: string;
-      memberId?: string;
-      name?: string;
-      email?: string;
-    };
+    book?: any;
+    bookId?: any;
+    member?: any;
+    memberId?: any;
   };
 };
 
 const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
-  const [showSuccessModal, setSuccessModal] = useState<any | null>(null);
+  const [showSuccess, setShowSuccess] = useState(false);
   const [adminNotes, setAdminNotes] = useState("");
   const [isApproving, setIsApproving] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
+  
+  // Get books and members from Redux for lookup
+  const { books } = useSelector((state: RootState) => state.books);
+  const { members } = useSelector((state: RootState) => state.members);
+  
+  // Create lookup maps
+  const booksMap = useMemo(() => {
+    const map: Record<string, any> = {};
+    books?.forEach((b: any) => { map[b._id] = b; });
+    return map;
+  }, [books]);
+  
+  const membersMap = useMemo(() => {
+    const map: Record<string, any> = {};
+    members?.forEach((m: any) => { map[m._id] = m; });
+    return map;
+  }, [members]);
+  
+  // Get book data - check both populated object and ID lookup
+  const getBookData = () => {
+    if (request?.book?.title) return request.book;
+    const bookIdObj = request?.bookId;
+    if (typeof bookIdObj === "object" && bookIdObj?.title) return bookIdObj;
+    const bookIdStr = typeof request?.book === "string" ? request.book : typeof bookIdObj === "string" ? bookIdObj : undefined;
+    return bookIdStr ? booksMap[bookIdStr] : null;
+  };
+  
+  // Get member data - check both populated object and ID lookup
+  const getMemberData = () => {
+    if (request?.member?.name) return request.member;
+    const memberIdObj = request?.memberId;
+    if (typeof memberIdObj === "object" && memberIdObj?.name) return memberIdObj;
+    const memberIdStr = typeof request?.member === "string" ? request.member : typeof memberIdObj === "string" ? memberIdObj : undefined;
+    return memberIdStr ? membersMap[memberIdStr] : null;
+  };
 
-  const book = request?.book || {};
+  const book = getBookData() || {};
+  const member = getMemberData() || {};
   const requestId = request?._id || request?.requestId;
 
   const handleApprove = async () => {
@@ -44,10 +70,13 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
     try {
       const result = await dispatch(approveBookRequest(requestId)).unwrap();
       console.log('Approval successful:', result);
-      // Refresh pending requests list
-      dispatch(fetchPendingRequests());
-      // Close modal automatically on success
-      onClose();
+      // Refresh requests list from API
+      dispatch(fetchAllRequests());
+      // Show success modal briefly then close
+      setShowSuccess(true);
+      setTimeout(() => {
+        onClose();
+      }, 1500);
     } catch (error) {
       console.error('Approval failed:', error);
       alert('Failed to approve request. Please try again.');
@@ -111,9 +140,8 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
           </button>
         </div>
       </div>
-      {showSuccessModal&&(
-        <SuccessModal
-          onClose={()=>setSuccessModal(false)}/>
+      {showSuccess && (
+        <SuccessModal onClose={() => setShowSuccess(false)} />
       )}
     </div>
   );

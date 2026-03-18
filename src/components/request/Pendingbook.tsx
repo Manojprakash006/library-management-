@@ -1,7 +1,10 @@
 import { X } from "lucide-react";
+import { useSelector } from "react-redux";
+import type { RootState } from "../../store/store";
 import pending from "../../assets/pending.png";
 import openbook from "../../assets/open book.png";
 import memberIcon from "../../assets/userblue.png";
+import React, { useMemo } from "react";
 
 interface RequestDetailsModalProps {
   onClose: () => void;
@@ -10,35 +13,60 @@ interface RequestDetailsModalProps {
     requestId?: string;
     requestDate?: string;
     status?: string;
-    book?: {
-      _id?: string;
-      bookId?: string;
-      title?: string;
-      author?: string;
-      category?: string;
-      location?: string;
-      rackNumber?: string;
-      shelfNumber?: string;
-      status?: string;
-    };
-    member?: {
-      _id?: string;
-      memberId?: string;
-      name?: string;
-      email?: string;
-      phone?: string;
-      address?: string;
-      memberSince?: string;
-    };
+    bookId?: string | { _id?: string; bookId?: string; title?: string; author?: string; category?: string; location?: string; rackNumber?: string; shelfNumber?: string; status?: string };
+    memberId?: string | { _id?: string; memberId?: string; name?: string; email?: string; phone?: string; address?: string; memberSince?: string };
+    book?: any;
+    member?: any;
     currentlyBorrowed?: number;
     totalHistory?: number;
   };
 }
 
 const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose, request = {} }) => {
-  const book = request?.book || {};
-  const member = request?.member || {};
-  const formatDate = (dateStr?: string) => dateStr ? new Date(dateStr).toLocaleDateString() : '-';
+  const { books } = useSelector((state: RootState) => state.books);
+  const { members } = useSelector((state: RootState) => state.members);
+
+  // Create lookup maps
+  const booksMap = useMemo(() => {
+    const map: Record<string, any> = {};
+    books?.forEach((b: any) => { map[b._id] = b; });
+    return map;
+  }, [books]);
+
+  const membersMap = useMemo(() => {
+    const map: Record<string, any> = {};
+    members?.forEach((m: any) => { map[m._id] = m; });
+    return map;
+  }, [members]);
+
+  // Get book data - check both populated object and ID lookup
+  const getBookData = () => {
+    if (request?.book?.title) return request.book;
+    if (typeof request?.bookId === "object" && request?.bookId?.title) return request.bookId;
+    const bookId = typeof request?.bookId === "string" ? request.bookId : request?.book;
+    return bookId ? booksMap[bookId] : null;
+  };
+
+  // Get member data - check both populated object and ID lookup
+  const getMemberData = () => {
+    if (request?.member?.name) return request.member;
+    if (typeof request?.memberId === "object" && request?.memberId?.name) return request.memberId;
+    const memberId = typeof request?.memberId === "string" ? request.memberId : request?.member;
+    return memberId ? membersMap[memberId] : null;
+  };
+
+  const book = getBookData() || {};
+  const member = getMemberData() || {};
+  const formatDate = (dateStr?: string) => {
+    if (!dateStr) return '-';
+    try {
+      const date = new Date(dateStr);
+      if (isNaN(date.getTime())) return '-';
+      return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    } catch {
+      return '-';
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
@@ -85,7 +113,7 @@ const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose, request = {}
 
             <div>
               <p className="text-gray-500">Request Date</p>
-              <p className="font-medium">{formatDate(request?.requestDate)}</p>
+              <p className="font-medium">{formatDate(request?.requestDate || request?.createdAt)}</p>
             </div>
 
             <div>
@@ -159,12 +187,12 @@ const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose, request = {}
 
             <div>
               <p className="text-gray-500">Phone</p>
-              <p className="font-medium">{member?.phone || '-'}</p>
+              <p className="font-medium">{member?.phone || member?.mobile || member?.contact || member?.phno || '-'}</p>
             </div>
 
             <div>
               <p className="text-gray-500">Member Since</p>
-              <p className="font-medium">{formatDate(member?.memberSince)}</p>
+              <p className="font-medium">{formatDate(member?.memberSince || member?.joined || member?.createdAt)}</p>
             </div>
             <div>
               <p className="text-gray-500">Address</p>

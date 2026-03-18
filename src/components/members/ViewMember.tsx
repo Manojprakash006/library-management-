@@ -66,13 +66,15 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
   onClose,
   finePerDay = FINE_PER_DAY,
 }) => {
-  // Use borrowingHistory from API, map to issuedBooks structure if needed
+  // Use API fields directly: booksHeld, booksAtHome, totalFines
+  const booksHeld = member.booksHeld || 0;
+  const booksAtHome = member.booksAtHome || 0;
+  const totalFines = member.totalFines || 0;
+  
+  // For detailed book list, fallback to borrowingHistory if needed
   const books = (member.borrowingHistory || member.issuedBooks || [])
     .filter((b: any) => b.status === "Active" || !b.returnDate);
 
-  const atHome = books.filter((b: any) => b.issueType === "Take Home" || b.issueLocation === "Home").length;
-  const totalFine = books.reduce((sum: number, b: any) => sum + fineFor(b, finePerDay), 0);
-  const overallOutstanding = totalFine;
   const joinedDate = member.membershipDate || member.joined || member.memberSince || member.createdAt;
 
   return (
@@ -145,12 +147,12 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
           </div>
 
           <div className="flex gap-3">
-            <StatCard value={books.length} label="Books Held"  accent={"text-[#155DFC]"} />
-            <StatCard value={atHome} label="At Home" accent={atHome > 0 ? "text-orange-500" : "text-gray-900"} />
+            <StatCard value={booksHeld} label="Books Held"  accent={booksHeld > 0 ? "text-[#155DFC]" : "text-gray-900"} />
+            <StatCard value={booksAtHome} label="At Home" accent={booksAtHome > 0 ? "text-orange-500" : "text-gray-900"} />
             <StatCard
-              value={`₹${totalFine}`}
+              value={`₹${totalFines}`}
               label="Total Fines"
-              accent={totalFine > 0 ? "text-[#FB2C36]" : "text-gray-900"}
+              accent={totalFines > 0 ? "text-[#FB2C36]" : "text-gray-900"}
             />
           </div>
 
@@ -246,13 +248,13 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
               </div>
             </div>
           )}
-          {overallOutstanding > 0 && (
+          {totalFines > 0 && (
             <div className="flex items-center justify-between bg-red-50 border border-red-200 rounded-xl px-4 py-3 mt-1">
               <div className="flex items-center gap-2 text-sm font-semibold text-red-600">
                 <img src={deletered} alt="" className="w-4 h-4" />
                 Total Outstanding Fine:
               </div>
-              <span className="text-red-700 font-bold text-sm">₹{overallOutstanding}</span>
+              <span className="text-red-700 font-bold text-sm">₹{totalFines}</span>
             </div>
           )}
 

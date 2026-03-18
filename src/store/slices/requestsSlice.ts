@@ -1,0 +1,186 @@
+import { createSlice } from '@reduxjs/toolkit';
+import {
+  fetchAllRequests,
+  fetchRequestById,
+  fetchPendingRequestsCount,
+  addRequest,
+  editRequest,
+  removeRequest,
+  approveBookRequest,
+  rejectBookRequest,
+} from '../../features/Requests/thunks';
+
+interface BookRequest {
+  _id: string;
+  requestId?: string;
+  bookId: string | { _id: string; title: string; author?: string };
+  memberId: string | { _id: string; name: string; email?: string; phone?: string };
+  book?: { title: string; author?: string };
+  member?: { name: string; email?: string; phone?: string };
+  status: 'Pending' | 'Approved' | 'Rejected';
+  requestDate?: string;
+  requestedOn?: string;
+  approvedDate?: string;
+  rejectedDate?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+interface RequestsState {
+  requests: BookRequest[];
+  selectedRequest: BookRequest | null;
+  pendingCount: number;
+  isLoading: boolean;
+  error: string | null;
+}
+
+const initialState: RequestsState = {
+  requests: [],
+  selectedRequest: null,
+  pendingCount: 0,
+  isLoading: false,
+  error: null,
+};
+
+const requestsSlice = createSlice({
+  name: 'requests',
+  initialState,
+  reducers: {
+    clearRequestsError: (state) => {
+      state.error = null;
+    },
+    clearSelectedRequest: (state) => {
+      state.selectedRequest = null;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      // Fetch All Requests
+      .addCase(fetchAllRequests.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchAllRequests.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.requests = action.payload || [];
+      })
+      .addCase(fetchAllRequests.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      // Fetch Request By Id
+      .addCase(fetchRequestById.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchRequestById.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.selectedRequest = action.payload;
+      })
+      .addCase(fetchRequestById.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      // Fetch Pending Count
+      .addCase(fetchPendingRequestsCount.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchPendingRequestsCount.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.pendingCount = action.payload?.count || action.payload || 0;
+      })
+      .addCase(fetchPendingRequestsCount.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      // Add Request
+      .addCase(addRequest.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(addRequest.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.requests.unshift(action.payload);
+      })
+      .addCase(addRequest.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      // Edit Request
+      .addCase(editRequest.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(editRequest.fulfilled, (state, action) => {
+        state.isLoading = false;
+        const index = state.requests.findIndex((r) => r._id === action.payload._id);
+        if (index !== -1) {
+          state.requests[index] = action.payload;
+        }
+      })
+      .addCase(editRequest.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      // Remove Request
+      .addCase(removeRequest.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(removeRequest.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.requests = state.requests.filter((r) => r._id !== action.payload);
+      })
+      .addCase(removeRequest.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      // Approve Request
+      .addCase(approveBookRequest.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(approveBookRequest.fulfilled, (state, action) => {
+        state.isLoading = false;
+        const index = state.requests.findIndex((r) => r._id === action.payload._id);
+        if (index !== -1) {
+          state.requests[index] = action.payload;
+        }
+      })
+      .addCase(approveBookRequest.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      // Reject Request
+      .addCase(rejectBookRequest.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(rejectBookRequest.fulfilled, (state, action) => {
+        state.isLoading = false;
+        const index = state.requests.findIndex((r) => r._id === action.payload._id);
+        if (index !== -1) {
+          state.requests[index] = action.payload;
+        }
+      })
+      .addCase(rejectBookRequest.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      });
+  },
+});
+
+export {
+  fetchAllRequests,
+  fetchRequestById,
+  fetchPendingRequestsCount,
+  addRequest,
+  editRequest,
+  removeRequest,
+  approveBookRequest,
+  rejectBookRequest,
+} from '../../features/Requests/thunks';
+
+export const { clearRequestsError, clearSelectedRequest } = requestsSlice.actions;
+export default requestsSlice.reducer;
