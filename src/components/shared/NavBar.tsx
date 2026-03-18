@@ -8,7 +8,6 @@ import requests from "../../assets/navbar/requests.png";
 import racks from "../../assets/navbar/racks.png";
 import reports from "../../assets/navbar/reports.png";
 import system from "../../assets/navbar/system.png";
-import { FONTS } from "../../uiconstants/constants";
 
 const navItems = [
   { name: "Overview", path: "/", icon: overview },

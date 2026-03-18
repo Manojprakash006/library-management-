@@ -1,5 +1,3 @@
-
-
 import { useState } from "react";
 import ViewMemberModal, { type Member } from "../../components/members/ViewMember";
 import view from "../../assets/view.png";

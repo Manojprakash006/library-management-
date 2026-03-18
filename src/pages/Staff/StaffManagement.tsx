@@ -216,9 +216,11 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
 
                 <td className="p-3 ">
                   {staff.lastActive}
-                  <span className=" flex bg-black text-white px-2 py-1 rounded-full text-xs">
+                 <div className=" w- bg-black text-white px-2 py-1 rounded-full ">
+                   <span >
                     Today
                   </span>
+                 </div>
                 </td>
 
                 <td className="p-3">
