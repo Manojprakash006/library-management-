@@ -25,28 +25,31 @@ const LogoutButton = () => {
 const MainLayout = () => {
   return (
     <>
-      <div
-        style={{ ...FONTS.header, background: GRADIENTS.primary }}
-        className="flex items-center justify-between px-8 py-6 scrollbar-hide"
-      >
-        <div className="flex items-center gap-4">
-          <div className="bg-white/20 h-14 w-14 rounded-xl flex items-center justify-center">
-            <img src={dash} alt="Dashboard" className="h-7 w-7" />
-          </div>
+      <div className="sticky top-0 z-50 bg-white">
+        <div
+          style={{ ...FONTS.header, background: GRADIENTS.primary }}
+          className="flex items-center justify-between px-8 py-6 scrollbar-hide"
+        >
+          <div className="flex items-center gap-4">
+            <div className="bg-white/20 h-14 w-14 rounded-xl flex items-center justify-center">
+              <img src={dash} alt="Dashboard" className="h-7 w-7" />
+            </div>
 
-          <div>
-            <h1 className="text-white text-xl font-semibold">
-              Admin Dashboard
-            </h1>
-            <p className="text-white/80 text-sm">
-              Complete Library Management System
-            </p>
+            <div>
+              <h1 className="text-white text-xl font-semibold">
+                Admin Dashboard
+              </h1>
+              <p className="text-white/80 text-sm">
+                Complete Library Management System
+              </p>
+            </div>
           </div>
+          <LogoutButton />
         </div>
-        <LogoutButton />
       </div>
-      <Cards/>
-      <NavBar />
+
+        <Cards/>
+        <NavBar />
       <div className="ml-3 mt-4">
         <Outlet />
       </div>

@@ -1,15 +1,37 @@
 import React, { useState } from "react";
-import bookIcon from "../../../assets/booksss.png"; // use your book icon
-import calendarIcon from "../../../assets/date.png";
+import { useDispatch, useSelector } from "react-redux";
+import bookIcon from "../../../assets/booksss.png";
 import reject from "../../../assets/reject.png"
-
+import type { AppDispatch, RootState } from "../../../store/store";
+import { rejectBookRequest } from "../../../store/slices/dashboardSlice";
 
 type Props = {
   onClose: () => void;
+  request?: {
+    _id?: string;
+    requestId?: string;
+    book?: {
+      _id?: string;
+      bookId?: string;
+      title?: string;
+      author?: string;
+    };
+    member?: {
+      _id?: string;
+      memberId?: string;
+      name?: string;
+      email?: string;
+    };
+  };
 };
 
-const DeclineRentalRequest: React.FC<Props> = ({ onClose }) => {
+const DeclineRentalRequest: React.FC<Props> = ({ onClose, request = {} }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { isLoading } = useSelector((state: RootState) => state.dashboard);
   const [selectedReason, setSelectedReason] = useState("");
+
+  const book = request?.book || {};
+  const requestId = request?._id || '';
 
   const reasons = [
     "Book is currently checked out",
@@ -19,6 +41,20 @@ const DeclineRentalRequest: React.FC<Props> = ({ onClose }) => {
     "Rental period exceeds policy limits",
     "Other reason",
   ];
+
+  const handleReject = async () => {
+    if (!requestId) {
+      alert("No request selected");
+      return;
+    }
+
+    try {
+      await dispatch(rejectBookRequest(requestId)).unwrap();
+      onClose();
+    } catch (error) {
+      console.error("Failed to reject request:", error);
+    }
+  };
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-3">
@@ -35,11 +71,11 @@ const DeclineRentalRequest: React.FC<Props> = ({ onClose }) => {
           <button onClick={onClose} className="text-xl text-gray-600">×</button>
         </div>
         <div className="bg-white p-4 space-y-4">
-          <div className="flex items-center gap-3  border border-gray-200 rounded-lg p-3 shadow-lg">
+          <div className="flex items-center gap-3 border border-gray-200 rounded-lg p-3 shadow-lg">
             <img src={bookIcon} className="w-8 h-8" />
             <div>
-              <p className="font-semibold">The Midnight Library</p>
-              <p className="text-sm text-gray-500">Matt Haig</p>
+              <p className="font-semibold">{book?.title || 'Unknown Title'}</p>
+              <p className="text-sm text-gray-500">{book?.author || 'Unknown Author'}</p>
             </div>
           </div>
           <div>
@@ -69,7 +105,6 @@ const DeclineRentalRequest: React.FC<Props> = ({ onClose }) => {
               <input
                 type="date"
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 pr-10 text-sm outline-none" />
-              
             </div>
 
             <p className="  mt-1">
@@ -84,9 +119,11 @@ const DeclineRentalRequest: React.FC<Props> = ({ onClose }) => {
             </button>
 
             <button
-              className="w-1/2 bg-red-600 text-white rounded-lg py-2 text-sm flex items-center justify-center gap-2 hover:bg-red-700" >
-             <img src={reject} alt="" className="h-4 w-4"/>
-Send Decline Email
+              onClick={handleReject}
+              disabled={isLoading}
+              className="w-1/2 bg-red-600 text-white rounded-lg py-2 text-sm flex items-center justify-center gap-2 hover:bg-red-700 disabled:bg-red-400 disabled:cursor-not-allowed" >
+              <img src={reject} alt="" className="h-4 w-4"/>
+              {isLoading ? "Processing..." : "Send Decline Email"}
             </button>
           </div>
 

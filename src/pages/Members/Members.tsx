@@ -1,3 +1,5 @@
+
+
 import { useState } from "react";
 import ViewMemberModal, { type Member } from "../../components/members/ViewMember";
 import view from "../../assets/view.png";
@@ -6,59 +8,36 @@ import deletei from "../../assets/delete.png";
 import AddNewMemberModal from "../../components/Dashboard/QuickAction/AddNewMember";
 import EditMember from "../../components/members/EditMember";
 import DeleteMemberModal from "../../components/members/DeleteMember";
-
-const members: Member[] = [
-  {
-    id: 1,
-    memberId: "2026001",
-    name: "Arun Kumar",
-    email: "arun@example.com",
-    phone: "+91-9876543210",
-    joined: "15 Jun 2023",
-    issuedBooks: [
-      {
-        id: 2,
-        title: "Operating Systems",
-        author: "Abraham Silberschatz",
-        rack: "03",
-        issueDate: "2026-01-15",
-        dueDate: "2026-01-25",  
-        issueType: "Take Home",
-        status: "Active",
-      },
-    ],
-  },
-  {
-    id: 2,
-    memberId: "2026002",
-    name: "Priya Sharma",
-    email: "priya@example.com",
-    phone: "+91-9876543211",
-    joined: "20 Aug 2023",
-    issuedBooks: [],
-  },
-  {
-    id: 3,
-    memberId: "2026003",
-    name: "Rajesh Verma",
-    email: "rajesh@example.com",
-    phone: "+91-9876543212",
-    joined: "10 Sep 2023",
-    issuedBooks: [],
-  },
-];
+import toast from "react-hot-toast";
 
 const Members = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { members, isLoading } = useSelector((state: RootState) => state.members);
+
   const [search, setSearch] = useState("");
   const [viewMember, setViewMember] = useState<Member | null>(null);
-  const [editMember, setEditMember] = useState<Member| null>(null)
+  const [editMember, setEditMember] = useState<Member | null>(null);
   const [showAddMember, setShowAddMember] = useState(false);
-  const [deleteModal, setDeleteModal] = useState<Member | null>(null)
+  const [deleteModal, setDeleteModal] = useState<Member | null>(null);
+
+  useEffect(() => {
+    dispatch(fetchMembers());
+  }, [dispatch]);
+
+  const handleDeleteMember = async (member: Member) => {
+    try {
+      await dispatch(removeMember(member._id)).unwrap();
+      toast.success("Member deleted successfully!");
+      setDeleteModal(null);
+    } catch (error) {
+      toast.error("Failed to delete member");
+    }
+  };
 
   const filtered = members.filter(
     (m) =>
-      m.name.toLowerCase().includes(search.toLowerCase()) ||
-      m.email.toLowerCase().includes(search.toLowerCase())
+      m.name?.toLowerCase().includes(search.toLowerCase()) ||
+      m.email?.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -72,7 +51,7 @@ const Members = () => {
           className="w-full md:w-96 rounded-lg bg-gray-100 px-4 py-2 text-sm outline-none"
         />
         <div className="flex gap-3">
-         <button
+          <button
             className="bg-[#4F39F6] text-white px-4 py-2 rounded-lg text-sm"
             onClick={() => {
               setShowAddMember(true);
@@ -84,74 +63,82 @@ const Members = () => {
             + Issue Book
           </button>
         </div>
-          {showAddMember && (
+        {showAddMember && (
           <AddNewMemberModal onClose={() => setShowAddMember(false)} />
         )}
       </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-xl overflow-x-auto">
-        <table className="min-w-full text-sm">
-          <thead className="bg-gray-50 text-gray-500 uppercase text-xs">
-            <tr>
-              <th className="px-6 py-4 text-left">Member ID</th>
-              <th className="px-6 py-4 text-left">Name</th>
-              <th className="px-6 py-4 text-left">Email</th>
-              <th className="px-6 py-4 text-left">Phone</th>
-              <th className="px-6 py-4 text-left">Active Issues</th>
-              <th className="px-6 py-4 text-left">Joined</th>
-              <th className="px-6 py-4 text-left">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
-            {filtered.map((member) => {
-              const activeCount =
-                member.issuedBooks?.filter((b) => b.status === "Active").length ?? 0;
+      {isLoading ? (
+        <div className="text-center py-8">Loading...</div>
+      ) : (
+        <div className="bg-white rounded-xl overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead className="bg-gray-50 text-gray-500 uppercase text-xs">
+              <tr>
+                <th className="px-6 py-4 text-left">Member ID</th>
+                <th className="px-6 py-4 text-left">Name</th>
+                <th className="px-6 py-4 text-left">Email</th>
+                <th className="px-6 py-4 text-left">Phone</th>
+                <th className="px-6 py-4 text-left">Active Issues</th>
+                <th className="px-6 py-4 text-left">Joined</th>
+                <th className="px-6 py-4 text-left">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {filtered.map((member) => {
+                const activeCount = member.borrowingHistory?.filter((b: any) => b.status === 'Active' || b.returnDate === null).length || 0;
+                const joinedDate = member.membershipDate || member.createdAt;
 
-              return (
-                <tr key={member.id}>
-                  <td className="px-6 py-4 text-[#0A0A0A]">{member.memberId ?? member.id}</td>
-                  <td className="px-6 py-4 font-semibold text-[#0A0A0A]">{member.name}</td>
-                  <td className="px-6 py-4 text-gray-500">{member.email}</td>
-                  <td className="px-6 py-4 text-gray-500">{member.phone}</td>
-                  <td className="px-6 py-4">
-                    {activeCount > 0 ? (
-                      <span className="bg-[#FFF7ED] text-orange-600 text-xs px-5 py-1 rounded">
-                        {activeCount}
-                      </span>
-                    ) : (
-                      <span className="bg-[#F0FDF4] text-green-600 text-xs px-3 py-1 rounded-full">
-                        None
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-6 py-4 text-gray-500">{member.joined}</td>
-                  <td className="px-6 py-4">
-                    <div className="flex gap-2">
-                      <button
-                        className="p-2 rounded-lg border border-[#0000001A] hover:bg-gray-50"
-                        onClick={() => setViewMember(member)}
-                        title="View member" >
-                        <img src={view} alt="" className="h-4 w-4"/>
-                      </button>
-                      <button className="p-2 border border-[#0000001A] rounded-lg hover:bg-gray-50"
-                      onClick={()=> setEditMember(member)} >   
-                        <img src={edit} alt="" className="h-4 w-4" />
-                      </button>
-                      
-                      <button className="p-2 border border-[#0000001A] rounded-lg hover:bg-gray-50"
-                      onClick={()=> setDeleteModal(member)}  >
-                       
-                        <img src={deletei} alt=""  className="h-4 w-4 "/>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                return (
+                  <tr key={member._id}>
+                    <td className="px-6 py-4 text-[#0A0A0A]">{member.memberId || member._id}</td>
+                    <td className="px-6 py-4 font-semibold text-[#0A0A0A]">{member.name}</td>
+                    <td className="px-6 py-4 text-gray-500">{member.email}</td>
+                    <td className="px-6 py-4 text-gray-500">{member.phoneNumber || member.phone || '-'}</td>
+                    <td className="px-6 py-4">
+                      {activeCount > 0 ? (
+                        <span className="bg-[#FFF7ED] text-orange-600 text-xs px-5 py-1 rounded">
+                          {activeCount}
+                        </span>
+                      ) : (
+                        <span className="bg-[#F0FDF4] text-green-600 text-xs px-3 py-1 rounded-full">
+                          None
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-gray-500">
+                      {joinedDate ? new Date(joinedDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex gap-2">
+                        <button
+                          className="p-2 rounded-lg border border-[#0000001A] hover:bg-gray-50"
+                          onClick={() => setViewMember(member)}
+                          title="View member"
+                        >
+                          <img src={view} alt="" className="h-4 w-4" />
+                        </button>
+                        <button
+                          className="p-2 border border-[#0000001A] rounded-lg hover:bg-gray-50"
+                          onClick={() => setEditMember(member)}
+                        >
+                          <img src={edit} alt="" className="h-4 w-4" />
+                        </button>
+                        <button
+                          className="p-2 border border-[#0000001A] rounded-lg hover:bg-gray-50"
+                          onClick={() => setDeleteModal(member)}
+                        >
+                          <img src={deletei} alt="" className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
       {viewMember && (
         <ViewMemberModal
           member={viewMember}
@@ -159,7 +146,7 @@ const Members = () => {
           finePerDay={5}
         />
       )}
-        {editMember && (
+      {editMember && (
         <EditMember
           member={editMember}
           onClose={() => setEditMember(null)}
@@ -169,6 +156,7 @@ const Members = () => {
         <DeleteMemberModal
           member={deleteModal}
           onClose={() => setDeleteModal(null)}
+          onDeleteMember={handleDeleteMember}
         />
       )}
     </div>

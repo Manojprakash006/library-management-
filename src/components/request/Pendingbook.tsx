@@ -1,13 +1,45 @@
 import { X } from "lucide-react";
 import pending from "../../assets/pending.png";
 import openbook from "../../assets/open book.png";
-import member from "../../assets/userblue.png";
+import memberIcon from "../../assets/userblue.png";
 
 interface RequestDetailsModalProps {
   onClose: () => void;
+  request?: {
+    _id?: string;
+    requestId?: string;
+    requestDate?: string;
+    status?: string;
+    book?: {
+      _id?: string;
+      bookId?: string;
+      title?: string;
+      author?: string;
+      category?: string;
+      location?: string;
+      rackNumber?: string;
+      shelfNumber?: string;
+      status?: string;
+    };
+    member?: {
+      _id?: string;
+      memberId?: string;
+      name?: string;
+      email?: string;
+      phone?: string;
+      address?: string;
+      memberSince?: string;
+    };
+    currentlyBorrowed?: number;
+    totalHistory?: number;
+  };
 }
 
-const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose }) => {
+const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose, request = {} }) => {
+  const book = request?.book || {};
+  const member = request?.member || {};
+  const formatDate = (dateStr?: string) => dateStr ? new Date(dateStr).toLocaleDateString() : '-';
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div className="w-full max-w-4xl rounded-3xl bg-white p-6 shadow-lg max-h-[90vh] overflow-y-auto scrollbar-hide">
@@ -48,18 +80,18 @@ const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose }) => {
           <div className="bg-gray-50  border border-gray-200 rounded-xl p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div>
               <p className="text-gray-500">Request ID</p>
-              <p className="font-medium">#REQ001</p>
+              <p className="font-medium">#{request?.requestId || request?._id || 'N/A'}</p>
             </div>
 
             <div>
               <p className="text-gray-500">Request Date</p>
-              <p className="font-medium">25 Jan 2026, 05:30 AM</p>
+              <p className="font-medium">{formatDate(request?.requestDate)}</p>
             </div>
 
             <div>
               <p className="text-gray-500">Status</p>
               <span className="inline-block bg-orange-500 text-white text-xs font-medium px-3 py-1 rounded-full">
-                PENDING
+                {request?.status || 'PENDING'}
               </span>
             </div>
           </div>
@@ -73,70 +105,70 @@ const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose }) => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div>
               <p className="text-gray-500">Book ID</p>
-              <p className="font-medium">4</p>
+              <p className="font-medium">{book?.bookId || book?._id || 'N/A'}</p>
             </div>
 
             <div>
               <p className="text-gray-500">Title</p>
-              <p className="font-medium">To Kill a Mockingbird</p>
+              <p className="font-medium">{book?.title || '-'}</p>
             </div>
 
             <div>
               <p className="text-gray-500">Author</p>
-              <p className="font-medium">Harper Lee</p>
+              <p className="font-medium">{book?.author || '-'}</p>
             </div>
 
             <div>
               <p className="text-gray-500">Location</p>
-              <p className="font-medium">Rack 01</p>
+              <p className="font-medium">{book?.location || book?.rackNumber || '-'}</p>
             </div>
             <div>
               <p className="text-gray-500">Category</p>
-              <p className="font-medium">Computer Science </p>
+              <p className="font-medium">{book?.category || '-'}</p>
             </div>
 
             <div >
               <p className="text-gray-500">Current Status</p>
               <span className="inline-block bg-green-500 text-white text-xs font-medium px-3 py-1 rounded-full">
-                Available
+                {book?.status || 'Available'}
               </span>
             </div>
           </div>
         </div>
         <div className="mt-6">
           <div className="flex items-center gap-2 mb-3">
-            <img src={member} alt="" className="w-5 h-5" />
+            <img src={memberIcon} alt="" className="w-5 h-5" />
             <h3 className="text-sm font-semibold">Member Information</h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div>
               <p className="text-gray-500">Member ID</p>
-              <p className="font-medium">1</p>
+              <p className="font-medium">{member?.memberId || member?._id || 'N/A'}</p>
             </div>
 
             <div>
               <p className="text-gray-500">Name</p>
-              <p className="font-medium">Arun Kumar</p>
+              <p className="font-medium">{member?.name || '-'}</p>
             </div>
 
             <div>
               <p className="text-gray-500">Email</p>
-              <p className="font-medium">arun@example.com</p>
+              <p className="font-medium">{member?.email || '-'}</p>
             </div>
 
             <div>
               <p className="text-gray-500">Phone</p>
-              <p className="font-medium">+91-9876543210</p>
+              <p className="font-medium">{member?.phone || '-'}</p>
             </div>
 
             <div>
               <p className="text-gray-500">Member Since</p>
-              <p className="font-medium">15 Jun 2026</p>
+              <p className="font-medium">{formatDate(member?.memberSince)}</p>
             </div>
             <div>
-              <p className="text-gray-500">Adrees</p>
-              <p className="font-medium">1sdfghj</p>
+              <p className="text-gray-500">Address</p>
+              <p className="font-medium">{member?.address || '-'}</p>
             </div>
           </div>
         </div>
@@ -146,13 +178,13 @@ const Pendingbook: React.FC<RequestDetailsModalProps> = ({ onClose }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-indigo-50 rounded-xl p-4">
               <p className="text-sm text-gray-500">Currently Borrowed</p>
-              <p className="text-2xl font-semibold text-indigo-600">2</p>
+              <p className="text-2xl font-semibold text-indigo-600">{request?.currentlyBorrowed || 0}</p>
               <p className="text-xs text-gray-500">Active book(s)</p>
             </div>
 
             <div className="bg-purple-50 rounded-xl p-4">
               <p className="text-sm text-gray-500">Total History</p>
-              <p className="text-2xl font-semibold text-purple-600">7</p>
+              <p className="text-2xl font-semibold text-purple-600">{request?.totalHistory || 0}</p>
               <p className="text-xs text-gray-500">Book(s) borrowed</p>
             </div>
           </div>

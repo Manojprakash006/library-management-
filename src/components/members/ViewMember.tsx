@@ -5,28 +5,7 @@ import date from "../../assets/dateblue.png";
 import book from "../../assets/open book.png";
 import user from "../../assets/userblue.png"
 import deletered from "../../assets/overdue.png"
-
-
-export type IssuedBook = {
-  id: number;
-  title: string;
-  author: string;
-  rack: string;
-  issueDate: string; 
-  dueDate: string;  
-  issueType: "Take Home" | "In Library";
-  status: "Active" | "Returned";
-};
-
-export type Member = {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  joined: string;          
-  memberId?: string;       
-  issuedBooks?: IssuedBook[];
-};
+import type { Member } from "../../types/Types";
 
 type ViewMemberModalProps = {
   member: Member;
@@ -53,7 +32,7 @@ function formatDate(dateStr: string): string {
   });
 }
 
-function fineFor(book: IssuedBook, ratePerDay: number): number {
+function fineFor(book: any, ratePerDay: number): number {
   const days = daysBetween(book.dueDate);
   return days > 0 ? days * ratePerDay : 0;
 }
@@ -87,11 +66,14 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
   onClose,
   finePerDay = FINE_PER_DAY,
 }) => {
-  const books = member.issuedBooks?.filter((b) => b.status === "Active") ?? [];
+  // Use borrowingHistory from API, map to issuedBooks structure if needed
+  const books = (member.borrowingHistory || member.issuedBooks || [])
+    .filter((b: any) => b.status === "Active" || !b.returnDate);
 
-  const atHome = books.filter((b) => b.issueType === "Take Home").length;
-  const totalFine = books.reduce((sum, b) => sum + fineFor(b, finePerDay), 0);
+  const atHome = books.filter((b: any) => b.issueType === "Take Home" || b.issueLocation === "Home").length;
+  const totalFine = books.reduce((sum: number, b: any) => sum + fineFor(b, finePerDay), 0);
   const overallOutstanding = totalFine;
+  const joinedDate = member.membershipDate || member.joined || member.memberSince || member.createdAt;
 
   return (
     <div
@@ -137,7 +119,7 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
                 <img src={user} alt="" className="h-4 w-4" />
               }
               label="Member Id"
-              value={member.memberId ?? String(member.id)}
+              value={member.memberId || member._id}
             />
             <InfoRow
               icon={
@@ -151,14 +133,14 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
                 <img src={phone} alt="" className="h-4 w-4" />
               }
               label="Phone"
-              value={member.phone}
+              value={member.phoneNumber || member.phone || '-'}
             />
             <InfoRow
               icon={
                 <img src={date} alt="" className="h-4 w-4" />
               }
               label="Member Since"
-              value={member.joined}
+              value={joinedDate ? new Date(joinedDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}
             />
           </div>
 

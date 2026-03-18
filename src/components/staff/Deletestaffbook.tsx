@@ -1,11 +1,14 @@
 import React from "react";
+import type { Staff } from "../../types/Types";
 import warning from "../../assets/deletewhite.png"
 
 interface Props {
+  staff: Staff;
   onClose: () => void;
+  onDeleteStaff?: (staff: Staff) => void;
 }
 
-const DeleteStaffbooks: React.FC<Props> = ({ onClose}) => {
+const DeleteStaffbooks: React.FC<Props> = ({ staff, onClose, onDeleteStaff }) => {
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
 
@@ -31,22 +34,22 @@ const DeleteStaffbooks: React.FC<Props> = ({ onClose}) => {
         <div className="bg-gray-100 rounded-xl p-4 mt-5 space-y-3">
           <div className="flex justify-between">
             <span className="text-gray-600">Staff ID:</span>
-            <span className="font-medium">STAFF001</span>
+            <span className="font-medium">{staff.staffId || staff._id}</span>
           </div>
 
           <div className="flex justify-between">
             <span className="text-gray-600">Name:</span>
-            <span className="font-medium">John Smith</span>
+            <span className="font-medium">{staff.fullName || staff.name}</span>
           </div>
 
           <div className="flex justify-between">
             <span className="text-gray-600">Email:</span>
-            <span className="font-medium">john.smith@library.com</span>
+            <span className="font-medium">{staff.email}</span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-gray-600">Department:</span>
-            <span className="font-medium">Cataloging</span>
+            <span className="text-gray-600">Shift:</span>
+            <span className="font-medium">{staff.shift || '-'}</span>
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-6">
@@ -58,7 +61,7 @@ const DeleteStaffbooks: React.FC<Props> = ({ onClose}) => {
           </button>
 
           <button
-            // onClick={}
+            onClick={() => onDeleteStaff?.(staff)}
             className="px-5 py-2 bg-red-600 text-white rounded-lg flex items-center gap-2"
           >
             <img src={warning} alt="icon" className="w-4 h-4" />

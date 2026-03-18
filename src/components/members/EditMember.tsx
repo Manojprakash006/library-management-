@@ -1,22 +1,45 @@
 import { X } from "lucide-react";
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import type { AppDispatch } from "../../store/store";
+import { editMember } from "../../store/slices/membersSlice";
+import type { Member } from "../../types/Types";
 import print from "../../assets/print.png";
 import add from "../../assets/addnew.png";
 
-export type Member = {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  joined: string;
-  memberId?: string;
-};
-interface AddNewMemberModalProps {
-  member?: Member | null;
+interface EditMemberModalProps {
+  member: Member;
   onClose: () => void;
-  finePerDay?: number;
 }
 
-const EditMember: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
+const EditMember: React.FC<EditMemberModalProps> = ({ member, onClose }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const [formData, setFormData] = useState({
+    name: member.name || '',
+    email: member.email || '',
+    phone: member.phone || '',
+    address: member.address || '',
+  });
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await dispatch(editMember({
+        id: member._id,
+        data: formData
+      })).unwrap();
+      onClose();
+    } catch (error) {
+      console.error("Failed to update member:", error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div
@@ -46,15 +69,16 @@ const EditMember: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
               Member ID <span className="text-red-500">*</span>
             </label>
             <input
-              value="BK1769253368226"
+              value={member.memberId || member._id}
               disabled
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm" />
           </div>
           <div className="md:col-span-2">
-            <label className="text-sm font-medium">Full Name</label>
+            <label className="text-sm font-medium">Full Name <span className="text-red-500">*</span></label>
             <input
-              value="Gueto"
-              disabled
+              value={formData.name}
+              onChange={(e) => handleChange('name', e.target.value)}
+              placeholder="Enter full name"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm" />
           </div>
           <div className="md:col-span-2">
@@ -62,7 +86,9 @@ const EditMember: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
               Email<span className="text-red-500">*</span>
             </label>
             <input
-              placeholder="Enter book title"
+              value={formData.email}
+              onChange={(e) => handleChange('email', e.target.value)}
+              placeholder="Enter email"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
           </div>
@@ -72,28 +98,33 @@ const EditMember: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
               Phone Number <span className="text-red-500">*</span>
             </label>
             <input
-              placeholder="Enter author name"
+              value={formData.phone}
+              onChange={(e) => handleChange('phone', e.target.value)}
+              placeholder="Enter phone number"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
           </div>
 
           <div className="md:col-span-2">
             <label className="text-sm font-medium">
-              Address <span className="text-red-500">*</span>
+              Address
             </label>
             <input
-              placeholder="Enter author name"
+              value={formData.address}
+              onChange={(e) => handleChange('address', e.target.value)}
+              placeholder="Enter address"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
           </div>
 
           <div className="md:col-span-2">
             <label className="text-sm font-medium ">
-              Membership Date<span className="text-red-500">*</span>
+              Membership Date
             </label>
             <input
-              placeholder="Enter author name"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              value={member.joined || member.memberSince || member.createdAt || ''}
+              disabled
+              className="mt-1 w-full rounded-lg bg-[#F3F3F5] px-4 py-3 text-sm"
             />
           </div>
         </div>
@@ -105,9 +136,12 @@ const EditMember: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
             Cancel
           </button>
 
-          <button className="rounded-lg bg-[#4F39F6] px-4 py-2 text-sm text-white flex items-center justify-center gap-2 w-full sm:w-auto">
+          <button 
+            onClick={handleSave}
+            disabled={isSaving}
+            className="rounded-lg bg-[#4F39F6] px-4 py-2 text-sm text-white flex items-center justify-center gap-2 w-full sm:w-auto disabled:opacity-50">
             <img src={print} alt="" className="h-5 w-5" />
-            Update Member
+            {isSaving ? 'Saving...' : 'Update Member'}
           </button>
         </div>
       </div>

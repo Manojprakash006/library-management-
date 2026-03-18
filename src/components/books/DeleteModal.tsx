@@ -1,17 +1,29 @@
 import toast from "react-hot-toast";
+import { useDispatch } from "react-redux";
+import type { AppDispatch } from "../../store/store";
+import { removeBook } from "../../store/slices/booksSlice";
 import type { Book } from "../../types/Types";
+
 interface Props {
   book: Book;
   onClose: () => void;
 }
+
 const DeleteBookModal = ({ book, onClose }: Props) => {
-  const handleDelete = () => {
-    if (book.currentIssue) {
+  const dispatch = useDispatch<AppDispatch>();
+
+  const handleDelete = async () => {
+    if (book.status === 'Issued') {
       toast.error("Cannot delete. This book is currently issued to a member.");
       return;
     }
-    console.log("Deleting book:", book.id);
-    toast.success("Book deleted successfully!");
+    try {
+      await dispatch(removeBook(book._id)).unwrap();
+      toast.success("Book deleted successfully!");
+      onClose();
+    } catch (error) {
+      toast.error("Failed to delete book.");
+    }
   };
 
   return (

@@ -1,4 +1,8 @@
 import { X } from "lucide-react";
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import type { AppDispatch } from "../../store/store";
+import { addStaff } from "../../features/Staff/thunks";
 import add from "../../assets/addnew.png";
 
 interface AddStaffModalProps {
@@ -6,20 +10,48 @@ interface AddStaffModalProps {
 }
 
 const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    password: "",
+    shift: "Morning",
+    department: "",
+  });
+
+  const handleChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.fullName || !formData.email || !formData.phone || !formData.password || !formData.department) {
+      alert("Please fill in required fields: Full Name, Email, Phone, Password, Department");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await dispatch(addStaff(formData)).unwrap();
+      onClose();
+    } catch (error) {
+      console.error("Failed to add staff:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-
-      <div className="w-full max-w-3xl rounded-3xl bg-white p-6 shadow-lg 
-                      max-h-[90vh] overflow-y-auto scrollbar-hide">
+      <div className="w-full max-w-3xl rounded-3xl bg-white p-6 shadow-lg max-h-[90vh] overflow-y-auto scrollbar-hide">
         <div className="flex items-center justify-between pb-3">
           <div className="flex gap-4">
             <div className="bg-[#4F39F6] w-9 h-9 rounded-xl flex items-center justify-center">
               <img src={add} alt="" className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">
-                Add Staff
-              </h2>
+              <h2 className="text-lg font-semibold text-gray-900">Add Staff</h2>
               <p className="text-sm text-gray-500">
                 Fill in the details below to add a new staff member to the system.
               </p>
@@ -33,12 +65,13 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
         <h3 className="mt-4 font-semibold text-sm">Basic Information</h3>
 
         <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-
           <div>
             <label className="text-sm font-medium">
               Full Name <span className="text-red-500">*</span>
             </label>
             <input
+              value={formData.fullName}
+              onChange={(e) => handleChange("fullName", e.target.value)}
               placeholder="Enter full name"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
@@ -49,6 +82,9 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               Email <span className="text-red-500">*</span>
             </label>
             <input
+              type="email"
+              value={formData.email}
+              onChange={(e) => handleChange("email", e.target.value)}
               placeholder="staff@example.com"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
@@ -59,6 +95,8 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               Phone <span className="text-red-500">*</span>
             </label>
             <input
+              value={formData.phone}
+              onChange={(e) => handleChange("phone", e.target.value)}
               placeholder="1234567890"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
@@ -70,74 +108,42 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
             </label>
             <input
               type="password"
+              value={formData.password}
+              onChange={(e) => handleChange("password", e.target.value)}
               placeholder="Minimum 6 characters"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
           </div>
-
         </div>
         <h3 className="mt-6 font-semibold text-sm">Work Information</h3>
 
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
-
+        <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="text-sm font-medium">
               Department <span className="text-red-500">*</span>
             </label>
-            <select className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm">
-              <option>Select department</option>
-              <option>Cataloging</option>
-              <option>Reference Services</option>
-            </select>
+            <input
+              value={formData.department}
+              onChange={(e) => handleChange("department", e.target.value)}
+              placeholder="e.g., Circulation"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
           </div>
 
           <div>
             <label className="text-sm font-medium">
               Shift <span className="text-red-500">*</span>
             </label>
-            <select className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm">
-              <option>Morning (8 AM - 2 PM)</option>
-              <option>Afternoon (2 PM - 8 PM)</option>
+            <select
+              value={formData.shift}
+              onChange={(e) => handleChange("shift", e.target.value)}
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            >
+              <option>Morning</option>
+              <option>Afternoon</option>
+              <option>Evening</option>
             </select>
           </div>
-
-          <div>
-            <label className="text-sm font-medium">Status</label>
-            <select className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm">
-              <option>Active</option>
-              <option>Inactive</option>
-            </select>
-          </div>
-
-          <div className="md:col-span-3">
-            <label className="text-sm font-medium">Qualification</label>
-            <input
-              placeholder="e.g., Bachelor's in Library Science"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
-          </div>
-
-        </div>
-        <h3 className="mt-6 font-semibold text-sm">Additional Information</h3>
-
-        <div className="mt-4 space-y-4">
-
-          <div>
-            <label className="text-sm font-medium">Address</label>
-            <input
-              placeholder="Enter complete address"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="text-sm font-medium">Emergency Contact</label>
-            <input
-              placeholder="Name and phone number"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
-          </div>
-
         </div>
 
         <div className="mt-6 flex flex-col sm:flex-row justify-end gap-3">
@@ -149,8 +155,12 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
             Cancel
           </button>
 
-          <button className="rounded-lg bg-[#4F39F6] px-4 py-2 text-sm text-white flex items-center justify-center gap-2 w-full sm:w-auto">
-            Add Staff Member
+          <button
+            onClick={handleSubmit}
+            disabled={isSubmitting}
+            className="rounded-lg bg-[#4F39F6] px-4 py-2 text-sm text-white flex items-center justify-center gap-2 w-full sm:w-auto disabled:opacity-50"
+          >
+            {isSubmitting ? 'Adding...' : 'Add Staff Member'}
           </button>
 
         </div>

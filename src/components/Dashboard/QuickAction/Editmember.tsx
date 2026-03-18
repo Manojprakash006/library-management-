@@ -5,6 +5,7 @@ import date from "../../../assets/date.png";
 import user from "../../../assets/userblue.png";
 import book from "../../../assets/Book.png";
 import deletered from "../../../assets/ISBN.png";
+import type { Member } from "../../../types/Types";
 
 export type IssuedBook = {
   id: number;
@@ -15,16 +16,6 @@ export type IssuedBook = {
   dueDate: string;  
   issueType: "Take Home" | "In Library";
   status: "Active" | "Returned";
-};
-
-export type Member = {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  joined: string;          
-  memberId?: string;       
-  issuedBooks?: IssuedBook[];
 };
 
 type ViewMemberModalProps = {
@@ -81,16 +72,20 @@ const StatCard: React.FC<{
     <span className="text-[11px] text-gray-400 mt-0.5 text-center">{label}</span>
   </div>
 );
+
 const Editmember: React.FC<ViewMemberModalProps> = ({
   member,
   onClose,
   finePerDay = FINE_PER_DAY,
 }) => {
-  const books = member.issuedBooks?.filter((b) => b.status === "Active") ?? [];
+  // Use borrowingHistory from API
+  const books = (member.borrowingHistory || member.issuedBooks || [])
+    .filter((b: any) => b.status === "Active" || !b.returnDate);
 
-  const atHome = books.filter((b) => b.issueType === "Take Home").length;
-  const totalFine = books.reduce((sum, b) => sum + fineFor(b, finePerDay), 0);
+  const atHome = books.filter((b: any) => b.issueType === "Take Home" || b.issueLocation === "Home").length;
+  const totalFine = books.reduce((sum: number, b: any) => sum + fineFor(b, finePerDay), 0);
   const overallOutstanding = totalFine;
+  const joinedDate = member.membershipDate || member.joined || member.memberSince || member.createdAt;
 
   return (
     <div
@@ -136,7 +131,7 @@ const Editmember: React.FC<ViewMemberModalProps> = ({
                 <img src={user} alt="" className="h-4 w-4" />
               }
               label="Member Id"
-              value={member.memberId ?? String(member.id)}
+              value={member.memberId || member._id}
             />
             <InfoRow
               icon={
@@ -150,14 +145,14 @@ const Editmember: React.FC<ViewMemberModalProps> = ({
                 <img src={phone} alt="" className="h-4 w-4" />
               }
               label="Phone"
-              value={member.phone}
+              value={member.phoneNumber || member.phone || '-'}
             />
             <InfoRow
               icon={
                 <img src={date} alt="" className="h-4 w-4" />
               }
               label="Member Since"
-              value={member.joined}
+              value={joinedDate ? new Date(joinedDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}
             />
           </div>
 
