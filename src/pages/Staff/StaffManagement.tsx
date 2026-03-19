@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
 import { fetchStaff, fetchStaffStats, removeStaff } from "../../features/Staff/thunks";
 import { FONTS } from "../../uiconstants/constants";
-
 import userIcon from "../../assets/users.png";
 import activeIcon from "../../assets/staff/Icon (2).png";
 import inactiveIcon from "../../assets/staff/Icon (3).png";
@@ -36,6 +35,7 @@ const StaffManagement = () => {
     dispatch(fetchStaffStats());
   }, [dispatch]);
 
+  // const handleDeleteStaff = async (staffMember: Staff) => {
   const handleDeleteStaff = async (staffMember: Staff) => {
     try {
       await dispatch(removeStaff(staffMember._id)).unwrap();

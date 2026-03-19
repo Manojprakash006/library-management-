@@ -1,39 +1,37 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FONTS } from "../../uiconstants/constants";
 import accept from "../../assets/accept.png"
 import IssueBook from "../../components/IssueBook/IssueBook";
 
+import type { RootState, AppDispatch } from "../../store/store";
+import { fetchIssuedBooks, returnBook } from "../../features/issuebooks/thunks";
+import { useDispatch, useSelector } from "react-redux";
 
 
 const IssuedBooks: React.FC = () => {
-    const books = [
-    {
-      id: 1,
-      title: "Operating Systems",
-      member: "Arun Kumar",
-      issueDate: "15 Jan 2026",
-      dueDate: "29 Jan 2026",
-      type: "Take Home",
-      status: "Active (10 days left)",
-    },
-    {
-      id: 2,
-      title: "Introduction to Algorithms",
-      member: "Arun Kumar",
-      issueDate: "20 Jan 2026",
-      dueDate: "03 Feb 2026",
-      type: "Take Home",
-      status: "Overdue (8 days)",
-    },
+   const dispatch = useDispatch<AppDispatch>();
+const { issuedBooks: books, isLoading } = useSelector(
+ (state: RootState) => state.IssueBook);
 
-  ];
+useEffect(() => {
+  dispatch(fetchIssuedBooks());
+}, [dispatch]);
    const [issueModal, setIssueModal] = useState(false);
+
+     const handleReturn = async (id: string) => {
+  try {
+    await dispatch(returnBook(id)).unwrap();
+  } catch (error) {
+    console.error("Return failed");
+  }
+};
+
   return (
    <>
       <div className="flex justify-between items-center mb-4">
         <h2 className="font-semibold text-lg">Issued Books Management</h2>
         <button className="bg-black text-white px-4 py-2 rounded-lg text-sm"
-     onClick={() => setIssueModal(true)}>
+  onClick={() => setIssueModal(true)}>
           + Issue Book
         </button>
       </div>
@@ -54,25 +52,46 @@ const IssuedBooks: React.FC = () => {
           </thead>
 
         <tbody>
-  {books.map((book) => {
-    const isOverdue = book.status.includes("Overdue");
+{books.map((book) => {
+ const mappedBook = {
+  _id: book._id,
+  title: book.bookTitle || book.title,
+  member: book.memberName || book.member,
+  issueDate: book.issueDate || book.issueDate || book.createdAt,
+  dueDate: book.dueDate || book.returnDate,
+  type: book.type,
+  status: book.status,
+};
+
+  const isOverdue = mappedBook.status?.includes("Overdue");
+
 
     return (
-      <tr key={book.id}>
-        <td
+<tr key={mappedBook._id}>     
+     <td
           className="py-3 font-medium"
           style={{ ...FONTS.Boldtext }}>
-          {book.title}
+          {mappedBook.title}
         </td>
 
-        <td>{book.member}</td>
-        <td>{book.issueDate}</td>
-        <td className={isOverdue ? "text-[#D4183D] font-medium" : ""}>
-          {book.dueDate}
-        </td>
+        <td>{mappedBook.member}</td>
+{mappedBook.issueDate
+  ? new Date(mappedBook.issueDate).toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    })
+  : "-"}        <td className={isOverdue ? "text-[#D4183D] font-medium" : ""}>
+{mappedBook.dueDate
+  ? new Date(mappedBook.dueDate).toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    })
+  : "-"}  </td>
         <td>
           <span className="border border-[#0000001A] px-2 py-1 rounded text-xs">
-            {book.type}
+            {mappedBook.type}
           </span>
         </td>
         <td>
@@ -82,12 +101,14 @@ const IssuedBooks: React.FC = () => {
                 ? "bg-[#D4183D] text-white"
                 : "bg-[#F0FDF4] text-black border border-[#F0FDF4]"
             }`}  >
-            {book.status}
+            {mappedBook.status}
           </span>
         </td>
         <td className="text-center">
-          <button className="bg-green-500 text-white px-3 py-1 rounded text-xs flex gap-2">
-            <img src={accept} alt="" className="w-4 h-4" />
+<button
+  onClick={() => handleReturn(mappedBook._id)}
+  className="bg-green-500 text-white px-3 py-1 rounded text-xs flex gap-2">
+                <img src={accept} alt="" className="w-4 h-4" />
             Return
           </button>
         </td>
@@ -98,34 +119,45 @@ const IssuedBooks: React.FC = () => {
         </table>
       </div>
      <div className="md:hidden space-y-4">
-  {books.map((book) => {
-    const isOverdue = book.status.includes("Overdue");
+ {books.map((book) => {
+  const mappedBook = {
+    _id: book._id,
+    title: book.bookTitle || book.title,
+    member: book.memberName || book.member,
+    issueDate: book.issueDate,
+    dueDate: book.dueDate,
+    type: book.type,
+    status: book.status,
+  };
+
+  const isOverdue = mappedBook.status?.includes("Overdue");
+ 
 
     return (
       <div
-        key={book.id}
-        className="border rounded-xl p-4 shadow-sm"
+key={mappedBook._id}       
+ className="border rounded-xl p-4 shadow-sm"
       >
-        <p className="font-semibold">{book.title}</p>
-        <p className="text-sm text-gray-500">{book.member}</p>
+        <p className="font-semibold">{mappedBook.title}</p>
+        <p className="text-sm text-gray-500">{mappedBook.member}</p>
 
         <div className="grid grid-cols-2 gap-2 text-xs mt-3">
           <div>
             <span className="text-gray-400">Issue:</span>
             <br />
-            {book.issueDate}
+            {mappedBook.issueDate}
           </div>
           <div>
             <span className="text-gray-400">Due:</span>
             <br />
             <span className={isOverdue ? "text-red-600 font-medium" : ""}>
-              {book.dueDate}
+              {mappedBook.dueDate}
             </span>
           </div>
           <div>
             <span className="text-gray-400">Type:</span>
             <br />
-            {book.type}
+            {mappedBook.type}
           </div>
           <div>
             <span className="text-gray-400">Status:</span>
@@ -134,13 +166,15 @@ const IssuedBooks: React.FC = () => {
               className={`font-medium ${
                 isOverdue ? "text-red-600" : "text-green-600"
               }`}  >
-              {book.status}
+              {mappedBook.status}
             </span>
           </div>
         </div>
 
-        <button className="mt-4 w-full bg-green-500 text-white py-2 rounded-lg text-sm">
-          Return Book
+<button
+  onClick={() => handleReturn(mappedBook._id)}
+  className="mt-4 w-full bg-green-500 text-white py-2 rounded-lg text-sm"
+>          Return Book
         </button>
       </div>
     );

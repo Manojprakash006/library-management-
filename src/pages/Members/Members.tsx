@@ -1,8 +1,12 @@
-
-
-import { useState } from "react";
-import ViewMemberModal, { type Member } from "../../components/members/ViewMember";
-import view from "../../assets/view.png";
+import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import type { RootState, AppDispatch } from "../../store/store";
+import { fetchMembers, removeMember } from "../../store/slices/membersSlice";
+import ViewMemberModal from "../../components/members/ViewMember";
+import type { Member } from "../../types/Types";
+// import { useState } from "react";
+// import ViewMemberModal, { type Member } from "../../components/members/ViewMember";
+import view from "../../assets/view.png"; 
 import edit from "../../assets/edit.png";
 import deletei from "../../assets/delete.png";
 import AddNewMemberModal from "../../components/Dashboard/QuickAction/AddNewMember";
@@ -86,15 +90,15 @@ const Members = () => {
             </thead>
             <tbody className="divide-y divide-gray-200">
               {filtered.map((member) => {
-                const activeCount = member.borrowingHistory?.filter((b: any) => b.status === 'Active' || b.returnDate === null).length || 0;
-                const joinedDate = member.membershipDate || member.createdAt;
+                const activeCount = ((member.totalBorrowingHistory as unknown as any[]) || [])?.filter((b: any) => b.status === 'Active' || b.returnDate === null).length || 0;
+                const joinedDate = member.createdAt;
 
                 return (
                   <tr key={member._id}>
                     <td className="px-6 py-4 text-[#0A0A0A]">{member.memberId || member._id}</td>
                     <td className="px-6 py-4 font-semibold text-[#0A0A0A]">{member.name}</td>
                     <td className="px-6 py-4 text-gray-500">{member.email}</td>
-                    <td className="px-6 py-4 text-gray-500">{member.phoneNumber || member.phone || '-'}</td>
+                    <td className="px-6 py-4 text-gray-500">{member.phone || member.phone || '-'}</td>
                     <td className="px-6 py-4">
                       {activeCount > 0 ? (
                         <span className="bg-[#FFF7ED] text-orange-600 text-xs px-5 py-1 rounded">

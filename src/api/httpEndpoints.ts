@@ -1,4 +1,3 @@
-import type { get } from "http";
 
 export const API_END_POINTS = {
   
@@ -58,7 +57,7 @@ export const API_END_POINTS = {
   },
 
   issueBooks: {
-    getAll: "/library/issues/issue-books",
+    getAll: "/library/issues/issues",
     getById: "/library/issues/issue-books/:id",
     create: "/library/issues/issues",
     update: "/library/issues/issue-books/:id",
