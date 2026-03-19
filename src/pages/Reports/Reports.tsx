@@ -168,15 +168,15 @@ const Reports = () => {
                   </div>
 
                   <div className="flex gap-30 mt-3 text-sm" style={{ ...FONTS.Boldtext }}>
-                    <p>
+                    <div>
                       Total <p className="font-semibold">{total}</p>
-                    </p>
-                    <p className="text-green-600" style={{ ...FONTS.Boldtext }}>
+                    </div>
+                    <div className="text-green-600" style={{ ...FONTS.Boldtext }}>
                       Available <p className="font-semibold">{rack.available ?? 0}</p>
-                    </p>
-                    <p className="text-red-500" style={{ ...FONTS.Boldtext }}>
+                    </div>
+                    <div className="text-red-500" style={{ ...FONTS.Boldtext }}>
                       Issued <p className="font-semibold">{rack.issued ?? 0}</p>
-                    </p>
+                    </div>
                   </div>
                 </div>
               );

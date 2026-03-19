@@ -72,9 +72,8 @@ const BooksRequest = () => {
   };
 
   const getActiveIssues = (request: any) => {
-    const memberId = typeof request.member === "string" ? request.member : request.memberId?._id || request.memberId;
-    const member = memberId ? membersMap[memberId] : null;
-    return member?.activeBookIds?.length || member?.currentlyBorrowed || 0;
+    // Use currentlyBorrowed or activeBookIds from request object directly
+    return request?.currentlyBorrowed || request?.activeBookIds?.length || 0;
   };
 
   const formatDate = (dateString: string) => {
