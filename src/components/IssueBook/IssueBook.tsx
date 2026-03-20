@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { FONTS } from "../../uiconstants/constants";
 import type { AppDispatch, RootState } from "../../store/store";
 import { fetchBooks, fetchMembers, issueBook } from "../../store/slices/dashboardSlice";
+import toast from "react-hot-toast";
 
 type IssueCardProps = {
   onClose: () => void;
@@ -41,9 +42,11 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
 
     try {
       await dispatch(issueBook(payload)).unwrap();
+      toast.success("Book issued successfully");
       onClose();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to issue book:", error);
+      toast.error(typeof error === 'string' ? error : (error?.message || "Failed to issue book. It may be out of stock."));
     }
   };
 

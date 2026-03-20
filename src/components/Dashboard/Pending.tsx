@@ -12,7 +12,7 @@ import users from "../../assets/users.png";
 import view from "../../assets/login/view.png";
 import accept from "../../assets/accept.png"
 import reject from "../../assets/reject.png"
-import books from "../../assets/books.png"
+import booksIcon from "../../assets/books.png"
 import edit from "../../assets/edit.png"
 import location from "../../assets/location.png"
 import Editmember from "./QuickAction/Editmember";
@@ -97,9 +97,11 @@ export const Pending = () => {
         id: memberId,
         name: memberData?.name || request?.member?.name || 'Unknown',
         email: memberData?.email || request?.member?.email || 'No email',
-        phone: memberData?.phone || memberData?.mobile || memberData?.contact || request?.member?.phone || 'No phone',
+        phone: request?.member?.phone || memberData?.phone || memberData?.mobile || memberData?.contact || '-',
+        address: request?.member?.address || memberData?.address || '-',
         memberId: memberData?.memberId || request?.member?.memberId || memberId,
         memberSince: formatDate(memberData?.memberSince || request?.member?.memberSince),
+        rawMemberSince: memberData?.memberSince || request?.member?.memberSince,
         oldestRequest: formatDate(request?.requestDate),
         currentlyBorrowed: request?.currentlyBorrowed || 0,
         totalBorrowingHistory: request?.totalHistory || 0,
@@ -120,7 +122,9 @@ export const Pending = () => {
       category: bookData?.category || request?.book?.category || '-',
       rack: bookData?.location || bookData?.rackNumber || request?.book?.location || 'Unknown',
       requestedAgo: formatDate(request?.requestDate),
-      status: bookData?.status || request?.book?.status || 'Unknown',
+      rawRequestDate: request?.requestDate,
+      status: request?.status || 'Pending',
+      bookStatus: request?.book?.status || bookData?.status || 'Unknown',
       requestId: request?.requestId
     });
     return acc;
@@ -211,7 +215,7 @@ export const Pending = () => {
             </div>
             <div className=" pt-4">
               <div className="mb-3 flex items-center gap-2">
-                <img src={books} alt="" className="h-4 w-4" />
+                <img src={booksIcon} alt="" className="h-4 w-4" />
                 <p className=" text-gray-700" style={{...FONTS.dashboard.subheader}}>Requested Books:</p>
               </div>
               <div className="flex flex-col gap-3">
@@ -231,8 +235,16 @@ export const Pending = () => {
                          <p className="text-xs text-gray-600" style={{...FONTS.smalltext}}>by {book.author || 'Unknown'}</p>
 
                       <div className="flex items-center">
-                        <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 ">
-                          {book.status || 'Unknown'}
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                          book.status === 'Pending' || book.status === 'PENDING'
+                            ? 'bg-orange-100 text-orange-700'
+                            : book.status === 'Approved' || book.status === 'APPROVED'
+                            ? 'bg-green-100 text-green-700'
+                            : book.status === 'Rejected' || book.status === 'REJECTED'
+                            ? 'bg-red-100 text-red-700'
+                            : 'bg-gray-100 text-gray-700'
+                        }`}>
+                          {book.status || 'Pending'}
                         </span>
                        </div>
                       </div>
@@ -258,7 +270,7 @@ export const Pending = () => {
                         setSelectedRequest({
                           _id: book._id,
                           requestId: book.requestId,
-                          requestDate: book.requestedAgo,
+                          requestDate: book.rawRequestDate,
                           status: 'Pending',
                           book: {
                             _id: book._id,
@@ -266,7 +278,7 @@ export const Pending = () => {
                             author: book.author,
                             category: book.category,
                             location: book.rack,
-                            status: book.status
+                            status: book.bookStatus
                           },
                           member: {
                             _id: user._id,
@@ -274,7 +286,8 @@ export const Pending = () => {
                             name: user.name,
                             email: user.email,
                             phone: user.phone,
-                            memberSince: user.memberSince
+                            address: user.address,
+                            memberSince: user.rawMemberSince
                           },
                           currentlyBorrowed: user.currentlyBorrowed,
                           totalHistory: user.totalBorrowingHistory
