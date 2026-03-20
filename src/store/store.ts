@@ -8,6 +8,7 @@ import issuedBooksReducer from './slices/issuedBooksSlice';
 import requestsReducer from './slices/requestsSlice';
 import racksReducer from './slices/racksSlice';
 import reportsReducer from './slices/reportsSlice';
+import activityLogsReducer from './slices/activityLogsSlice';
 
 export const store = configureStore({
   reducer: {
@@ -20,6 +21,7 @@ export const store = configureStore({
     requests: requestsReducer,
     racks: racksReducer,
     reports: reportsReducer,
+    activityLogs: activityLogsReducer,
   },
 });
 
