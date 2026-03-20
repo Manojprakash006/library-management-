@@ -11,6 +11,7 @@ import RackWiseManagement from "../pages/Racks/RackWiseManagement"
 import Reports from "../pages/Reports/Reports"
 import System from "../pages/System/System"
 import Login from "../pages/Profile/Login"
+import Profile from "../pages/Profile/Profile"
 import { useAuth } from "../contexts/AuthContext"
 
 const AppRoutes = () => {
@@ -33,6 +34,7 @@ const AppRoutes = () => {
         <Route path="racks" element={<RackWiseManagement />} />
         <Route path="reports" element={<Reports />} />
         <Route path="system" element={<System />} />
+        <Route path="profile" element={<Profile />} />
         <Route path="logout" element={<Logout />} />
       </Route>
       <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/" replace />} />

@@ -1,3 +1,4 @@
+import type { profile } from "console";
 import { get } from "http";
 
 export const API_END_POINTS = {
@@ -109,9 +110,8 @@ export const API_END_POINTS = {
     sendOverdue: "/library/members/notifications/send-overdue",
   },
 
-  util: {
-    clearAll: "/library/books/util/clear-all",
-    health: "/library/books/util/health",
-    ping: "/library/books/util/ping",
+  profile: {
+    getProfile: "/library/members/admin/profile",
+    updateProfile: "/library/members/admin/profile",
   },
 };

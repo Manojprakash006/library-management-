@@ -2,7 +2,8 @@ import NavBar from "../components/shared/NavBar";
 import { FONTS, GRADIENTS } from "../uiconstants/constants";
 import dash from "../assets/Admin icon.png";
 import logout from "../assets/logout.png";
-import { Outlet, useNavigate } from "react-router-dom";
+import users from "../assets/users.png";
+import { Link, Outlet, useNavigate } from "react-router-dom";
 import Cards from "../components/Cards/Cards";
 const LogoutButton = () => {
   const navigate = useNavigate();
@@ -19,6 +20,18 @@ const LogoutButton = () => {
       <img src={logout} alt="Logout" className="h-4 w-4" />
       <span className="text-sm">Logout</span>
     </button>
+  );
+};
+
+const ProfileButton = () => {
+  return (
+    <Link
+      to="/profile"
+      className="flex items-center gap-2 bg-white/20 px-4 py-2 rounded-lg text-white hover:bg-white/30 transition"
+    >
+      <img src={users} alt="Profile" className="h-4 w-4 invert brightness-0" />
+      <span className="text-sm">Profile</span>
+    </Link>
   );
 };
 
@@ -44,7 +57,10 @@ const MainLayout = () => {
               </p>
             </div>
           </div>
-          <LogoutButton />
+          <div className="flex items-center gap-3">
+            <ProfileButton />
+            <LogoutButton />
+          </div>
         </div>
       </div>
 

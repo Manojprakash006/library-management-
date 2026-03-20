@@ -113,11 +113,12 @@ class Client {
       sendOverdue: () => httpClient.post(API_END_POINTS.notifications.sendOverdue, {}),
     },
 
-    util: {
-      clearAll: () => httpClient.delete(API_END_POINTS.util.clearAll),
-      health: () => httpClient.get(API_END_POINTS.util.health),
-      ping: () => httpClient.get(API_END_POINTS.util.ping),
+    profile: {
+      getProfile: () => httpClient.get(API_END_POINTS.profile.getProfile),
+      updateProfile: (data: any) => httpClient.update(API_END_POINTS.profile.updateProfile, data),
     },
+
+    
   };
 }
 
