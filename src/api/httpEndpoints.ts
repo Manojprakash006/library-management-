@@ -1,5 +1,3 @@
-import type { profile } from "console";
-import { get } from "http";
 
 export const API_END_POINTS = {
   
@@ -113,5 +111,12 @@ export const API_END_POINTS = {
   profile: {
     getProfile: "/library/members/admin/profile",
     updateProfile: "/library/members/admin/profile",
+  },
+
+  memberNotifications: {
+    getAll: "/library/members/notifications/member/my-notifications",
+    getUnread: "/library/members/notifications/member/unread",
+    markAsRead: "/library/members/notifications/:id/read",
+    markAllRead: "/library/members/notifications/mark-all-read",
   },
 };

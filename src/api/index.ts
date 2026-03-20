@@ -118,6 +118,13 @@ class Client {
       updateProfile: (data: any) => httpClient.update(API_END_POINTS.profile.updateProfile, data),
     },
 
+    memberNotifications: {
+      getAll: () => httpClient.get(API_END_POINTS.memberNotifications.getAll),
+      getUnread: () => httpClient.get(API_END_POINTS.memberNotifications.getUnread),
+      markAsRead: (id: string) => httpClient.post(API_END_POINTS.memberNotifications.markAsRead.replace(":id", id), {}),
+      markAllRead: () => httpClient.post(API_END_POINTS.memberNotifications.markAllRead, {}),
+    },
+
     
   };
 }

@@ -12,6 +12,7 @@ import Reports from "../pages/Reports/Reports"
 import System from "../pages/System/System"
 import Login from "../pages/Profile/Login"
 import Profile from "../pages/Profile/Profile"
+import NotificationsPage from "../pages/Notifications/Notifications"
 import { useAuth } from "../contexts/AuthContext"
 
 const AppRoutes = () => {
@@ -35,6 +36,7 @@ const AppRoutes = () => {
         <Route path="reports" element={<Reports />} />
         <Route path="system" element={<System />} />
         <Route path="profile" element={<Profile />} />
+        <Route path="notifications" element={<NotificationsPage />} />
         <Route path="logout" element={<Logout />} />
       </Route>
       <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/" replace />} />

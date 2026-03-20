@@ -12,8 +12,6 @@ const Profile = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    phone: '',
-    address: '',
   });
 
   useEffect(() => {
@@ -27,8 +25,6 @@ const Profile = () => {
       setFormData({
         name: p.name || '',
         email: p.email || '',
-        phone: p.phone || p.mobile || '',
-        address: p.address || '',
       });
     }
   }, [profile]);
@@ -81,27 +77,7 @@ const Profile = () => {
               title="Email cannot be changed"
             />
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
-            <input
-              type="text"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
-            <input
-              type="text"
-              name="address"
-              value={formData.address}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            />
-          </div>
-
+          {/* Telephone and Address UI elements removed per specific backend constraints */}
           <div className="pt-4 flex justify-end">
             <button
               type="submit"

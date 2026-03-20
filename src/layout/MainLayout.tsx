@@ -5,6 +5,11 @@ import logout from "../assets/logout.png";
 import users from "../assets/users.png";
 import { Link, Outlet, useNavigate } from "react-router-dom";
 import Cards from "../components/Cards/Cards";
+import { Bell } from "lucide-react";
+import { useSelector, useDispatch } from "react-redux";
+import type { RootState, AppDispatch } from "../store/store";
+import { fetchMemberNotifications } from "../features/Notifications/thunks";
+import { useEffect } from "react";
 const LogoutButton = () => {
   const navigate = useNavigate();
 
@@ -35,6 +40,30 @@ const ProfileButton = () => {
   );
 };
 
+const NotificationsButton = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { unreadCount } = useSelector((state: RootState) => state.notifications);
+
+  useEffect(() => {
+    dispatch(fetchMemberNotifications());
+  }, [dispatch]);
+
+  return (
+    <Link
+      to="/notifications"
+      className="relative flex items-center justify-center bg-white/20 p-2 rounded-lg text-white hover:bg-white/30 transition mr-1"
+      title="Notifications"
+    >
+      <Bell className="w-5 h-5" />
+      {unreadCount > 0 && (
+        <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm ring-2 ring-transparent">
+          {unreadCount > 99 ? '99+' : unreadCount}
+        </span>
+      )}
+    </Link>
+  );
+};
+
 const MainLayout = () => {
   return (
     <>
@@ -58,6 +87,7 @@ const MainLayout = () => {
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <NotificationsButton />
             <ProfileButton />
             <LogoutButton />
           </div>

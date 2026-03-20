@@ -10,6 +10,7 @@ import racksReducer from './slices/racksSlice';
 import reportsReducer from './slices/reportsSlice';
 import activityLogsReducer from './slices/activityLogsSlice';
 import profileReducer from './slices/profileSlice';
+import notificationsReducer from './slices/notificationsSlice';
 
 export const store = configureStore({
   reducer: {
@@ -24,6 +25,7 @@ export const store = configureStore({
     reports: reportsReducer,
     activityLogs: activityLogsReducer,
     profile: profileReducer,
+    notifications: notificationsReducer,
   },
 });
 
