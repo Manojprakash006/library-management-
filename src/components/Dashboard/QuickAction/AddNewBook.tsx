@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../../store/store";
-import { addBook } from "../../../store/slices/booksSlice";
+import { addBook, fetchBooks } from "../../../store/slices/booksSlice";
 import print from "../../../assets/print.png";
 import add from "../../../assets/addnew.png";
 import toast from "react-hot-toast";
@@ -56,6 +56,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
       };
       
       await dispatch(addBook(bookData)).unwrap();
+      await dispatch(fetchBooks());
       toast.success("Book added successfully!");
       onClose();
     } catch (error) {

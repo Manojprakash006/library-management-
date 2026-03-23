@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
-import { addStaff } from "../../features/Staff/thunks";
+import { addStaff, fetchStaff } from "../../features/Staff/thunks";
 import add from "../../assets/addnew.png";
 import toast from "react-hot-toast";
 
@@ -35,6 +35,7 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
     setIsSubmitting(true);
     try {
       await dispatch(addStaff(formData)).unwrap();
+      await dispatch(fetchStaff());
       toast.success("Staff added successfully!");
       onClose();
     } catch (error) {

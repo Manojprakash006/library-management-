@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../../store/store";
-import { addMember } from "../../../store/slices/membersSlice";
+import { addMember, fetchMembers } from "../../../store/slices/membersSlice";
 import add from "../../../assets/addnew.png";
 import toast from "react-hot-toast";
 
@@ -35,6 +35,7 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
     setIsSubmitting(true);
     try {
       await dispatch(addMember(formData)).unwrap();
+      await dispatch(fetchMembers());
       toast.success("Member added successfully!");
       onClose();
     } catch (error) {

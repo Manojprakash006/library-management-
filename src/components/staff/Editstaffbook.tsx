@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
-import { editStaff } from "../../features/Staff/thunks";
+import { editStaff, fetchStaff } from "../../features/Staff/thunks";
 import type { Staff } from "../../types/Types";
 import edit from"../../assets/edit.png";
 import toast from "react-hot-toast";
@@ -29,6 +29,7 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
     setIsSubmitting(true);
     try {
       await dispatch(editStaff({ id: staff._id, data: formData })).unwrap();
+      await dispatch(fetchStaff());
       toast.success("Staff updated successfully!");
       onClose();
     } catch (error) {
