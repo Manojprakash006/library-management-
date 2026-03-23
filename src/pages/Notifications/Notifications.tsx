@@ -9,6 +9,7 @@ import type { AppDispatch, RootState } from '../../store/store';
 import { FONTS } from '../../uiconstants/constants';
 import { CheckCheck, Circle, Bell } from 'lucide-react';
 import toast from 'react-hot-toast';
+import Loader from '../../components/shared/Loader';
 
 const NotificationsPage = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -78,7 +79,7 @@ const NotificationsPage = () => {
 
       <div className="space-y-4">
         {isLoading && notifications.length === 0 ? (
-          <div className="text-center p-8 text-gray-500">Loading notifications...</div>
+          <Loader text="Loading notifications..." className="min-h-[200px]" />
         ) : notifications.length === 0 ? (
           <div className="text-center p-12 bg-white rounded-xl border border-gray-100">
             <Bell className="w-12 h-12 mx-auto text-gray-200 mb-4" />

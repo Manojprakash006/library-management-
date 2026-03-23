@@ -14,12 +14,13 @@ import Login from "../pages/Profile/Login"
 import Profile from "../pages/Profile/Profile"
 import NotificationsPage from "../pages/Notifications/Notifications"
 import { useAuth } from "../contexts/AuthContext"
+import Loader from "../components/shared/Loader"
 
 const AppRoutes = () => {
   const { isAuthenticated, isLoading } = useAuth()
 
   if (isLoading) {
-    return <div>Loading...</div>
+    return <Loader text="Loading system..." fullScreen />
   }
 
   return (

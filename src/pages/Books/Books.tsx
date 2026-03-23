@@ -10,6 +10,7 @@ import edit from "../../assets/edit.png";
 import deletei from "../../assets/delete.png";
 import EditNewBookModal from "../../components/books/EditBook";
 import DeleteBookModal from "../../components/books/DeleteModal";
+import Loader from "../../components/shared/Loader";
 
 type Book = {
   _id: string;
@@ -71,7 +72,7 @@ export default function Books() {
       )}
       <div className="overflow-x-auto bg-white">
         {isLoading ? (
-          <div className="text-center py-8">Loading...</div>
+          <Loader text="Loading books..." />
         ) : (
           <table className="min-w-full text-sm text-left">
             <thead

@@ -4,6 +4,7 @@ import { fetchProfile, updateProfile } from '../../features/Profile/thunks';
 import type { AppDispatch, RootState } from '../../store/store';
 import { FONTS } from '../../uiconstants/constants';
 import toast from 'react-hot-toast';
+import Loader from '../../components/shared/Loader';
 
 const Profile = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -51,7 +52,7 @@ const Profile = () => {
       </h2>
 
       {isLoading && !profile ? (
-        <div className="flex justify-center p-8">Loading...</div>
+        <Loader text="Loading profile..." className="min-h-[200px]" />
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

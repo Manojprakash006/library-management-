@@ -18,6 +18,7 @@ import edit from "../../assets/edit.png";
 import deletei from "../../assets/delete.png";
 import toast from "react-hot-toast";
 import type { Staff } from "../../types/Types";
+import Loader from "../../components/shared/Loader";
 
 const StaffManagement = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -163,7 +164,9 @@ const StaffManagement = () => {
           <tbody>
             {isLoading ? (
               <tr>
-                <td colSpan={9} className="p-8 text-center">Loading...</td>
+                <td colSpan={9}>
+                  <Loader text="Loading staff records..." className="min-h-[200px]" />
+                </td>
               </tr>
             ) : (
               filtered.map((staffMember) => {

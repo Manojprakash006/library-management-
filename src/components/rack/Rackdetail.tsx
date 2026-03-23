@@ -13,6 +13,7 @@ import RackViews from "../../components/rack/Rackview";
 import type { AppDispatch, RootState } from "../../store/store";
 import { fetchRackByNumber } from "../../store/slices/racksSlice";
 import { fetchBooks } from "../../store/slices/booksSlice";
+import Loader from "../../components/shared/Loader";
 
 interface RackDetailsProps {
   rack?: any;
@@ -117,9 +118,7 @@ const RackDetails: React.FC<RackDetailsProps> = ({ rack, onClose }) => {
         </div>
 
         {isLoading ? (
-          <div className="text-center py-8">
-            <p className="text-gray-500">Loading books...</p>
-          </div>
+          <Loader text="Loading books..." className="min-h-[200px]" />
         ) : (
           <div className="grid grid-cols-2 gap-4 mt-3 max-h-[300px] overflow-y-auto">
             {rackBooks.map((book: any, index: number) => (

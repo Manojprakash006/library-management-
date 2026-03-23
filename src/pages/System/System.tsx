@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import clock from "../../assets/clock black.png";
 import { useAppDispatch, useAppSelector } from "../../hooks/redux";
 import { fetchActivityLogs } from "../../features/ActivityLogs/thunks";
+import Loader from "../../components/shared/Loader";
 
 const System = () => {
   const dispatch = useAppDispatch();
@@ -20,7 +21,7 @@ const System = () => {
       </div>
 
       {isLoading ? (
-        <div className="text-center text-sm text-gray-500 py-10">Loading activity logs...</div>
+        <Loader text="Loading activity logs..." className="min-h-[200px]" />
       ) : error ? (
         <div className="text-center text-sm text-red-500 py-10">Error loading activity logs: {error}</div>
       ) : logs && logs.length === 0 ? (

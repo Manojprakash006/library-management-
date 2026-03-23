@@ -5,6 +5,7 @@ import location from "../../assets/locationblack.png";
 import RackDetails from "../../components/rack/Rackdetail";
 import type { AppDispatch, RootState } from "../../store/store";
 import { fetchRacks } from "../../store/slices/racksSlice";
+import Loader from "../../components/shared/Loader";
 
 const RackWiseBookManagement = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -29,9 +30,7 @@ const RackWiseBookManagement = () => {
       </div>
 
       {isLoading && (
-        <div className="text-center py-8">
-          <p className="text-gray-500">Loading racks...</p>
-        </div>
+        <Loader text="Loading racks..." className="min-h-[200px]" />
       )}
 
       {error && (

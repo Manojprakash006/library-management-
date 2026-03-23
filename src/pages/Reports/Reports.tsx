@@ -12,6 +12,7 @@ import {
   fetchRackInventory,
   fetchMemberActivity,
 } from "../../store/slices/reportsSlice";
+import Loader from "../../components/shared/Loader";
 
 const Reports = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -46,9 +47,7 @@ const Reports = () => {
   return (
     <div className="p-6 min-h-screen">
       {isLoading && (
-        <div className="text-center py-4 mb-4">
-          <p className="text-gray-500">Loading reports...</p>
-        </div>
+        <Loader text="Loading reports..." className="min-h-[200px] mb-4" />
       )}
 
       {error && (
@@ -110,9 +109,9 @@ const Reports = () => {
 
           <div className="bg-red-50 rounded-lg p-4">
             <p className="text-sm text-[#82181A]" style={{ ...FONTS.Boldtext }}>
-              Overdue Status Overview
+              Overdue Status
             </p>
-            
+
             <div className="flex justify-between mt-3">
               <div>
                 <p className="text-xs text-red-500">Active Overdues</p>
@@ -157,7 +156,7 @@ const Reports = () => {
               const total = rack.total || 0;
               const capacity = rack.capacity || 50;
               const percentFull = rack.capacityPercentage || (capacity > 0 ? Math.round((total / capacity) * 100) : 0);
-              
+
               return (
                 <div
                   key={index}

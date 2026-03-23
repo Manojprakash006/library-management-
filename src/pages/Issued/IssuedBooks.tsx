@@ -9,6 +9,7 @@ import { fetchAllIssues, returnBookIssue } from "../../store/slices/issuedBooksS
 import { fetchBooks } from "../../store/slices/booksSlice";
 import { fetchMembers } from "../../store/slices/membersSlice";
 import toast from "react-hot-toast";
+import Loader from "../../components/shared/Loader";
 
 const IssuedBooks: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -164,7 +165,9 @@ const IssuedBooks: React.FC = () => {
         {isLoading ? (
           <tbody>
             <tr>
-              <td colSpan={7} className="py-8 text-center text-gray-500">Loading...</td>
+              <td colSpan={7}>
+                <Loader text="Loading issued books..." className="min-h-[200px]" />
+              </td>
             </tr>
           </tbody>
         ) : issuesError ? (
@@ -230,7 +233,7 @@ const IssuedBooks: React.FC = () => {
         </table>
       </div>
      {issuesLoading ? (
-       <div className="md:hidden py-8 text-center text-gray-500">Loading...</div>
+       <Loader text="Loading issued books..." className="md:hidden min-h-[200px]" />
      ) : issuesError ? (
        <div className="md:hidden py-8 text-center text-red-500">{issuesError}</div>
      ) : (

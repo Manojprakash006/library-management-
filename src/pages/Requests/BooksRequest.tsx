@@ -11,6 +11,7 @@ import type { AppDispatch, RootState } from "../../store/store";
 import { fetchAllRequests } from "../../store/slices/requestsSlice";
 import { fetchBooks } from "../../store/slices/booksSlice";
 import { fetchMembers } from "../../store/slices/membersSlice";
+import Loader from "../../components/shared/Loader";
 
 const BooksRequest = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -118,7 +119,7 @@ const BooksRequest = () => {
         </div>
       </div>
 
-      {isLoading && <p className="text-center text-gray-500 py-8">Loading...</p>}
+      {isLoading && <Loader text="Loading requests..." className="min-h-[200px]" />}
       {error && <p className="text-center text-red-500 py-8">{error}</p>}
 
       {!isLoading && !error && (
