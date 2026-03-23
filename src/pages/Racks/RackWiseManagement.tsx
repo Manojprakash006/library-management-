@@ -6,12 +6,14 @@ import RackDetails from "../../components/rack/Rackdetail";
 import type { AppDispatch, RootState } from "../../store/store";
 import { fetchRacks } from "../../store/slices/racksSlice";
 import Loader from "../../components/shared/Loader";
+import IssueBook from "../../components/IssueBook/IssueBook";
 
 const RackWiseBookManagement = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { racks, isLoading, error } = useSelector((state: RootState) => state.racks);
   const [showrackdetails, setrackdetails] = useState(false);
   const [selectedRack, setSelectedRack] = useState<any>(null);
+  const [showIssueBook, setShowIssueBook] = useState(false);
 
   useEffect(() => {
     dispatch(fetchRacks());
@@ -24,7 +26,10 @@ const RackWiseBookManagement = () => {
           Rack-Wise Book Management
         </h2>
 
-        <button className="bg-black text-white px-4 py-2 rounded-lg text-sm">
+        <button 
+          className="bg-black text-white px-4 py-2 rounded-lg text-sm"
+          onClick={() => setShowIssueBook(true)}
+        >
           + Issue Book
         </button>
       </div>
@@ -117,6 +122,10 @@ const RackWiseBookManagement = () => {
 
       {showrackdetails && (
         <RackDetails rack={selectedRack} onClose={() => setrackdetails(false)} />
+      )}
+
+      {showIssueBook && (
+        <IssueBook onClose={() => setShowIssueBook(false)} />
       )}
     </div>
   );

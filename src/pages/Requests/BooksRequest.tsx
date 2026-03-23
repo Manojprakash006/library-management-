@@ -12,6 +12,7 @@ import { fetchAllRequests } from "../../store/slices/requestsSlice";
 import { fetchBooks } from "../../store/slices/booksSlice";
 import { fetchMembers } from "../../store/slices/membersSlice";
 import Loader from "../../components/shared/Loader";
+import IssueBook from "../../components/IssueBook/IssueBook";
 
 const BooksRequest = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -23,6 +24,7 @@ const BooksRequest = () => {
   const [showApprovebook, setshowApprovebook] = useState(false);
   const [showRejectbook, setshowRejectbook] = useState(false);
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+  const [showIssueBook, setShowIssueBook] = useState(false);
 
   useEffect(() => {
     dispatch(fetchAllRequests());
@@ -113,7 +115,10 @@ const BooksRequest = () => {
           <span className="rounded-full bg-pink-100 px-3 py-1 text-sm font-medium">
             {displayPendingCount} Pending
           </span>
-          <button className="rounded-lg bg-black px-4 py-2 text-sm text-white">
+          <button 
+            className="rounded-lg bg-black px-4 py-2 text-sm text-white"
+            onClick={() => setShowIssueBook(true)}
+          >
             + Issue Book
           </button>
         </div>
@@ -248,6 +253,9 @@ const BooksRequest = () => {
         />
       )}
 
+      {showIssueBook && (
+        <IssueBook onClose={() => setShowIssueBook(false)} />
+      )}
      
     </div>
   );

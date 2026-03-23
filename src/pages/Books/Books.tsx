@@ -11,6 +11,7 @@ import deletei from "../../assets/delete.png";
 import EditNewBookModal from "../../components/books/EditBook";
 import DeleteBookModal from "../../components/books/DeleteModal";
 import Loader from "../../components/shared/Loader";
+import IssueBook from "../../components/IssueBook/IssueBook";
 
 type Book = {
   _id: string;
@@ -38,6 +39,7 @@ export default function Books() {
   const [showEditModel, setShowEditModel] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showViewModal, setShowViewModal] = useState(false);
+  const [showIssueBook, setShowIssueBook] = useState(false);
 
   useEffect(() => {
     dispatch(fetchBooks());
@@ -61,7 +63,10 @@ export default function Books() {
             + Add Book
           </button>
 
-          <button className="bg-[#0A0A0A] text-white px-4 py-2 rounded-lg text-sm">
+          <button 
+            className="bg-[#0A0A0A] text-white px-4 py-2 rounded-lg text-sm"
+            onClick={() => setShowIssueBook(true)}
+          >
             + Issue Book
           </button>
         </div>
@@ -200,6 +205,9 @@ export default function Books() {
             setSelectedBook(null);
           }}
         />
+      )}
+      {showIssueBook && (
+        <IssueBook onClose={() => setShowIssueBook(false)} />
       )}
     </div>
   );

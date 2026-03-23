@@ -315,13 +315,13 @@ const DeleteMemberModal: React.FC<DeleteMemberModalProps> = ({
                 Cancel
               </button>
 
-              <button
+              {/* <button
                 onClick={() => setConfirmType("membership")}
                 className="flex-1 px-4 py-2.5 rounded-lg bg-[#FFBEC1] text-[#E60707] text-sm font-semibold flex items-center justify-center gap-1.5"
               >
                 <img src={deletered} alt="" className="h-4 w-4" />
                 Delete Membership
-              </button>
+              </button> */}
               <button
                 onClick={() => setConfirmType("member")}
                 className="flex-1 px-4 py-2.5 rounded-lg bg-[#E60707] text-white text-sm font-semibold flex items-center justify-center gap-1.5 "

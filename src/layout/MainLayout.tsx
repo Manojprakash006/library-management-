@@ -114,7 +114,7 @@ const MainLayout = () => {
                 Admin Dashboard
               </h1>
               <p className="text-white/80 text-xs sm:text-sm">
-                Complete Library Management System
+                Library Management System
               </p>
             </div>
           </div>

@@ -31,6 +31,9 @@ type IssueDetailsProps = {
 };
 
 const RescentIssueview: React.FC<IssueDetailsProps> = ({ onClose, issue }) => {
+  const isInsideLibrary = issue.issueType === 'Reading Inside Library';
+  const dueDateDisplay = isInsideLibrary ? 'Reading Inside Library' : new Date(issue.dueDate).toLocaleDateString();
+
   return (
     <div className="fixed  inset-0 bg-black/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white  p-6   w-full max-w-4xl   max-h-[90vh] rounded-2xl shadow-lg  overflow-y-auto scrollbar-hide">
@@ -52,11 +55,11 @@ const RescentIssueview: React.FC<IssueDetailsProps> = ({ onClose, issue }) => {
         <div className="bg-green-500 text-white px-5 py-4 flex flex-col sm:flex-row justify-between gap-2">
           <div>
             <p className="font-semibold flex items-center gap-2">ACTIVE ISSUE</p>
-            <p className="text-sm">Due: {new Date(issue.dueDate).toLocaleDateString()}</p>
+            <p className="text-sm">{isInsideLibrary ? 'Reading Inside Library' : `Due: ${dueDateDisplay}`}</p>
           </div>
           <div className="text-left sm:text-right">
-            <p className="text-sm">Due Date</p>
-            <p className="font-bold">{new Date(issue.dueDate).toLocaleDateString()}</p>
+            <p className="text-sm">{isInsideLibrary ? 'Type' : 'Due Date'}</p>
+            <p className="font-bold">{dueDateDisplay}</p>
           </div>
         </div>
         <div className="p-5 space-y-6 text-sm">
@@ -110,8 +113,8 @@ const RescentIssueview: React.FC<IssueDetailsProps> = ({ onClose, issue }) => {
                     <img src={calendarIcon} className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-gray-500 text-sm">Due Date</p>
-                    <p className="font-semibold text-sm">{new Date(issue.dueDate).toLocaleDateString()}</p>
+                    <p className="text-gray-500 text-sm">{isInsideLibrary ? 'Return Status' : 'Due Date'}</p>
+                    <p className="font-semibold text-sm">{dueDateDisplay}</p>
                   </div>
                 </div>
 
