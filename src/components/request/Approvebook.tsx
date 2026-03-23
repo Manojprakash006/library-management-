@@ -5,6 +5,7 @@ import type { AppDispatch, RootState } from "../../store/store";
 import { approveBookRequest, fetchAllRequests } from "../../store/slices/requestsSlice";
 import image from "../../assets/image 1.png"
 import accept from "../../assets/accept.png"
+import toast from "react-hot-toast";
 
 type ApproveBookRequestProps = {
   onClose: () => void;
@@ -41,12 +42,13 @@ const ApproveBook: React.FC<ApproveBookRequestProps> = ({ onClose, request = {} 
     setIsApproving(true);
     try {
       await dispatch(approveBookRequest(requestId)).unwrap();
+      toast.success("Request approved successfully!");
       // Refresh requests after approve
       dispatch(fetchAllRequests());
       onClose();
     } catch (error) {
       console.error("Approval failed:", error);
-      alert("Failed to approve request. Please try again.");
+      toast.error("Failed to approve request. Please try again.");
     } finally {
       setIsApproving(false);
     }

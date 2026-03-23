@@ -17,6 +17,8 @@ interface DailyIssueReturn {
 
 interface OverdueReport {
   totalOverdue?: number;
+  booksOverdue?: number;
+  overdueStatus?: number;
   overdueBooks?: any[];
 }
 

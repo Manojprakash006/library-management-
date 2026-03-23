@@ -4,6 +4,7 @@ import type { AppDispatch } from "../../store/store";
 import { editStaff } from "../../features/Staff/thunks";
 import type { Staff } from "../../types/Types";
 import edit from"../../assets/edit.png";
+import toast from "react-hot-toast";
 
 type EditStaffProps = {
   staff: Staff;
@@ -28,9 +29,11 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
     setIsSubmitting(true);
     try {
       await dispatch(editStaff({ id: staff._id, data: formData })).unwrap();
+      toast.success("Staff updated successfully!");
       onClose();
     } catch (error) {
       console.error("Failed to update staff:", error);
+      toast.error("Failed to update staff");
     } finally {
       setIsSubmitting(false);
     }

@@ -4,6 +4,7 @@ import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
 import { addStaff } from "../../features/Staff/thunks";
 import add from "../../assets/addnew.png";
+import toast from "react-hot-toast";
 
 interface AddStaffModalProps {
   onClose: () => void;
@@ -34,9 +35,11 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
     setIsSubmitting(true);
     try {
       await dispatch(addStaff(formData)).unwrap();
+      toast.success("Staff added successfully!");
       onClose();
     } catch (error) {
       console.error("Failed to add staff:", error);
+      toast.error("Failed to add staff");
     } finally {
       setIsSubmitting(false);
     }

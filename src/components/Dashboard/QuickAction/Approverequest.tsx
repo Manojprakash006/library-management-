@@ -5,6 +5,7 @@ import { approveBookRequest, fetchAllRequests } from "../../../store/slices/requ
 import image from "../../../assets/image 1.png"
 import accept from "../../../assets/accept.png"
 import SuccessModal from "./Approvesucess";
+import toast from "react-hot-toast";
 
 type Props = {
   onClose: () => void;
@@ -70,6 +71,7 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
     try {
       const result = await dispatch(approveBookRequest(requestId)).unwrap();
       console.log('Approval successful:', result);
+      toast.success("Request approved successfully!");
       // Refresh requests list from API
       dispatch(fetchAllRequests());
       // Show success modal briefly then close
@@ -79,7 +81,7 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
       }, 1500);
     } catch (error) {
       console.error('Approval failed:', error);
-      alert('Failed to approve request. Please try again.');
+      toast.error('Failed to approve request. Please try again.');
     } finally {
       setIsApproving(false);
     }

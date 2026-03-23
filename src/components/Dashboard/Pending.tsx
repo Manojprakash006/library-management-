@@ -8,7 +8,7 @@ import { fetchMembers } from "../../store/slices/membersSlice";
 
 import pendingIcon from "../../assets/Admin icon.png";
 import bookk from "../../assets/open book.png";
-import users from "../../assets/users.png";
+// import users from "../../assets/users.png";
 import view from "../../assets/login/view.png";
 import accept from "../../assets/accept.png"
 import reject from "../../assets/reject.png"
@@ -23,10 +23,10 @@ import ApproveBookRequest from "../../components/Dashboard/QuickAction/Approvere
 import DeclineRentalRequest from "./QuickAction/Rejectbook";
 
 
-const filters = [
-  { id: 1, label: "By Request", icon: bookk },
-  { id: 2, label: "By Member", icon: users },
-];
+// const filters = [
+//   { id: 1, label: "By Request", icon: bookk },
+//   { id: 2, label: "By Member", icon: users },
+// ];
 
 export const Pending = () => {
   const [activeFilter, setActiveFilter] = useState<number>(2); 
@@ -84,7 +84,11 @@ export const Pending = () => {
     }
   }, [dispatch]);
 
-  const pendingRequestsList = pendingRequests || [];
+  const pendingRequestsList = [...(pendingRequests || [])].sort((a: any, b: any) => {
+    const dateA = new Date(a.requestDate || a.createdAt || 0).getTime();
+    const dateB = new Date(b.requestDate || b.createdAt || 0).getTime();
+    return dateB - dateA;
+  });
 
   // Transform flat list of requests into grouped by member structure
   const groupedByMember = pendingRequestsList.reduce((acc: any, request: any) => {
@@ -140,7 +144,7 @@ export const Pending = () => {
           <img src={pendingIcon} alt="" className="h-5 w-5" />
           <p style={{ ...FONTS.model.subheader }}>Pending Requests ({totalRequests})</p>
         </div>
-         <div className="inline-flex rounded-full bg-gray-100 p-1">
+         {/* <div className="inline-flex rounded-full bg-gray-100 p-1">
       {filters.map((filter) => {
         const isActive = activeFilter === filter.id;
         return (
@@ -161,7 +165,7 @@ export const Pending = () => {
           </button>
         );
       })}
-    </div>
+    </div> */}
       </div>
       <div className="flex flex-col gap-4 max-h-[500px] overflow-y-auto pr-1">
         {groupedUsers.length === 0 && (
@@ -171,7 +175,7 @@ export const Pending = () => {
           console.log(`Pending user ${index}:`, user);
           return (
           <div
-            key={user._id || user.id || index}
+            key={`${user._id || user.id || 'usr'}-${index}`}
             className="rounded-lg border border-gray-200 bg-[#FAF5FF] p-4 shadow-sm" >
             <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex gap-3">
@@ -221,7 +225,7 @@ export const Pending = () => {
               <div className="flex flex-col gap-3">
                 {(user.books || []).map((book: any, bookIndex: number) => (
                   <div
-                    key={book._id || book.id || bookIndex}
+                    key={`${book._id || book.id || 'bk'}-${bookIndex}`}
                     className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex flex-1 items-start gap-3">

@@ -97,7 +97,11 @@ const BooksRequest = () => {
     setshowRejectbook(true);
   };
 
-  const requestsList = requests || [];
+  const requestsList = [...(requests || [])].sort((a: any, b: any) => {
+    const dateA = new Date(a.requestDate || a.createdAt || 0).getTime();
+    const dateB = new Date(b.requestDate || b.createdAt || 0).getTime();
+    return dateB - dateA;
+  });
   const displayPendingCount = pendingCount || requestsList.filter((r: any) => r.status === "Pending").length;
 
   return (
@@ -136,7 +140,7 @@ const BooksRequest = () => {
 
             return (
               <div
-                key={item._id || index}
+                key={`${item._id || 'req'}-${index}`}
                 className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 items-start border border-gray-200 py-5 px-2 text-sm gap-3"
               >
                 <p className="font-medium">{requestId}</p>

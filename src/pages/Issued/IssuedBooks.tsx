@@ -8,6 +8,7 @@ import type { AppDispatch, RootState } from "../../store/store";
 import { fetchAllIssues, returnBookIssue } from "../../store/slices/issuedBooksSlice";
 import { fetchBooks } from "../../store/slices/booksSlice";
 import { fetchMembers } from "../../store/slices/membersSlice";
+import toast from "react-hot-toast";
 
 const IssuedBooks: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -27,8 +28,10 @@ const IssuedBooks: React.FC = () => {
   const handleReturn = async (id: string) => {
     try {
       await dispatch(returnBookIssue(id)).unwrap();
+      toast.success("Book returned successfully!");
     } catch (error) {
       console.error("Failed to return book:", error);
+      toast.error("Failed to return book");
     }
   };
 
@@ -60,7 +63,11 @@ const IssuedBooks: React.FC = () => {
     return { text: "Active", isOverdue: false };
   };
 
-  const booksList = issues || [];
+  const booksList = [...(issues || [])].sort((a: any, b: any) => {
+    const dateA = new Date(a.issueDate || a.createdAt || 0).getTime();
+    const dateB = new Date(b.issueDate || b.createdAt || 0).getTime();
+    return dateB - dateA;
+  });
   
   // Create lookup maps for books and members
   const booksMap = React.useMemo(() => {
@@ -168,13 +175,13 @@ const IssuedBooks: React.FC = () => {
           </tbody>
         ) : (
         <tbody>
-  {booksList.map((issue: any) => {
+  {booksList.map((issue: any, index: number) => {
     const status = getStatusDisplay(issue);
     const bookTitle = getBookTitle(issue);
     const memberName = getMemberName(issue);
 
     return (
-      <tr key={issue._id}>
+      <tr key={`${issue._id}-${index}`}>
         <td className="py-3 px-4 font-medium" style={{ ...FONTS.Boldtext }}>
           {bookTitle}
         </td>
@@ -228,14 +235,14 @@ const IssuedBooks: React.FC = () => {
        <div className="md:hidden py-8 text-center text-red-500">{issuesError}</div>
      ) : (
        <div className="md:hidden space-y-4">
-         {booksList.map((issue: any) => {
+         {booksList.map((issue: any, index: number) => {
            const status = getStatusDisplay(issue);
            const bookTitle = getBookTitle(issue);
            const memberName = getMemberName(issue);
 
            return (
              <div
-               key={issue._id}
+               key={`${issue._id}-${index}`}
                className="border rounded-xl p-4 shadow-sm"
              >
                <p className="font-semibold">{bookTitle}</p>

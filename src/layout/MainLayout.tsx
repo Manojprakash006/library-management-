@@ -1,30 +1,62 @@
 import NavBar from "../components/shared/NavBar";
 import { FONTS, GRADIENTS } from "../uiconstants/constants";
 import dash from "../assets/Admin icon.png";
-import logout from "../assets/logout.png";
 import users from "../assets/users.png";
 import { Link, Outlet, useNavigate } from "react-router-dom";
 import Cards from "../components/Cards/Cards";
-import { Bell } from "lucide-react";
+import { Bell, LogOut } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState, AppDispatch } from "../store/store";
 import { fetchMemberNotifications } from "../features/Notifications/thunks";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { useAuth } from "../contexts/AuthContext";
+
 const LogoutButton = () => {
   const navigate = useNavigate();
+  const { logout } = useAuth();
+  const [showConfirm, setShowConfirm] = useState(false);
 
   const handleLogout = () => {
-    navigate("/logout");
+    logout();
+    toast.success("Logged out successfully!");
+    setShowConfirm(false);
+    navigate("/login");
   };
 
   return (
-    <button
-      onClick={handleLogout}
-      className="flex items-center gap-2 bg-white/20 px-4 py-2 rounded-lg text-white hover:bg-white/30 transition"
-    >
-      <img src={logout} alt="Logout" className="h-4 w-4" />
-      <span className="text-sm">Logout</span>
-    </button>
+    <>
+      <button
+        onClick={() => setShowConfirm(true)}
+        className="flex items-center gap-2 bg-white/20 px-3 sm:px-4 py-2 rounded-lg text-white hover:bg-white/30 transition"
+      >
+        <LogOut className="h-4 w-4" />
+        <span className="text-xs sm:text-sm hidden sm:inline">Logout</span>
+      </button>
+
+      {showConfirm && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 overflow-y-auto overflow-x-hidden p-4">
+          <div className="relative bg-white rounded-xl shadow-lg w-full max-w-sm p-6 animate-in fade-in zoom-in duration-200">
+            <h3 className="text-lg font-bold text-gray-900 mb-2">Confirm Logout</h3>
+            <p className="text-sm text-gray-600 mb-6">Are you sure you want to log out of the Admin?</p>
+            <div className="flex justify-end gap-3 font-sans">
+              <button
+                onClick={() => setShowConfirm(false)}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleLogout}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 
@@ -32,10 +64,10 @@ const ProfileButton = () => {
   return (
     <Link
       to="/profile"
-      className="flex items-center gap-2 bg-white/20 px-4 py-2 rounded-lg text-white hover:bg-white/30 transition"
+      className="flex items-center gap-2 bg-white/20 px-3 sm:px-4 py-2 rounded-lg text-white hover:bg-white/30 transition"
     >
       <img src={users} alt="Profile" className="h-4 w-4 invert brightness-0" />
-      <span className="text-sm">Profile</span>
+      <span className="text-xs sm:text-sm hidden sm:inline">Profile</span>
     </Link>
   );
 };
@@ -51,10 +83,10 @@ const NotificationsButton = () => {
   return (
     <Link
       to="/notifications"
-      className="relative flex items-center justify-center bg-white/20 p-2 rounded-lg text-white hover:bg-white/30 transition mr-1"
+      className="relative flex items-center justify-center bg-white/20 p-2 sm:px-3 sm:py-2 rounded-lg text-white hover:bg-white/30 transition sm:mr-1"
       title="Notifications"
     >
-      <Bell className="w-5 h-5" />
+      <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
       {unreadCount > 0 && (
         <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm ring-2 ring-transparent">
           {unreadCount > 99 ? '99+' : unreadCount}
@@ -70,23 +102,23 @@ const MainLayout = () => {
       <div className="sticky top-0 z-50 bg-white">
         <div
           style={{ ...FONTS.header, background: GRADIENTS.primary }}
-          className="flex items-center justify-between px-8 py-6 scrollbar-hide"
+          className="flex flex-col gap-4 sm:flex-row sm:items-center justify-between px-4 sm:px-8 py-4 sm:py-6 scrollbar-hide"
         >
-          <div className="flex items-center gap-4">
-            <div className="bg-white/20 h-14 w-14 rounded-xl flex items-center justify-center">
-              <img src={dash} alt="Dashboard" className="h-7 w-7" />
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="bg-white/20 h-10 w-10 sm:h-14 sm:w-14 rounded-xl flex items-center justify-center shrink-0">
+              <img src={dash} alt="Dashboard" className="h-5 w-5 sm:h-7 sm:w-7" />
             </div>
 
             <div>
-              <h1 className="text-white text-xl font-semibold">
+              <h1 className="text-white text-lg sm:text-xl font-semibold">
                 Admin Dashboard
               </h1>
-              <p className="text-white/80 text-sm">
+              <p className="text-white/80 text-xs sm:text-sm">
                 Complete Library Management System
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 self-end sm:self-auto">
             <NotificationsButton />
             <ProfileButton />
             <LogoutButton />
@@ -94,9 +126,9 @@ const MainLayout = () => {
         </div>
       </div>
 
-        <Cards/>
-        <NavBar />
-      <div className="ml-3 mt-4">
+      <Cards/>
+      <NavBar />
+      <div className="px-2 sm:px-4 md:ml-3 mt-4 overflow-x-hidden">
         <Outlet />
       </div>
     </>

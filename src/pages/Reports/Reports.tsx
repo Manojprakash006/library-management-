@@ -110,10 +110,19 @@ const Reports = () => {
 
           <div className="bg-red-50 rounded-lg p-4">
             <p className="text-sm text-[#82181A]" style={{ ...FONTS.Boldtext }}>
-              Overdue Status
+              Overdue Status Overview
             </p>
-            <p className="text-2xl font-bold text-red-600 mt-2">{overdueData.totalOverdue ?? 0}</p>
-            <p className="text-sm text-red-500">Books Overdue</p>
+            
+            <div className="flex justify-between mt-3">
+              <div>
+                <p className="text-xs text-red-500">Active Overdues</p>
+                <p className="text-lg font-bold text-red-600">{overdueData.overdueStatus ?? 0}</p>
+              </div>
+              <div>
+                <p className="text-xs text-red-500">Books Overdue</p>
+                <p className="text-lg font-bold text-red-600">{overdueData.booksOverdue ?? overdueData.totalOverdue ?? 0}</p>
+              </div>
+            </div>
           </div>
 
           <p className="mt-4 text-sm text-[#0A0A0A]" style={{ ...FONTS.Boldtext }}>

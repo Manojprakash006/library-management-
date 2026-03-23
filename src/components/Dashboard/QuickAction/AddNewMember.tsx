@@ -4,6 +4,7 @@ import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../../store/store";
 import { addMember } from "../../../store/slices/membersSlice";
 import add from "../../../assets/addnew.png";
+import toast from "react-hot-toast";
 
 interface AddNewMemberModalProps {
   onClose: () => void;
@@ -34,9 +35,11 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
     setIsSubmitting(true);
     try {
       await dispatch(addMember(formData)).unwrap();
+      toast.success("Member added successfully!");
       onClose();
     } catch (error) {
       console.error("Failed to add member:", error);
+      toast.error("Failed to add member");
     } finally {
       setIsSubmitting(false);
     }

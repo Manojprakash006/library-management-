@@ -5,6 +5,7 @@ import type { AppDispatch, RootState } from "../../store/store";
 import { fetchAllIssues, returnBookIssue } from "../../store/slices/issuedBooksSlice";
 import { fetchBooks } from "../../store/slices/booksSlice";
 import { fetchMembers } from "../../store/slices/membersSlice";
+import toast from "react-hot-toast";
 
 type ReturnBookProps = {
   onClose: () => void;
@@ -37,12 +38,14 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
     try {
       await dispatch(returnBookIssue(selectedIssue)).unwrap();
       setSuccess("Book returned successfully!");
+      toast.success("Book returned successfully!");
       setTimeout(() => {
         onClose();
       }, 1500);
     } catch (err: any) {
       console.error("Failed to return book:", err);
       setError(err?.message || "Failed to return book. Please try again.");
+      toast.error(err?.message || "Failed to return book. Please try again.");
     }
   };
 
