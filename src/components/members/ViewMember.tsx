@@ -5,28 +5,7 @@ import date from "../../assets/dateblue.png";
 import book from "../../assets/open book.png";
 import user from "../../assets/userblue.png"
 import deletered from "../../assets/overdue.png"
-
-
-export type IssuedBook = {
-  id: number;
-  title: string;
-  author: string;
-  rack: string;
-  issueDate: string; 
-  dueDate: string;  
-  issueType: "Take Home" | "In Library";
-  status: "Active" | "Returned";
-};
-
-export type Member = {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  joined: string;          
-  memberId?: string;       
-  issuedBooks?: IssuedBook[];
-};
+import type { Member } from "../../types/Types";
 
 type ViewMemberModalProps = {
   member: Member;
@@ -53,7 +32,7 @@ function formatDate(dateStr: string): string {
   });
 }
 
-function fineFor(book: IssuedBook, ratePerDay: number): number {
+function fineFor(book: any, ratePerDay: number): number {
   const days = daysBetween(book.dueDate);
   return days > 0 ? days * ratePerDay : 0;
 }
@@ -87,11 +66,16 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
   onClose,
   finePerDay = FINE_PER_DAY,
 }) => {
-  const books = member.issuedBooks?.filter((b) => b.status === "Active") ?? [];
+  // Use API fields directly: booksHeld, booksAtHome, totalFines
+  const booksHeld = member.booksHeld || 0;
+  const booksAtHome = member.booksAtHome || 0;
+  const totalFines = member.totalFines || 0;
+  
+  // For detailed book list, fallback to borrowingHistory if needed
+  const books = (member.borrowingHistory || member.issuedBooks || [])
+    .filter((b: any) => b.status === "Active" || !b.returnDate);
 
-  const atHome = books.filter((b) => b.issueType === "Take Home").length;
-  const totalFine = books.reduce((sum, b) => sum + fineFor(b, finePerDay), 0);
-  const overallOutstanding = totalFine;
+  const joinedDate = member.membershipDate || member.joined || member.memberSince || member.createdAt;
 
   return (
     <div
@@ -137,7 +121,7 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
                 <img src={user} alt="" className="h-4 w-4" />
               }
               label="Member Id"
-              value={member.memberId ?? String(member.id)}
+              value={member.memberId || member._id}
             />
             <InfoRow
               icon={
@@ -151,24 +135,24 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
                 <img src={phone} alt="" className="h-4 w-4" />
               }
               label="Phone"
-              value={member.phone}
+              value={member.phoneNumber || member.phone || '-'}
             />
             <InfoRow
               icon={
                 <img src={date} alt="" className="h-4 w-4" />
               }
               label="Member Since"
-              value={member.joined}
+              value={joinedDate ? new Date(joinedDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}
             />
           </div>
 
           <div className="flex gap-3">
-            <StatCard value={books.length} label="Books Held"  accent={"text-[#155DFC]"} />
-            <StatCard value={atHome} label="At Home" accent={atHome > 0 ? "text-orange-500" : "text-gray-900"} />
+            <StatCard value={booksHeld} label="Books Held"  accent={booksHeld > 0 ? "text-[#155DFC]" : "text-gray-900"} />
+            <StatCard value={booksAtHome} label="At Home" accent={booksAtHome > 0 ? "text-orange-500" : "text-gray-900"} />
             <StatCard
-              value={`₹${totalFine}`}
+              value={`₹${totalFines}`}
               label="Total Fines"
-              accent={totalFine > 0 ? "text-[#FB2C36]" : "text-gray-900"}
+              accent={totalFines > 0 ? "text-[#FB2C36]" : "text-gray-900"}
             />
           </div>
 
@@ -264,13 +248,13 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
               </div>
             </div>
           )}
-          {overallOutstanding > 0 && (
+          {totalFines > 0 && (
             <div className="flex items-center justify-between bg-red-50 border border-red-200 rounded-xl px-4 py-3 mt-1">
               <div className="flex items-center gap-2 text-sm font-semibold text-red-600">
                 <img src={deletered} alt="" className="w-4 h-4" />
                 Total Outstanding Fine:
               </div>
-              <span className="text-red-700 font-bold text-sm">₹{overallOutstanding}</span>
+              <span className="text-red-700 font-bold text-sm">₹{totalFines}</span>
             </div>
           )}
 

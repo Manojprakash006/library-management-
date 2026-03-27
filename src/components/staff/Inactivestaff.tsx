@@ -1,38 +1,40 @@
 import React from "react";
+import type { Staff } from "../../types/Types";
 import add from "../../assets/addnew.png";
 import email from "../../assets/email.png";
 import phone from "../../assets/phone.png";
-// import date from "../../assets/dateblue.png";
-// import user from "../../assets/userblue.png";
 import location from "../../assets/viewstaff/Icon (8).png"
-import department from"../../assets/viewstaff/Icon (1).png";
 import qualification from"../../assets/viewstaff/Icon (2).png";
-import shift from "../../assets/viewstaff/Icon (3).png";
+import shiftIcon from "../../assets/viewstaff/Icon (3).png";
 import role from "../../assets/viewstaff/Icon (4).png";
 import date from "../../assets/viewstaff/Icon (5).png";
 import active from "../../assets/viewstaff/Icon (6).png";
 import status from "../../assets/viewstaff/Icon (7).png";
 
-type ViewstaffbookProps = {
+type InactivestaffProps = {
+  staff: Staff;
   onClose: () => void;
 };
 
-const Inactivestaff: React.FC<ViewstaffbookProps> = ({ onClose }) => {
+const Inactivestaff: React.FC<InactivestaffProps> = ({ staff, onClose }) => {
+  const initials = staff.fullName?.split(' ').map((n: string) => n[0]).join('').toUpperCase() || '?';
+  const joinDate = staff.joinDate || staff.createdAt;
+  const isActive = staff.isActive || staff.status?.toLowerCase() === 'active';
   return (
     <div className=" fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-1">
 
       <div className="w-full max-w-3xl rounded-3xl bg-white p-1 shadow-lg 
                       max-h-[90vh] overflow-y-auto scrollbar-hide">
         <div className="flex items-center gap-3 px-5 py-4 ">
-          
-   <div className="bg-[#4F39F6] w-9 h-9 rounded-xl flex items-center justify-center">
-              <img src={add} alt="" className="h-5 w-5" />
-            </div>
+          <div className="h-10 w-10 rounded-full bg-gray-500 text-white flex items-center justify-center font-bold">
+            {initials}
+          </div>
           <div className="flex-1">
-              
-            <p className="font-bold">Add New staff Member</p>
-            <p className="text-xs text-gray-400">Fill In The Detial Below to add a new staff member  to the system</p>
-   
+            <p className="font-bold">{staff.fullName || staff.name}</p>
+            <p className="text-xs text-gray-400">{staff.staffId || staff._id}</p>
+            <span className={`${isActive ? 'bg-green-500' : 'bg-gray-500'} text-white px-2 py-1 rounded-full text-xs`}>
+              {isActive ? 'ACTIVE' : 'INACTIVE'}
+            </span>
           </div>
 
           <button onClick={onClose} className="text-xl">✕</button>
@@ -48,25 +50,13 @@ const Inactivestaff: React.FC<ViewstaffbookProps> = ({ onClose }) => {
               <div>
                 <img src={email} alt="email" className="h-4 w-4 mb-1" />
                 <p className="text-gray-400 text-xs">Email Address</p>
-                <p>john.smith@library.com</p>
+                <p>{staff.email}</p>
               </div>
 
               <div>
                 <img src={phone} alt="phone" className="h-4 w-4 mb-1" />
                 <p className="text-gray-400 text-xs">Phone Number</p>
-                <p>+91-9876543220</p>
-              </div>
-
-              <div>
-                <img src={location} alt="address" className=" h-4 w-4 mb-1" />
-                <p className="text-gray-400 text-xs">Address</p>
-                <p>123 Library Street, Bangalore</p>
-              </div>
-
-              <div>
-                <img src={phone} alt="emergency" className="h-4 w-4 mb-1" />
-                <p className="text-gray-400 text-xs">Emergency Contact</p>
-                <p>+91-9876543221</p>
+                <p>{staff.phoneNumber || staff.phone || '-'}</p>
               </div>
 
             </div>
@@ -78,21 +68,9 @@ const Inactivestaff: React.FC<ViewstaffbookProps> = ({ onClose }) => {
             <div className="grid grid-cols-2 gap-4 text-sm">
 
               <div>
-                <img src={department} alt="department" className="h-4 w-4 mb-1" />
-                <p className="text-gray-400 text-xs">Department</p>
-                <p>Technical Services</p>
-              </div>
-
-              <div>
-                <img src={qualification} alt="qualification" className="h-4 w-4 mb-1" />
-                <p className="text-gray-400 text-xs">Qualification</p>
-                <p>Master of Information Science</p>
-              </div>
-
-              <div>
-                <img src={shift} alt="shift" className="h-4 w-4 mb-1" />
+                <img src={shiftIcon} alt="shift" className="h-4 w-4 mb-1" />
                 <p className="text-gray-400 text-xs">Shift</p>
-                <p>Evening</p>
+                <p>{staff.shift || '-'}</p>
               </div>
 
               <div>
@@ -113,24 +91,23 @@ const Inactivestaff: React.FC<ViewstaffbookProps> = ({ onClose }) => {
               <div>
                 <img src={date} alt="join date" className="h-4 w-4 mx-auto mb-1" />
                 <p className="text-gray-400 text-xs">Join Date</p>
-                <p>15 Jan 2023</p>
-                <p className="text-xs text-gray-400">1108 days (3 years)</p>
+                <p>{joinDate ? new Date(joinDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}</p>
               </div>
 
               <div>
                 <img src={active} alt="last active" className="h-4 w-4 mx-auto mb-1" />
                 <p className="text-gray-400 text-xs">Last Active</p>
-                <p>27 Jan 2026</p>
-                <span className="bg-black text-white px-2 py-1 rounded-full text-xs">
-                  Active Today
+                <p>{staff.lastActive || '-'}</p>
+                <span className={`${isActive ? 'bg-green-500' : 'bg-gray-500'} text-white px-2 py-1 rounded-full text-xs`}>
+                  {isActive ? 'Active' : 'Inactive'}
                 </span>
               </div>
 
               <div>
                 <img src={status} alt="status" className="h-4 w-4 mx-auto mb-1" />
                 <p className="text-gray-400 text-xs">Status</p>
-                <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">
-                  Active Employee
+                <span className={`${isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'} px-2 py-1 rounded-full text-xs`}>
+                  {isActive ? 'Active Employee' : 'Inactive Employee'}
                 </span>
               </div>
 
@@ -146,7 +123,7 @@ const Inactivestaff: React.FC<ViewstaffbookProps> = ({ onClose }) => {
               </div>
 
               <div>
-                <p className="text-purple-600 text-xl font-bold">Inactive</p>
+                <p className="text-purple-600 text-xl font-bold">{isActive ? 'Active' : 'Inactive'}</p>
                 <p className="text-xs text-gray-400">Status</p>
               </div>
 

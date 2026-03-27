@@ -7,7 +7,7 @@ import email from "../../assets/email.png";
 import phone from "../../assets/phone.png";
 import date from "../../assets/dateblue.png";
 import book from "../../assets/open book.png"
-
+import type { Member } from "../../types/Types";
 
 export type IssuedBook = {
   id: number;
@@ -20,21 +20,11 @@ export type IssuedBook = {
   status: "Active" | "Returned";
 };
 
-export type Member = {
-  id: number;
-  memberId?: string;
-  name: string;
-  email: string;
-  phone: string;
-  joined: string;
-  issuedBooks?: IssuedBook[];
-};
-
 type DeleteMemberModalProps = {
   member: Member;
   onClose: () => void;
-  onDeleteMembership: (member: Member) => void;
-  onDeleteMember: (member: Member) => void;
+  onDeleteMembership?: (member: Member) => void;
+  onDeleteMember?: (member: Member) => void;
   finePerDay?: number;
 };
 
@@ -125,14 +115,17 @@ const DeleteMemberModal: React.FC<DeleteMemberModalProps> = ({
 }) => {
   const [confirmType, setConfirmType] = useState<"membership" | "member" | null>(null);
 
-  const books = member.issuedBooks?.filter((b) => b.status === "Active") ?? [];
-  const atHome = books.filter((b) => b.issueType === "Take Home").length;
-  const totalFine = books.reduce((sum, b) => sum + fineFor(b, finePerDay), 0);
+  // Use borrowingHistory from API
+  const books = (member.borrowingHistory || member.issuedBooks || [])
+    .filter((b: any) => b.status === "Active" || !b.returnDate);
+  const atHome = books.filter((b: any) => b.issueType === "Take Home" || b.issueLocation === "Home").length;
+  const totalFine = books.reduce((sum: number, b: any) => sum + fineFor(b, finePerDay), 0);
+  const joinedDate = member.membershipDate || member.joined || member.memberSince || member.createdAt;
 
   const handleConfirm = () => {
-    if (confirmType === "membership") {
+    if (confirmType === "membership" && onDeleteMembership) {
       onDeleteMembership(member);
-    } else if (confirmType === "member") {
+    } else if (confirmType === "member" && onDeleteMember) {
       onDeleteMember(member);
     }
     setConfirmType(null);
@@ -183,7 +176,7 @@ const DeleteMemberModal: React.FC<DeleteMemberModalProps> = ({
                    <img src={user} alt="" className="w-4 h-4"/>
                   Member Id
                 </span>
-                <span className="text-sm font-semibold text-gray-900 pl-5">{member.memberId ?? member.id}</span>
+                <span className="text-sm font-semibold text-gray-900 pl-5">{member.memberId ?? member._id}</span>
               </div>
               <div className="flex flex-col gap-0.5">
                 <span className="flex items-center gap-1.5 text-[11px] text-gray-400 font-medium">
@@ -199,7 +192,7 @@ const DeleteMemberModal: React.FC<DeleteMemberModalProps> = ({
                   <img src={phone} alt="" className="w-4 h-4" />
                   Phone
                 </span>
-                <span className="text-sm font-semibold text-gray-900 pl-5">{member.phone}</span>
+                <span className="text-sm font-semibold text-gray-900 pl-5">{member.phoneNumber || member.phone || '-'}</span>
               </div>
               <div className="flex flex-col gap-0.5">
                 <span className="flex items-center gap-1.5 text-[11px] text-gray-400 font-medium">
@@ -207,7 +200,7 @@ const DeleteMemberModal: React.FC<DeleteMemberModalProps> = ({
                   <img src={date} alt="" className="w-4 h-4" />
                   Member Since
                 </span>
-                <span className="text-sm font-semibold text-gray-900 pl-5">{member.joined}</span>
+                <span className="text-sm font-semibold text-gray-900 pl-5">{joinedDate ? new Date(joinedDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}</span>
               </div>
             </div>
             <div className="flex gap-0 rounded-xl border border-gray-200 overflow-hidden divide-x divide-gray-200">
@@ -322,13 +315,13 @@ const DeleteMemberModal: React.FC<DeleteMemberModalProps> = ({
                 Cancel
               </button>
 
-              <button
+              {/* <button
                 onClick={() => setConfirmType("membership")}
                 className="flex-1 px-4 py-2.5 rounded-lg bg-[#FFBEC1] text-[#E60707] text-sm font-semibold flex items-center justify-center gap-1.5"
               >
                 <img src={deletered} alt="" className="h-4 w-4" />
                 Delete Membership
-              </button>
+              </button> */}
               <button
                 onClick={() => setConfirmType("member")}
                 className="flex-1 px-4 py-2.5 rounded-lg bg-[#E60707] text-white text-sm font-semibold flex items-center justify-center gap-1.5 "

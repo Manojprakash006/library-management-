@@ -2,10 +2,11 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
-import { editBook } from "../../store/slices/booksSlice";
+import { editBook, fetchBooks } from "../../store/slices/booksSlice";
 import type { Book } from "../../types/Types";
 import print from "../../assets/print.png";
 import add from "../../assets/addnew.png";
+import toast from "react-hot-toast";
 
 interface EditNewBookModalProps {
   book: Book;
@@ -34,9 +35,12 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
         id: book._id,
         data: formData
       })).unwrap();
+      await dispatch(fetchBooks());
+      toast.success("Book updated successfully!");
       onClose();
     } catch (error) {
       console.error("Failed to update book:", error);
+      toast.error("Failed to update book");
     } finally {
       setIsSaving(false);
     }

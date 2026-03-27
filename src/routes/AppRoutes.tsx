@@ -11,13 +11,16 @@ import RackWiseManagement from "../pages/Racks/RackWiseManagement"
 import Reports from "../pages/Reports/Reports"
 import System from "../pages/System/System"
 import Login from "../pages/Profile/Login"
+import Profile from "../pages/Profile/Profile"
+import NotificationsPage from "../pages/Notifications/Notifications"
 import { useAuth } from "../contexts/AuthContext"
+import Loader from "../components/shared/Loader"
 
 const AppRoutes = () => {
   const { isAuthenticated, isLoading } = useAuth()
 
   if (isLoading) {
-    return <div>Loading...</div>
+    return <Loader text="Loading system..." fullScreen />
   }
 
   return (
@@ -33,6 +36,8 @@ const AppRoutes = () => {
         <Route path="racks" element={<RackWiseManagement />} />
         <Route path="reports" element={<Reports />} />
         <Route path="system" element={<System />} />
+        <Route path="profile" element={<Profile />} />
+        <Route path="notifications" element={<NotificationsPage />} />
         <Route path="logout" element={<Logout />} />
       </Route>
       <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/" replace />} />

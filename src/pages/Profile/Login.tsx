@@ -13,6 +13,7 @@ import user from "../../assets/login/user.png"
 import lock from "../../assets/login/lock.png"
 import view from "../../assets/login/view.png"
 import { FONTS } from "../../uiconstants/constants"
+import toast from "react-hot-toast"
 
 const Login = () => {
   const navigate = useNavigate()
@@ -43,7 +44,10 @@ const Login = () => {
     const result = await dispatch(login({ email, password }))
     
     if (login.fulfilled.match(result)) {
+      toast.success("Login successful!")
       authLogin(result.payload.token)
+    } else {
+      toast.error(result.payload as string || "Login failed!")
     }
   }
 

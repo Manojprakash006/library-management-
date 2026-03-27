@@ -1,3 +1,4 @@
+
 export const API_END_POINTS = {
   
   auth: {
@@ -17,6 +18,7 @@ export const API_END_POINTS = {
 
   staff: {
     login: "/library/members/staff/login",
+    getStats: "/library/members/staff/stats",
     getAll: "/library/members/staff",
     getById: "/library/members/staff/:id",
     create: "/library/members/staff",
@@ -45,22 +47,27 @@ export const API_END_POINTS = {
   },
 
   bookRequests: {
-    getAll: "/library/books/book-requests",
-    getById: "/library/books/book-requests/:id",
-    create: "/library/books/book-requests",
-    update: "/library/books/book-requests/:id",
-    delete: "/library/books/book-requests/:id",
+    getAll: "/library/requests/requests",
+    getById: "/library/requests/requests/:id",
+    getPending: "/library/requests/requests/count/pending",
+    create: "/library/requests/requests",
+    update: "/library/requests/requests/:id",
+    delete: "/library/requests/requests/:id",
     approve: "/library/requests/requests/:id/approve",
     reject: "/library/requests/requests/:id/reject",
   },
 
   issueBooks: {
-    getAll: "/library/issues/issue-books",
-    getById: "/library/issues/issue-books/:id",
+    getAll: "/library/issues/issues",
+    getById: "/library/issues/issues/:id",
+    get:"/library/issues/issues/recent",
+    getAllOverdue:"/library/issues/issues/overdue/count",
+    getbydatecount:"/library/issues/issues/count",
     create: "/library/issues/issues",
-    update: "/library/issues/issue-books/:id",
-    return: "/library/issues/issue-books/:id/return",
-    delete: "/library/issues/issue-books/:id",
+    getOverdue: "/library/issues/issues/overdue",
+    update: "/library/issues/issues/:id",
+    return: "/library/issues/issues/:id/return",
+    delete: "/library/issues/issues/:id",
   },
 
   damageReports: {
@@ -93,9 +100,7 @@ export const API_END_POINTS = {
   },
 
   activities: {
-    recent: "/library/members/activities/recent",
     getLogs: "/library/members/activities/logs",
-    createLog: "/library/members/activities/logs",
   },
 
   notifications: {
@@ -103,9 +108,15 @@ export const API_END_POINTS = {
     sendOverdue: "/library/members/notifications/send-overdue",
   },
 
-  util: {
-    clearAll: "/library/books/util/clear-all",
-    health: "/library/books/util/health",
-    ping: "/library/books/util/ping",
+  profile: {
+    getProfile: "/library/members/admin/profile",
+    updateProfile: "/library/members/admin/profile",
+  },
+
+  memberNotifications: {
+    getAll: "/library/members/notifications/member/my-notifications",
+    getUnread: "/library/members/notifications/member/unread",
+    markAsRead: "/library/members/notifications/:id/read",
+    markAllRead: "/library/members/notifications/mark-all-read",
   },
 };

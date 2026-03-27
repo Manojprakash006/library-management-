@@ -1,36 +1,48 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import bookIcon from "../../../assets/booksss.png";
 import reject from "../../../assets/reject.png"
 import type { AppDispatch, RootState } from "../../../store/store";
-import { rejectBookRequest } from "../../../store/slices/dashboardSlice";
+import { rejectBookRequest, fetchAllRequests } from "../../../store/slices/requestsSlice";
+import toast from "react-hot-toast";
 
 type Props = {
   onClose: () => void;
   request?: {
     _id?: string;
     requestId?: string;
-    book?: {
-      _id?: string;
-      bookId?: string;
-      title?: string;
-      author?: string;
-    };
-    member?: {
-      _id?: string;
-      memberId?: string;
-      name?: string;
-      email?: string;
-    };
+    book?: any;
+    bookId?: any;
+    member?: any;
+    memberId?: any;
   };
 };
 
 const DeclineRentalRequest: React.FC<Props> = ({ onClose, request = {} }) => {
   const dispatch = useDispatch<AppDispatch>();
-  const { isLoading } = useSelector((state: RootState) => state.dashboard);
+  const { isLoading } = useSelector((state: RootState) => state.requests);
   const [selectedReason, setSelectedReason] = useState("");
 
-  const book = request?.book || {};
+  // Get books from Redux for lookup
+  const { books } = useSelector((state: RootState) => state.books);
+
+  // Create lookup map
+  const booksMap = useMemo(() => {
+    const map: Record<string, any> = {};
+    books?.forEach((b: any) => { map[b._id] = b; });
+    return map;
+  }, [books]);
+
+  // Get book data - check both populated object and ID lookup
+  const getBookData = () => {
+    if (request?.book?.title) return request.book;
+    const bookIdObj = request?.bookId;
+    if (typeof bookIdObj === "object" && bookIdObj?.title) return bookIdObj;
+    const bookIdStr = typeof request?.book === "string" ? request.book : typeof bookIdObj === "string" ? bookIdObj : undefined;
+    return bookIdStr ? booksMap[bookIdStr] : null;
+  };
+
+  const book = getBookData() || {};
   const requestId = request?._id || '';
 
   const reasons = [
@@ -44,15 +56,19 @@ const DeclineRentalRequest: React.FC<Props> = ({ onClose, request = {} }) => {
 
   const handleReject = async () => {
     if (!requestId) {
-      alert("No request selected");
+      toast.error("No request selected");
       return;
     }
 
     try {
       await dispatch(rejectBookRequest(requestId)).unwrap();
+      toast.success("Request rejected successfully!");
+      // Refresh requests list from API
+      dispatch(fetchAllRequests());
       onClose();
     } catch (error) {
       console.error("Failed to reject request:", error);
+      toast.error("Failed to reject request. Please try again.");
     }
   };
 

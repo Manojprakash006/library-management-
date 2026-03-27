@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import type { RootState, AppDispatch } from "../../store/store";
+import { fetchStaff, fetchStaffStats, removeStaff } from "../../features/Staff/thunks";
 import { FONTS } from "../../uiconstants/constants";
 
 import userIcon from "../../assets/users.png";
 import activeIcon from "../../assets/staff/Icon (2).png";
 import inactiveIcon from "../../assets/staff/Icon (3).png";
-import deptIcon from "../../assets/staff/Icon (4).png";
 import filterIcon from "../../assets/staff/Icon (5).png";
 import Inactivestaff from "../../components/staff/Inactivestaff";
 import EditStaffbook from "../../components/staff/Editstaffbook";
@@ -14,72 +16,50 @@ import DeleteStaffbooks from "../../components/staff/Deletestaffbook";
 import view from "../../assets/view.png";
 import edit from "../../assets/edit.png";
 import deletei from "../../assets/delete.png";
-
-const staffData = [
-  {
-    id: "STAFF001",
-    name: "John Smith",
-    email: "john.smith@library.com",
-    phone: "+91-9876543220",
-    department: "Cataloging",
-    shift: "Morning",
-    joinDate: "15 Jan 2023",
-    lastActive: "27 Jan 2026",
-    status: "active",
-  },
-  {
-    id: "STAFF002",
-    name: "John Smith",
-    email: "john.smith@library.com",
-    phone: "+91-9876543220",
-    department: "Reference Services",
-    shift: "Afternoon",
-    joinDate: "15 Jan 2023",
-    lastActive: "27 Jan 2026",
-    status: "active",
-  },
-  {
-    id: "STAFF003",
-    name: "John Smith",
-    email: "john.smith@library.com",
-    phone: "+91-9876543220",
-    department: "Reference Services",
-    shift: "Afternoon",
-    joinDate: "15 Jan 2023",
-    lastActive: "27 Jan 2026",
-    status: "Inactive",
-  },
-  {
-    id: "STAFF004",
-    name: "John Smith",
-    email: "john.smith@library.com",
-    phone: "+91-9876543220",
-    department: "Reference Services",
-    shift: "Afternoon",
-    joinDate: "15 Jan 2023",
-    lastActive: "27 Jan 2026",
-    status: "active",
-  },
-  {
-    id: "STAFF005",
-    name: "John Smith",
-    email: "john.smith@library.com",
-    phone: "+91-9876543220",
-    department: "Reference Services",
-    shift: "Afternoon",
-    joinDate: "15 Jan 2023",
-    lastActive: "27 Jan 2026",
-    status: "Inactive",
-  },
-];
+import toast from "react-hot-toast";
+import type { Staff } from "../../types/Types";
+import Loader from "../../components/shared/Loader";
+import IssueBook from "../../components/IssueBook/IssueBook";
 
 const StaffManagement = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { staff, stats, isLoading } = useSelector((state: RootState) => state.staff);
+
   const [showAddstaffBook, setShowAddBook] = useState(false);
   const [showViewstaffbook, setshowviewbook] = useState(false);
-  const [selectedStaff, setSelectedStaff] = useState<any>(null);
+  const [selectedStaff, setSelectedStaff] = useState<Staff | null>(null);
   const [showInactiveStaff, setShowInactiveStaff] = useState(false);
-const [showEditstaffbook,setshowEditstaffbook]=useState(false);
-const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
+  const [showEditstaffbook, setshowEditstaffbook] = useState(false);
+  const [showDeletestaffbooks, setDeletestaffbook] = useState(false);
+  const [search, setSearch] = useState("");
+  const [showIssueBook, setShowIssueBook] = useState(false);
+
+  useEffect(() => {
+    dispatch(fetchStaff());
+    dispatch(fetchStaffStats());
+  }, [dispatch]);
+
+  const handleDeleteStaff = async (staffMember: Staff) => {
+    try {
+      await dispatch(removeStaff(staffMember._id)).unwrap();
+      toast.success("Staff deleted successfully!");
+      setDeletestaffbook(false);
+    } catch (error) {
+      toast.error("Failed to delete staff");
+    }
+  };
+
+  const filtered = staff.filter(
+    (s) =>
+      s.fullName?.toLowerCase().includes(search.toLowerCase()) ||
+      s.name?.toLowerCase().includes(search.toLowerCase()) ||
+      s.email?.toLowerCase().includes(search.toLowerCase()) ||
+      s.staffId?.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const totalCount = stats?.totalStaff ?? staff.length;
+  const activeCount = stats?.activeStaff ?? staff.filter((s) => s.status?.toLowerCase() === 'active').length;
+  const inactiveCount = stats?.inactiveStaff ?? staff.filter((s) => s.status?.toLowerCase() === 'inactive').length;
 
   return (
     <div className="p-6 min-h-screen bg-white" >
@@ -96,7 +76,10 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
             + Add Staff
           </button>
 
-          <button className="bg-black text-white px-4 py-2 rounded-lg text-sm">
+          <button 
+            className="bg-black text-white px-4 py-2 rounded-lg text-sm"
+            onClick={() => setShowIssueBook(true)}
+          >
             + Issue Book
           </button>
         </div>
@@ -106,7 +89,7 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
         <div className="bg-[#6366F1] p-4 rounded-xl text-white flex justify-between">
           <div>
             <p>Total Staff</p>
-            <h2 className="text-2xl font-bold">9</h2>
+            <h2 className="text-2xl font-bold">{totalCount}</h2>
           </div>
           <img src={userIcon} className="h-10 w-10" />
         </div>
@@ -114,7 +97,7 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
         <div className="bg-[#22C55E] p-4 rounded-xl text-white flex justify-between">
           <div>
             <p>Active Staff</p>
-            <h2 className="text-2xl font-bold">7</h2>
+            <h2 className="text-2xl font-bold">{activeCount}</h2>
           </div>
           <img src={activeIcon} className="h-10 w-10" />
         </div>
@@ -122,18 +105,18 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
         <div className="bg-[#EF4444] p-4 rounded-xl text-white flex justify-between">
           <div>
             <p>Inactive Staff</p>
-            <h2 className="text-2xl font-bold">2</h2>
+            <h2 className="text-2xl font-bold">{inactiveCount}</h2>
           </div>
           <img src={inactiveIcon} className="h-10 w-10" />
         </div>
 
-        <div className="bg-[#A855F7] p-4 rounded-xl text-white flex justify-between">
+        {/* <div className="bg-[#A855F7] p-4 rounded-xl text-white flex justify-between">
           <div>
             <p>Departments</p>
             <h2 className="text-2xl font-bold">6</h2>
           </div>
           <img src={deptIcon} className="h-10 w-10" />
-        </div>
+        </div> */}
 
       </div>
       <div className="p-4 rounded-xl mb-4 border border-gray-200">
@@ -144,9 +127,7 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <select className="border border-gray-200 bg-gray-100 p-2 rounded-lg">
-            <option>All Departments</option>
-          </select>
+        
 
           <select className="border border-gray-200 bg-gray-100 p-2 rounded-lg">
             <option>All Shifts</option>
@@ -155,16 +136,18 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
           <input
             type="text"
             placeholder="Search by name, ID, email, or phone..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
             className="border border-gray-200 bg-gray-100 p-2 rounded-lg outline-none"
           />
         </div>
       </div>
       <div className="flex gap-3 mb-4 bg-gray-100 px-4 py-2 rounded-full w-fit">
         <button className="bg-white px-3 py-1 rounded-full text-sm">
-          All Staff (9)
+          All Staff ({totalCount})
         </button>
-        <button className="px-3 py-1 text-sm">Active (7)</button>
-        <button className="px-3 py-1 text-sm">Inactive (2)</button>
+        <button className="px-3 py-1 text-sm">Active ({activeCount})</button>
+        <button className="px-3 py-1 text-sm">Inactive ({inactiveCount})</button>
       </div>
       <div className="bg-white rounded-xl overflow-x-auto">
 
@@ -175,7 +158,6 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
               <th className="p-3 text-left">Name</th>
               <th className="p-3 text-left">Email</th>
               <th className="p-3 text-left">Phone</th>
-              <th className="p-3 text-left">Department</th>
               <th className="p-3 text-left">Shift</th>
               <th className="p-3 text-left">Join Date</th>
               <th className="p-3 text-left">Last Active</th>
@@ -185,74 +167,92 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
           </thead>
 
           <tbody>
-            {staffData.map((staff) => (
-              <tr key={staff.id} className="border border-gray-300">
-
-                <td className="p-3">{staff.id}</td>
-
-                <td className="p-3 flex items-center gap-2">
-                  <div className="h-8 w-8 rounded-full bg-purple-500 text-white flex items-center justify-center text-sm">
-                    JS
-                  </div>
-                  {staff.name}
+            {isLoading ? (
+              <tr>
+                <td colSpan={9}>
+                  <Loader text="Loading staff records..." className="min-h-[200px]" />
                 </td>
-
-                <td className="p-3">{staff.email}</td>
-                <td className="p-3">{staff.phone}</td>
-
-                <td className="p-3">
-                  <span className="border border-gray-300 px-2 py-1 rounded-full text-xs">
-                    {staff.department}
-                  </span>
-                </td>
-
-                <td className="p-3">
-                  <span className="border border-gray-300 px-2 py-1 rounded-full text-xs">
-                    {staff.shift}
-                  </span>
-                </td>
-
-                <td className="p-3  ">{staff.joinDate}</td>
-
-                <td className="p-3 ">
-                  {staff.lastActive}
-                  <span className=" flex bg-black text-white px-2 py-1 rounded-full text-xs">
-                    Today
-                  </span>
-                </td>
-
-                <td className="p-3">
-                  <span className="bg-black text-white px-2 py-1 rounded-full text-xs">
-                  {staff.status}
-                  </span>
-                 
-                </td>
-
-                <td className="p-3">
-                  <div className="flex gap-4">
-                    <img
-  src={view}
-  className="h-4 w-4 cursor-pointer"
-  onClick={() => {
-    setSelectedStaff(staff);
-
-    if (staff.status === "Inactive") {
-      setShowInactiveStaff(true);
-    } else {
-      setshowviewbook(true);
-    }
-  }}
-/>
-
-                    <img src={edit} className="h-4 w-4 cursor-pointer"
-                                onClick={() => setshowEditstaffbook(true)}/>
-                    <img src={deletei} className="h-4 w-4 cursor-pointer" 
-                    onClick={() => setDeletestaffbook(true)}/>
-                  </div>
-                </td>
-
               </tr>
-            ))}
+            ) : (
+              filtered.map((staffMember) => {
+                const displayName = staffMember.fullName || staffMember.name || 'Unknown';
+                const initials = displayName?.split(' ').map((n: string) => n[0]).join('').toUpperCase() || '?';
+                const joinDate = staffMember.joinDate || staffMember.createdAt;
+                const isActive = staffMember.status 
+                  ? staffMember.status.toLowerCase() === 'active'
+                  : staffMember.isActive;
+
+                return (
+                  <tr key={staffMember._id} className="border border-gray-300">
+                    <td className="p-3">{staffMember.staffId || staffMember._id}</td>
+
+                    <td className="p-3 flex items-center gap-2">
+                      <div className="h-8 w-8 rounded-full bg-purple-500 text-white flex items-center justify-center text-sm">
+                        {initials}
+                      </div>
+                      {displayName}
+                    </td>
+
+                    <td className="p-3">{staffMember.email}</td>
+                    <td className="p-3">{staffMember.phoneNumber || staffMember.phone || '-'}</td>
+
+                    <td className="p-3">
+                      <span className="border border-gray-300 px-2 py-1 rounded-full text-xs">
+                        {staffMember.shift || '-'}
+                      </span>
+                    </td>
+
+                    <td className="p-3">{joinDate ? new Date(joinDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}</td>
+
+                    <td className="p-3">
+                      {staffMember.lastActive || '-'}
+                      <span className="flex bg-black text-white px-2 py-1 rounded-full text-xs">
+                        Today
+                      </span>
+                    </td>
+
+                    <td className="p-3">
+                      <span className={`px-2 py-1 rounded-full text-xs ${isActive ? 'bg-green-500 text-white' : 'bg-gray-500 text-white'}`}>
+                        {isActive ? 'Active' : 'Inactive'}
+                      </span>
+                    </td>
+
+                    <td className="p-3">
+                      <div className="flex gap-4">
+                        <img
+                          src={view}
+                          className="h-4 w-4 cursor-pointer"
+                          onClick={() => {
+                            setSelectedStaff(staffMember);
+                            if (!isActive) {
+                              setShowInactiveStaff(true);
+                            } else {
+                              setshowviewbook(true);
+                            }
+                          }}
+                        />
+                        <img
+                          src={edit}
+                          className="h-4 w-4 cursor-pointer"
+                          onClick={() => {
+                            setSelectedStaff(staffMember);
+                            setshowEditstaffbook(true);
+                          }}
+                        />
+                        <img
+                          src={deletei}
+                          className="h-4 w-4 cursor-pointer"
+                          onClick={() => {
+                            setSelectedStaff(staffMember);
+                            setDeletestaffbook(true);
+                          }}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
 
@@ -260,24 +260,39 @@ const [showDeletestaffbooks,setDeletestaffbook]=useState(false);
       {showAddstaffBook && (
         <Addstafbook onClose={() => setShowAddBook(false)} />
       )}
-     {showEditstaffbook&&(
-      <EditStaffbook onClose={()=>setshowEditstaffbook(false)}/>
-     )}
 
-     {showDeletestaffbooks &&(
-      <DeleteStaffbooks onClose={()=>setDeletestaffbook(false)}/>
-     )} 
+      {showViewstaffbook && selectedStaff && (
+        <Viewstaffbook
+          staff={selectedStaff}
+          onClose={() => setshowviewbook(false)}
+        />
+      )}
 
-    {showViewstaffbook && selectedStaff && (
-  <Viewstaffbook
-    onClose={() => setshowviewbook(false)}/>
-)}
+      {showInactiveStaff && selectedStaff && (
+        <Inactivestaff
+          staff={selectedStaff}
+          onClose={() => setShowInactiveStaff(false)}
+        />
+      )}
 
-{showInactiveStaff && selectedStaff && (
-  <Inactivestaff
-    onClose={() => setShowInactiveStaff(false)}/>
-)}
+      {showEditstaffbook && selectedStaff && (
+        <EditStaffbook
+          staff={selectedStaff}
+          onClose={() => setshowEditstaffbook(false)}
+        />
+      )}
 
+      {showDeletestaffbooks && selectedStaff && (
+        <DeleteStaffbooks
+          staff={selectedStaff}
+          onClose={() => setDeletestaffbook(false)}
+          onDeleteStaff={handleDeleteStaff}
+        />
+      )}
+
+      {showIssueBook && (
+        <IssueBook onClose={() => setShowIssueBook(false)} />
+      )}
 
     </div>
   );

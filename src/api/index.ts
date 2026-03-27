@@ -26,6 +26,7 @@ class Client {
       create: (data: any) => httpClient.post(API_END_POINTS.staff.create, data),
       update: (id: string, data: any) => httpClient.update(API_END_POINTS.staff.update.replace(":id", id), data),
       delete: (id: string) => httpClient.delete(API_END_POINTS.staff.delete.replace(":id", id)),
+      getStats: () => httpClient.get(API_END_POINTS.staff.getStats),
     },
 
     members: {
@@ -51,6 +52,7 @@ class Client {
     bookRequests: {
       getAll: () => httpClient.get(API_END_POINTS.bookRequests.getAll),
       getById: (id: string) => httpClient.get(API_END_POINTS.bookRequests.getById.replace(":id", id)),
+      getPending: () => httpClient.get(API_END_POINTS.bookRequests.getPending),
       create: (data: any) => httpClient.post(API_END_POINTS.bookRequests.create, data),
       update: (id: string, data: any) => httpClient.update(API_END_POINTS.bookRequests.update.replace(":id", id), data),
       delete: (id: string) => httpClient.delete(API_END_POINTS.bookRequests.delete.replace(":id", id)),
@@ -61,6 +63,10 @@ class Client {
     issueBooks: {
       getAll: () => httpClient.get(API_END_POINTS.issueBooks.getAll),
       getById: (id: string) => httpClient.get(API_END_POINTS.issueBooks.getById.replace(":id", id)),
+      getRecent: () => httpClient.get(API_END_POINTS.issueBooks.get),
+      getOverdue: () => httpClient.get(API_END_POINTS.issueBooks.getOverdue),
+      getAllOverdue: () => httpClient.get(API_END_POINTS.issueBooks.getAllOverdue),
+      getByDateCount: () => httpClient.get(API_END_POINTS.issueBooks.getbydatecount),
       create: (data: any) => httpClient.post(API_END_POINTS.issueBooks.create, data),
       update: (id: string, data: any) => httpClient.update(API_END_POINTS.issueBooks.update.replace(":id", id), data),
       return: (id: string) => httpClient.update(API_END_POINTS.issueBooks.return.replace(":id", id), {}),
@@ -107,11 +113,19 @@ class Client {
       sendOverdue: () => httpClient.post(API_END_POINTS.notifications.sendOverdue, {}),
     },
 
-    util: {
-      clearAll: () => httpClient.delete(API_END_POINTS.util.clearAll),
-      health: () => httpClient.get(API_END_POINTS.util.health),
-      ping: () => httpClient.get(API_END_POINTS.util.ping),
+    profile: {
+      getProfile: () => httpClient.get(API_END_POINTS.profile.getProfile),
+      updateProfile: (data: any) => httpClient.update(API_END_POINTS.profile.updateProfile, data),
     },
+
+    memberNotifications: {
+      getAll: () => httpClient.get(API_END_POINTS.memberNotifications.getAll),
+      getUnread: () => httpClient.get(API_END_POINTS.memberNotifications.getUnread),
+      markAsRead: (id: string) => httpClient.post(API_END_POINTS.memberNotifications.markAsRead.replace(":id", id), {}),
+      markAllRead: () => httpClient.post(API_END_POINTS.memberNotifications.markAllRead, {}),
+    },
+
+    
   };
 }
 

@@ -74,8 +74,10 @@ const RecentIssues = () => {
                 className="flex items-center gap-4"
                 style={{ ...FONTS.smalltext }}
               >
-                <span className="rounded-full bg-white px-3 py-1 border-[#0000001A] border text-gray-700">
-                  Due: {new Date(issue.dueDate).toLocaleDateString()}
+                <span className={`rounded-full px-3 py-1 border border-[#0000001A] text-sm ${issue.issueType === 'Reading Inside Library' ? 'bg-blue-50 text-blue-700' : 'bg-white text-gray-700'}`}>
+                  {issue.issueType === 'Reading Inside Library' 
+                    ? 'Reading Inside Library' 
+                    : `Due: ${new Date(issue.dueDate).toLocaleDateString()}`}
                 </span>
                 <button
                   onClick={() => handleViewClick(issue)}

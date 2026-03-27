@@ -48,7 +48,7 @@ const OverdueBooks = () => {
           {overdueBooksList.length === 0 && (
             <p className="text-gray-500 text-center py-4">No overdue books found</p>
           )}
-          {overdueBooksList.slice(0, 3).map((issue, index) => {
+          {overdueBooksList.slice(0, 5).map((issue, index) => {
             console.log(`Overdue issue ${index}:`, issue);
             return (
               <div

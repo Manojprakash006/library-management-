@@ -1,48 +1,24 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { FONTS } from "../../uiconstants/constants";
 import location from "../../assets/locationblack.png";
 import RackDetails from "../../components/rack/Rackdetail";
-const racks = [
-  {
-    id: "Rack 01",
-    location: "Main Hall",
-    books: 2,
-    available: 2,
-    issued: 0,
-    capacity: 50,
-    recentBooks: ["The Great Gatsby", "To Kill a Mockingbird"],
-  },
-  {
-    id: "Rack 02",
-    location: "Main Hall",
-    books: 2,
-    available: 2,
-    issued: 0,
-    capacity: 50,
-    recentBooks: ["Sapiens", "Educated"],
-  },
-  {
-    id: "Rack 03",
-    location: "Main Hall",
-    books: 2,
-    available: 2,
-    issued: 0,
-    capacity: 50,
-    recentBooks: ["Sapiens", "Educated"],
-  },
-  {
-    id: "Rack 04",
-    location: "Main Hall",
-    books: 2,
-    available: 2,
-    issued: 0,
-    capacity: 50,
-    recentBooks: ["Sapiens", "Educated"],
-  },
-];
+import type { AppDispatch, RootState } from "../../store/store";
+import { fetchRacks } from "../../store/slices/racksSlice";
+import Loader from "../../components/shared/Loader";
+import IssueBook from "../../components/IssueBook/IssueBook";
 
 const RackWiseBookManagement = () => {
-  const [showrackdetails,setrackdetails]=useState(false);
+  const dispatch = useDispatch<AppDispatch>();
+  const { racks, isLoading, error } = useSelector((state: RootState) => state.racks);
+  const [showrackdetails, setrackdetails] = useState(false);
+  const [selectedRack, setSelectedRack] = useState<any>(null);
+  const [showIssueBook, setShowIssueBook] = useState(false);
+
+  useEffect(() => {
+    dispatch(fetchRacks());
+  }, [dispatch]);
+
   return (
     <div className="p-6 bg-white">
       <div className="flex justify-between items-center mb-4">
@@ -50,73 +26,107 @@ const RackWiseBookManagement = () => {
           Rack-Wise Book Management
         </h2>
 
-        <button className="bg-black text-white px-4 py-2 rounded-lg text-sm">
+        <button 
+          className="bg-black text-white px-4 py-2 rounded-lg text-sm"
+          onClick={() => setShowIssueBook(true)}
+        >
           + Issue Book
         </button>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 py-5 gap-6">
-        {racks.map((rack, index) => (
-          <div
-            key={index}
-             onClick={() => setrackdetails(true)}
-            className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"          >
-            <div className="flex justify-between items-center bg-blue-50 p-3 rounded-lg mb-4">
-              <div className="flex items-center gap-2">
-                <img src={location} alt="location" className="w-5 h-5" />
-                <div>
-                  <p className="font-semibold">{rack.id}</p>
-                  <p className="text-sm text-gray-500">{rack.location}</p>
+
+      {isLoading && (
+        <Loader text="Loading racks..." className="min-h-[200px]" />
+      )}
+
+      {error && (
+        <div className="text-center py-8">
+          <p className="text-red-500">Error: {error}</p>
+        </div>
+      )}
+
+      {!isLoading && !error && (
+        <div className="grid grid-cols-1 md:grid-cols-3 py-5 gap-6">
+          {racks.map((rack: any, index: number) => (
+            <div
+              key={rack._id || index}
+              onClick={() => {
+                setSelectedRack(rack);
+                setrackdetails(true);
+              }}
+              className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm cursor-pointer hover:shadow-md transition-shadow"
+            >
+              <div className="flex justify-between items-center bg-blue-50 p-3 rounded-lg mb-4">
+                <div className="flex items-center gap-2">
+                  <img src={location} alt="location" className="w-5 h-5" />
+                  <div>
+                    <p className="font-semibold">{rack.rackNumber || rack.rack || `Rack ${index + 1}`}</p>
+                    <p className="text-sm text-gray-500">{rack.location || 'Main Hall'}</p>
+                  </div>
+                </div>
+                <span className="text-sm border border-gray-200 px-3 py-1 rounded-full">
+                  {rack.totalBooks || 0} books
+                </span>
+              </div>
+              <div className="space-y-2 text-sm text-gray-500 mb-4">
+                <div className="flex justify-between">
+                  <p>Available:</p>
+                  <p className="text-green-600 font-semibold">
+                    {rack.available ?? 0}
+                  </p>
+                </div>
+
+                <div className="flex justify-between">
+                  <p>Issued:</p>
+                  <p className="text-red-600 font-semibold">
+                    {rack.issued ?? 0}
+                  </p>
+                </div>
+
+                <div className="flex justify-between">
+                  <p>Capacity:</p>
+                  <p className="font-semibold text-black">
+                    {rack.capacity || 50}
+                  </p>
                 </div>
               </div>
-              <span className="text-sm border border-gray-200 px-3 py-1 rounded-full">
-                {rack.books} books
-              </span>
-            </div>
-            <div className="space-y-2 text-sm text-gray-500 mb-4">
-              <div className="flex justify-between">
-                <p>Available:</p>
-                <p className="text-green-600 font-semibold">
-                  {rack.available}
-                </p>
-              </div>
 
-              <div className="flex justify-between">
-                <p>Issued:</p>
-                <p className="text-red-600 font-semibold">
-                  {rack.issued}
-                </p>
-              </div>
-
-              <div className="flex justify-between">
-                <p>Capacity:</p>
-                <p className="font-semibold text-black">
-                  {rack.capacity}
-                </p>
+              <hr className="my-1 border border-gray-200" />
+              <p className="font-semibold text-sm text-gray-500 mb-2">
+                Recent Books:
+              </p>
+              <div className="space-y-2">
+                {(rack.recentBooks || []).slice(0, 2).map((book: any, i: number) => (
+                  <div
+                    key={i}
+                    className="flex justify-between items-center bg-gray-50 p-2 rounded-lg text-sm"
+                  >
+                    <p>{typeof book === 'string' ? book : book.title || 'Unknown'}</p>
+                    <span className={`px-2 py-0.5 rounded-full text-xs ${book.status === 'Issued' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
+                      {book.status === 'Issued' ? 'I' : 'A'}
+                    </span>
+                  </div>
+                ))}
+                {(rack.recentBooks || []).length === 0 && (
+                  <p className="text-sm text-gray-400 italic">No recent books</p>
+                )}
               </div>
             </div>
-
-            <hr className="my-1 border border-gray-200" />
-            <p className="font-semibold text-sm text-gray-500 mb-2">
-              Recent Books:
-            </p>
-            <div className="space-y-2">
-              {rack.recentBooks.map((book, i) => (
-                <div
-                  key={i}
-                  className="flex justify-between items-center bg-gray-50 p-2 rounded-lg text-sm" >
-                  <p>{book}</p>
-                  <span className="bg-green-100 border border-gray-300 text-green-700 px-2 py-0.5 rounded-full text-xs">
-                    A
-                  </span>
-                </div>
-              ))}
+          ))}
+          {racks.length === 0 && (
+            <div className="col-span-3 text-center py-8">
+              <p className="text-gray-500">No racks found</p>
             </div>
-          </div>
-        ))}
-      </div>
+          )}
+        </div>
+      )}
+
       {showrackdetails && (
-  <RackDetails onClose={() => setrackdetails(false)} />
-)}
+        <RackDetails rack={selectedRack} onClose={() => setrackdetails(false)} />
+      )}
+
+      {showIssueBook && (
+        <IssueBook onClose={() => setShowIssueBook(false)} />
+      )}
     </div>
   );
 };

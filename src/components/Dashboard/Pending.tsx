@@ -1,16 +1,18 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
 import { fetchPendingRequests } from "../../store/slices/dashboardSlice";
+import { fetchBooks } from "../../store/slices/booksSlice";
+import { fetchMembers } from "../../store/slices/membersSlice";
 
 import pendingIcon from "../../assets/Admin icon.png";
 import bookk from "../../assets/open book.png";
-import users from "../../assets/users.png";
+// import users from "../../assets/users.png";
 import view from "../../assets/login/view.png";
 import accept from "../../assets/accept.png"
 import reject from "../../assets/reject.png"
-import books from "../../assets/books.png"
+import booksIcon from "../../assets/books.png"
 import edit from "../../assets/edit.png"
 import location from "../../assets/location.png"
 import Editmember from "./QuickAction/Editmember";
@@ -21,10 +23,10 @@ import ApproveBookRequest from "../../components/Dashboard/QuickAction/Approvere
 import DeclineRentalRequest from "./QuickAction/Rejectbook";
 
 
-const filters = [
-  { id: 1, label: "By Request", icon: bookk },
-  { id: 2, label: "By Member", icon: users },
-];
+// const filters = [
+//   { id: 1, label: "By Request", icon: bookk },
+//   { id: 2, label: "By Member", icon: users },
+// ];
 
 export const Pending = () => {
   const [activeFilter, setActiveFilter] = useState<number>(2); 
@@ -40,7 +42,34 @@ export const Pending = () => {
 
   const dispatch = useDispatch<AppDispatch>();
   const { pendingRequests } = useSelector((state: RootState) => state.dashboard);
+  const { books } = useSelector((state: RootState) => state.books);
+  const { members } = useSelector((state: RootState) => state.members);
   const hasFetched = useRef(false);
+
+  // Create lookup maps
+  const booksMap = useMemo(() => {
+    const map: Record<string, any> = {};
+    books?.forEach((b: any) => { map[b._id] = b; });
+    return map;
+  }, [books]);
+
+  const membersMap = useMemo(() => {
+    const map: Record<string, any> = {};
+    members?.forEach((m: any) => { map[m._id] = m; });
+    return map;
+  }, [members]);
+
+  // Safe date formatter
+  const formatDate = (dateStr?: string) => {
+    if (!dateStr) return 'Unknown';
+    try {
+      const date = new Date(dateStr);
+      if (isNaN(date.getTime())) return 'Unknown';
+      return date.toLocaleDateString();
+    } catch {
+      return 'Unknown';
+    }
+  };
 
   useEffect(() => {
     console.log('Pending - pendingRequests from Redux:', pendingRequests);
@@ -50,24 +79,34 @@ export const Pending = () => {
     if (!hasFetched.current) {
       hasFetched.current = true;
       dispatch(fetchPendingRequests());
+      dispatch(fetchBooks());
+      dispatch(fetchMembers());
     }
   }, [dispatch]);
 
-  const pendingRequestsList = pendingRequests || [];
+  const pendingRequestsList = [...(pendingRequests || [])].sort((a: any, b: any) => {
+    const dateA = new Date(a.requestDate || a.createdAt || 0).getTime();
+    const dateB = new Date(b.requestDate || b.createdAt || 0).getTime();
+    return dateB - dateA;
+  });
 
   // Transform flat list of requests into grouped by member structure
   const groupedByMember = pendingRequestsList.reduce((acc: any, request: any) => {
     const memberId = request?.member?._id || request?.memberId;
+    // Look up member from membersMap
+    const memberData = typeof memberId === 'string' ? membersMap[memberId] : null;
     if (!acc[memberId]) {
       acc[memberId] = {
         _id: memberId,
         id: memberId,
-        name: request?.member?.name || 'Unknown',
-        email: request?.member?.email || 'No email',
-        phone: request?.member?.phone || 'No phone',
-        memberId: request?.member?.memberId || memberId,
-        memberSince: request?.member?.memberSince ? new Date(request.member.memberSince).toLocaleDateString() : 'Unknown',
-        oldestRequest: request?.requestDate ? new Date(request.requestDate).toLocaleDateString() : 'Unknown',
+        name: memberData?.name || request?.member?.name || 'Unknown',
+        email: memberData?.email || request?.member?.email || 'No email',
+        phone: request?.member?.phone || memberData?.phone || memberData?.mobile || memberData?.contact || '-',
+        address: request?.member?.address || memberData?.address || '-',
+        memberId: memberData?.memberId || request?.member?.memberId || memberId,
+        memberSince: formatDate(memberData?.memberSince || request?.member?.memberSince),
+        rawMemberSince: memberData?.memberSince || request?.member?.memberSince,
+        oldestRequest: formatDate(request?.requestDate),
         currentlyBorrowed: request?.currentlyBorrowed || 0,
         totalBorrowingHistory: request?.totalHistory || 0,
         requests: 0,
@@ -76,15 +115,20 @@ export const Pending = () => {
       };
     }
     acc[memberId].requests += 1;
+    // Look up book from booksMap
+    const bookId = request?.book?._id || request?.bookId;
+    const bookData = typeof bookId === 'string' ? booksMap[bookId] : null;
     acc[memberId].books.push({
       _id: request?._id,
       id: request?._id,
-      title: request?.book?.title || 'Unknown Title',
-      author: request?.book?.author || 'Unknown',
-      category: request?.book?.category || '-',
-      rack: request?.book?.location || request?.book?.rackNumber || 'Unknown',
-      requestedAgo: request?.requestDate ? new Date(request.requestDate).toLocaleDateString() : 'Unknown',
-      status: request?.book?.status || 'Unknown',
+      title: bookData?.title || request?.book?.title || 'Unknown Title',
+      author: bookData?.author || request?.book?.author || 'Unknown',
+      category: bookData?.category || request?.book?.category || '-',
+      rack: bookData?.location || bookData?.rackNumber || request?.book?.location || 'Unknown',
+      requestedAgo: formatDate(request?.requestDate),
+      rawRequestDate: request?.requestDate,
+      status: request?.status || 'Pending',
+      bookStatus: request?.book?.status || bookData?.status || 'Unknown',
       requestId: request?.requestId
     });
     return acc;
@@ -100,7 +144,7 @@ export const Pending = () => {
           <img src={pendingIcon} alt="" className="h-5 w-5" />
           <p style={{ ...FONTS.model.subheader }}>Pending Requests ({totalRequests})</p>
         </div>
-         <div className="inline-flex rounded-full bg-gray-100 p-1">
+         {/* <div className="inline-flex rounded-full bg-gray-100 p-1">
       {filters.map((filter) => {
         const isActive = activeFilter === filter.id;
         return (
@@ -121,7 +165,7 @@ export const Pending = () => {
           </button>
         );
       })}
-    </div>
+    </div> */}
       </div>
       <div className="flex flex-col gap-4 max-h-[500px] overflow-y-auto pr-1">
         {groupedUsers.length === 0 && (
@@ -131,7 +175,7 @@ export const Pending = () => {
           console.log(`Pending user ${index}:`, user);
           return (
           <div
-            key={user._id || user.id || index}
+            key={`${user._id || user.id || 'usr'}-${index}`}
             className="rounded-lg border border-gray-200 bg-[#FAF5FF] p-4 shadow-sm" >
             <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex gap-3">
@@ -175,13 +219,13 @@ export const Pending = () => {
             </div>
             <div className=" pt-4">
               <div className="mb-3 flex items-center gap-2">
-                <img src={books} alt="" className="h-4 w-4" />
+                <img src={booksIcon} alt="" className="h-4 w-4" />
                 <p className=" text-gray-700" style={{...FONTS.dashboard.subheader}}>Requested Books:</p>
               </div>
               <div className="flex flex-col gap-3">
                 {(user.books || []).map((book: any, bookIndex: number) => (
                   <div
-                    key={book._id || book.id || bookIndex}
+                    key={`${book._id || book.id || 'bk'}-${bookIndex}`}
                     className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex flex-1 items-start gap-3">
@@ -195,8 +239,16 @@ export const Pending = () => {
                          <p className="text-xs text-gray-600" style={{...FONTS.smalltext}}>by {book.author || 'Unknown'}</p>
 
                       <div className="flex items-center">
-                        <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 ">
-                          {book.status || 'Unknown'}
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                          book.status === 'Pending' || book.status === 'PENDING'
+                            ? 'bg-orange-100 text-orange-700'
+                            : book.status === 'Approved' || book.status === 'APPROVED'
+                            ? 'bg-green-100 text-green-700'
+                            : book.status === 'Rejected' || book.status === 'REJECTED'
+                            ? 'bg-red-100 text-red-700'
+                            : 'bg-gray-100 text-gray-700'
+                        }`}>
+                          {book.status || 'Pending'}
                         </span>
                        </div>
                       </div>
@@ -222,7 +274,7 @@ export const Pending = () => {
                         setSelectedRequest({
                           _id: book._id,
                           requestId: book.requestId,
-                          requestDate: book.requestedAgo,
+                          requestDate: book.rawRequestDate,
                           status: 'Pending',
                           book: {
                             _id: book._id,
@@ -230,7 +282,7 @@ export const Pending = () => {
                             author: book.author,
                             category: book.category,
                             location: book.rack,
-                            status: book.status
+                            status: book.bookStatus
                           },
                           member: {
                             _id: user._id,
@@ -238,7 +290,8 @@ export const Pending = () => {
                             name: user.name,
                             email: user.email,
                             phone: user.phone,
-                            memberSince: user.memberSince
+                            address: user.address,
+                            memberSince: user.rawMemberSince
                           },
                           currentlyBorrowed: user.currentlyBorrowed,
                           totalHistory: user.totalBorrowingHistory

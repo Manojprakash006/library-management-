@@ -3,6 +3,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { FONTS } from "../../uiconstants/constants";
 import type { AppDispatch, RootState } from "../../store/store";
 import { fetchBooks, fetchMembers, issueBook } from "../../store/slices/dashboardSlice";
+import { fetchAllIssues } from "../../store/slices/issuedBooksSlice";
+import toast from "react-hot-toast";
 
 type IssueCardProps = {
   onClose: () => void;
@@ -17,10 +19,22 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
   const [issueType, setIssueType] = useState<"inside" | "home">("home");
   const [days, setDays] = useState<number>(7);
 
+  const booksList = books || [];
+  const membersList = members || [];
+  
+  const selectedBookObj = booksList.find((b: any) => b._id === selectedBook);
+  const isReferenceBook = selectedBookObj?.bookType === "Reference Book";
+
   useEffect(() => {
     dispatch(fetchBooks());
     dispatch(fetchMembers());
   }, [dispatch]);
+
+  useEffect(() => {
+    if (isReferenceBook && issueType === "home") {
+      setIssueType("inside");
+    }
+  }, [isReferenceBook, issueType]);
 
   const handleIssue = async () => {
     if (!selectedBook || !selectedMember) {
@@ -34,21 +48,22 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
       issueType: issueType === "home" ? "Taking Home" : "Reading Inside Library",
     };
 
-    // Only add numberOfDays for Taking Home
+    // Only add numberOfDays for Taking Home, not for Reading Inside Library
     if (issueType === "home") {
       payload.numberOfDays = days;
     }
 
     try {
       await dispatch(issueBook(payload)).unwrap();
+      await dispatch(fetchBooks());
+      await dispatch(fetchAllIssues());
+      toast.success("Book issued successfully");
       onClose();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to issue book:", error);
+      toast.error(typeof error === 'string' ? error : (error?.message || "Failed to issue book. It may be out of stock."));
     }
   };
-
-  const booksList = books || [];
-  const membersList = members || [];
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
@@ -113,18 +128,20 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
                   onChange={() => setIssueType("inside")}
                   className="w-4 h-4 text-black border-gray-300 focus:ring-black"
                 />
-                Reading Inside Library (No due date)
+                Reading Inside Library
               </label>
-              <label className="flex items-center gap-2.5 text-sm text-gray-700 cursor-pointer">
-                <input
-                  type="radio"
-                  name="issueType"
-                  checked={issueType === "home"}
-                  onChange={() => setIssueType("home")}
-                  className="w-4 h-4 text-black border-gray-300 focus:ring-black"
-                />
-                Taking Home (With due date)
-              </label>
+              {!isReferenceBook && (
+                <label className="flex items-center gap-2.5 text-sm text-gray-700 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="issueType"
+                    checked={issueType === "home"}
+                    onChange={() => setIssueType("home")}
+                    className="w-4 h-4 text-black border-gray-300 focus:ring-black"
+                  />
+                  Taking Home
+                </label>
+              )}
             </div>
           </div>
           {issueType === "home" && (
