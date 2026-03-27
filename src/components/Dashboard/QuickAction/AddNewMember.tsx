@@ -14,7 +14,6 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
   const dispatch = useDispatch<AppDispatch>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
-    memberId: "",
     fullName: "",
     email: "",
     phoneNumber: "",
@@ -74,17 +73,7 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
 
         <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
 
-          <div className="md:col-span-2">
-            <label className="text-sm font-medium">
-              Member ID
-            </label>
-            <input
-              value={formData.memberId}
-              onChange={(e) => handleChange('memberId', e.target.value)}
-              placeholder="Auto-generated if empty"
-              className="mt-1 w-full rounded-lg bg-[#F3F3F5] px-4 py-3 text-sm"
-            />
-          </div>
+
           <div className="md:col-span-2">
             <label className="text-sm font-medium">
               Full Name <span className="text-red-500">*</span>
