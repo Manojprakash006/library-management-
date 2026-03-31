@@ -42,6 +42,12 @@ const IssuedBooks: React.FC = () => {
     return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ /g, '-');
   };
 
+  const formatTime = (dateString: string) => {
+    if (!dateString) return "-";
+    const date = new Date(dateString);
+    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+  };
+
   const getStatusDisplay = (issue: any) => {
     const now = new Date();
     const dueDate = issue.dueDate ? new Date(issue.dueDate) : null;
@@ -155,9 +161,11 @@ const IssuedBooks: React.FC = () => {
               <th className="py-3 px-4">Book Title</th>
               <th className="py-3 px-4">Member Name</th>
               <th className="py-3 px-4">Issue Date</th>
+              <th className="py-3 px-4">Issue Time</th>
               <th className="py-3 px-4">Due Date</th>
               <th className="py-3 px-4">Type</th>
               <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4">Return Time</th>
               <th className="py-3 px-4 text-center">Actions</th>
             </tr>
           </thead>
@@ -165,7 +173,7 @@ const IssuedBooks: React.FC = () => {
         {isLoading ? (
           <tbody>
             <tr>
-              <td colSpan={7}>
+              <td colSpan={9}>
                 <Loader text="Loading issued books..." className="min-h-[200px]" />
               </td>
             </tr>
@@ -173,7 +181,7 @@ const IssuedBooks: React.FC = () => {
         ) : issuesError ? (
           <tbody>
             <tr>
-              <td colSpan={7} className="py-8 text-center text-red-500">{issuesError}</td>
+              <td colSpan={9} className="py-8 text-center text-red-500">{issuesError}</td>
             </tr>
           </tbody>
         ) : (
@@ -190,6 +198,7 @@ const IssuedBooks: React.FC = () => {
         </td>
         <td className="py-3 px-4">{memberName}</td>
         <td className="py-3 px-4">{formatDate(issue.issueDate)}</td>
+        <td className="py-3 px-4">{formatTime(issue.issueDate)}</td>
         <td className={status.isOverdue ? "py-3 px-4 text-[#D4183D] font-medium" : "py-3 px-4"}>
           {formatDate(issue.dueDate)}
         </td>
@@ -208,6 +217,9 @@ const IssuedBooks: React.FC = () => {
             {status.text}
           </span>
         </td>
+        <td className="py-3 px-4">
+          {issue.returnDate ? formatTime(issue.returnDate) : "-"}
+        </td>
         <td className="py-3 px-4 text-center">
           {!issue.returnDate && issue.status !== "Returned" && (
             <div className="flex flex-col items-center gap-1">
@@ -216,7 +228,7 @@ const IssuedBooks: React.FC = () => {
                 disabled={isLoading}
                 className="bg-green-500 text-white px-3 py-1 rounded text-xs flex gap-2 disabled:opacity-50">
                 <img src={accept} alt="" className="w-4 h-4" />
-                IssueBook
+                Return Book
               </button>
               <span className="text-[10px] text-gray-400">ID: {issue._id?.slice(-6)}</span>
             </div>
@@ -253,9 +265,14 @@ const IssuedBooks: React.FC = () => {
 
                <div className="grid grid-cols-2 gap-2 text-xs mt-3">
                  <div>
-                   <span className="text-gray-400">Issue:</span>
+                   <span className="text-gray-400">Issue Date:</span>
                    <br />
                    {formatDate(issue.issueDate)}
+                 </div>
+                 <div>
+                   <span className="text-gray-400">Issue Time:</span>
+                   <br />
+                   {formatTime(issue.issueDate)}
                  </div>
                  <div>
                    <span className="text-gray-400">Due:</span>
@@ -263,6 +280,11 @@ const IssuedBooks: React.FC = () => {
                    <span className={status.isOverdue ? "text-red-600 font-medium" : ""}>
                      {formatDate(issue.dueDate)}
                    </span>
+                 </div>
+                 <div>
+                   <span className="text-gray-400">Return Time:</span>
+                   <br />
+                   {issue.returnDate ? formatTime(issue.returnDate) : "-"}
                  </div>
                  <div>
                    <span className="text-gray-400">Type:</span>
