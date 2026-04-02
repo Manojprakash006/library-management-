@@ -32,6 +32,7 @@ export type Book = {
   status: "Available" | "Issued" | "Reserved" | "Damaged";
   currentIssue?: CurrentIssue;
   issueHistory?: IssueRecord[];
+  rating?: number;
 };
 
 export type Member = {
@@ -65,6 +66,8 @@ export type Staff = {
   phone?: string;
   phoneNumber?: string;
   shift?: string;
+  department?: string;
+  role?: string;
   joinDate?: string;
   createdAt?: string;
   lastActive?: string;

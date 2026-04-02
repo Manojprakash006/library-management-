@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { X, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
@@ -13,6 +13,7 @@ interface AddStaffModalProps {
 const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
   const dispatch = useDispatch<AppDispatch>();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -119,15 +120,24 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
             <label className="text-sm font-medium">
               Password <span className="text-red-500">*</span>
             </label>
-            <input
-              type="password"
-              value={formData.password}
-              onChange={(e) => handleChange("password", e.target.value)}
-              placeholder="Minimum 6 characters"
-              minLength={6}
-              maxLength={100}
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
+            <div className="relative mt-1">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={formData.password}
+                onChange={(e) => handleChange("password", e.target.value)}
+                placeholder="Minimum 6 characters"
+                minLength={6}
+                maxLength={100}
+                className="w-full rounded-lg bg-[#F9FAFB] px-4 py-3 pr-10 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-3 text-gray-500 hover:text-gray-700"
+              >
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              </button>
+            </div>
           </div>
 
           <div className="md:col-span-2">
@@ -215,8 +225,6 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm disabled:opacity-70 disabled:cursor-not-allowed disabled:bg-gray-200"
             >
               <option value="staff">Staff</option>
-              <option value="admin">Admin</option>
-              <option value="librarian">Librarian</option>
             </select>
           </div>
         </div>
