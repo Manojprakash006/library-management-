@@ -19,7 +19,11 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
     phone: "",
     password: "",
     shift: "Morning",
-    department: "",
+    department: "General",
+    qualification: "",
+    address: "",
+    emergencyContact: "",
+    role: "staff",
   });
 
   const handleChange = (field: string, value: string) => {
@@ -27,8 +31,8 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
   };
 
   const handleSubmit = async () => {
-    if (!formData.fullName || !formData.email || !formData.phone || !formData.password || !formData.department) {
-      alert("Please fill in required fields: Full Name, Email, Phone, Password, Department");
+    if (!formData.fullName || !formData.email || !formData.phone || !formData.password || !formData.shift) {
+      toast.error("Please fill in required fields: Full Name, Email, Phone, Password, and Shift");
       return;
     }
 
@@ -77,6 +81,8 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               value={formData.fullName}
               onChange={(e) => handleChange("fullName", e.target.value)}
               placeholder="Enter full name"
+              minLength={2}
+              maxLength={100}
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
           </div>
@@ -99,9 +105,12 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               Phone <span className="text-red-500">*</span>
             </label>
             <input
+              type="tel"
               value={formData.phone}
               onChange={(e) => handleChange("phone", e.target.value)}
               placeholder="1234567890"
+              minLength={10}
+              maxLength={20}
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
           </div>
@@ -115,6 +124,36 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               value={formData.password}
               onChange={(e) => handleChange("password", e.target.value)}
               placeholder="Minimum 6 characters"
+              minLength={6}
+              maxLength={100}
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="text-sm font-medium">
+              Address
+            </label>
+            <input
+              value={formData.address}
+              onChange={(e) => handleChange("address", e.target.value)}
+              placeholder="Full physical address"
+              maxLength={500}
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">
+              Emergency Contact
+            </label>
+            <input
+              type="tel"
+              value={formData.emergencyContact}
+              onChange={(e) => handleChange("emergencyContact", e.target.value)}
+              placeholder="Emergency Phone Number"
+              minLength={10}
+              maxLength={20}
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
           </div>
@@ -124,13 +163,16 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
         <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="text-sm font-medium">
-              Department <span className="text-red-500">*</span>
+              Department
             </label>
             <input
               value={formData.department}
+              disabled
               onChange={(e) => handleChange("department", e.target.value)}
               placeholder="e.g., Circulation"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              minLength={2}
+              maxLength={100}
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm disabled:opacity-70 disabled:cursor-not-allowed disabled:bg-gray-200"
             />
           </div>
 
@@ -143,9 +185,38 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               onChange={(e) => handleChange("shift", e.target.value)}
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             >
-              <option>Morning</option>
-              <option>Afternoon</option>
-              <option>Evening</option>
+              <option value="Morning">Morning</option>
+              <option value="Afternoon">Afternoon</option>
+              <option value="Evening">Evening</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">
+              Qualification
+            </label>
+            <input
+              value={formData.qualification}
+              onChange={(e) => handleChange("qualification", e.target.value)}
+              placeholder="e.g., MLS, BA"
+              maxLength={200}
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">
+              Role
+            </label>
+            <select
+              value={formData.role}
+              disabled
+              onChange={(e) => handleChange("role", e.target.value)}
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm disabled:opacity-70 disabled:cursor-not-allowed disabled:bg-gray-200"
+            >
+              <option value="staff">Staff</option>
+              <option value="admin">Admin</option>
+              <option value="librarian">Librarian</option>
             </select>
           </div>
         </div>

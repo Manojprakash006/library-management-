@@ -41,7 +41,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
 
   const handleSubmit = async () => {
     if (!formData.title || !formData.author || !formData.category) {
-      alert("Please fill in required fields: Title, Author, Category");
+      toast.error("Please fill in required fields: Title, Author, Category");
       return;
     }
 

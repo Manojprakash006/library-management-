@@ -38,7 +38,7 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
 
   const handleIssue = async () => {
     if (!selectedBook || !selectedMember) {
-      alert("Please select a book and a member");
+      toast.error("Please select a book and a member");
       return;
     }
 
