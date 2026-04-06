@@ -13,6 +13,8 @@ import AddNewMemberModal from "../../components/Dashboard/QuickAction/AddNewMemb
 import EditMember from "../../components/members/EditMember";
 import DeleteMemberModal from "../../components/members/DeleteMember";
 import toast from "react-hot-toast";
+import Loader from "../../components/shared/Loader";
+import IssueBook from "../../components/IssueBook/IssueBook";
 
 const Members = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -23,6 +25,7 @@ const Members = () => {
   const [editMember, setEditMember] = useState<Member | null>(null);
   const [showAddMember, setShowAddMember] = useState(false);
   const [deleteModal, setDeleteModal] = useState<Member | null>(null);
+  const [showIssueBook, setShowIssueBook] = useState(false);
 
   useEffect(() => {
     dispatch(fetchMembers());
@@ -63,7 +66,10 @@ const Members = () => {
           >
             + Add Member
           </button>
-          <button className="bg-[#0A0A0A] text-white px-4 py-2 rounded-lg text-sm">
+          <button 
+            className="bg-[#0A0A0A] text-white px-4 py-2 rounded-lg text-sm"
+            onClick={() => setShowIssueBook(true)}
+          >
             + Issue Book
           </button>
         </div>
@@ -73,7 +79,7 @@ const Members = () => {
       </div>
 
       {isLoading ? (
-        <div className="text-center py-8">Loading...</div>
+        <Loader text="Loading members..." />
       ) : (
         <div className="bg-white rounded-xl overflow-x-auto">
           <table className="min-w-full text-sm">
@@ -163,6 +169,9 @@ const Members = () => {
           onClose={() => setDeleteModal(null)}
           onDeleteMember={handleDeleteMember}
         />
+      )}
+      {showIssueBook && (
+        <IssueBook onClose={() => setShowIssueBook(false)} />
       )}
     </div>
   );

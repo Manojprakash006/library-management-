@@ -4,6 +4,7 @@ import bookIcon from "../../../assets/booksss.png";
 import reject from "../../../assets/reject.png"
 import type { AppDispatch, RootState } from "../../../store/store";
 import { rejectBookRequest, fetchAllRequests } from "../../../store/slices/requestsSlice";
+import toast from "react-hot-toast";
 
 type Props = {
   onClose: () => void;
@@ -55,18 +56,19 @@ const DeclineRentalRequest: React.FC<Props> = ({ onClose, request = {} }) => {
 
   const handleReject = async () => {
     if (!requestId) {
-      alert("No request selected");
+      toast.error("No request selected");
       return;
     }
 
     try {
       await dispatch(rejectBookRequest(requestId)).unwrap();
+      toast.success("Request rejected successfully!");
       // Refresh requests list from API
       dispatch(fetchAllRequests());
       onClose();
     } catch (error) {
       console.error("Failed to reject request:", error);
-      alert("Failed to reject request. Please try again.");
+      toast.error("Failed to reject request. Please try again.");
     }
   };
 

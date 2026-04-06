@@ -1,4 +1,3 @@
-import { get } from "http";
 
 export const API_END_POINTS = {
   
@@ -109,9 +108,15 @@ export const API_END_POINTS = {
     sendOverdue: "/library/members/notifications/send-overdue",
   },
 
-  util: {
-    clearAll: "/library/books/util/clear-all",
-    health: "/library/books/util/health",
-    ping: "/library/books/util/ping",
+  profile: {
+    getProfile: "/library/members/admin/profile",
+    updateProfile: "/library/members/admin/profile",
+  },
+
+  memberNotifications: {
+    getAll: "/library/members/notifications/member/my-notifications",
+    getUnread: "/library/members/notifications/member/unread",
+    markAsRead: "/library/members/notifications/:id/read",
+    markAllRead: "/library/members/notifications/mark-all-read",
   },
 };

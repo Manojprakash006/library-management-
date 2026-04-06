@@ -2,10 +2,11 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
-import { editBook } from "../../store/slices/booksSlice";
+import { editBook, fetchBooks } from "../../store/slices/booksSlice";
 import type { Book } from "../../types/Types";
 import print from "../../assets/print.png";
 import add from "../../assets/addnew.png";
+import toast from "react-hot-toast";
 
 interface EditNewBookModalProps {
   book: Book;
@@ -20,6 +21,7 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
     category: book.category || '',
     rackNumber: book.rackNumber || book.location || '',
     shelfNumber: book.shelfNumber || '',
+    rating: book.rating || 0,
   });
   const [isSaving, setIsSaving] = useState(false);
 
@@ -32,11 +34,17 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
     try {
       await dispatch(editBook({
         id: book._id,
-        data: formData
+        data: {
+          ...formData,
+          rating: Number(formData.rating)
+        }
       })).unwrap();
+      await dispatch(fetchBooks());
+      toast.success("Book updated successfully!");
       onClose();
     } catch (error) {
       console.error("Failed to update book:", error);
+      toast.error("Failed to update book");
     } finally {
       setIsSaving(false);
     }
@@ -141,6 +149,19 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
               onChange={(e) => handleChange('shelfNumber', e.target.value)}
               placeholder="e.g., S1, S2"
               className="mt-1 w-full rounded-lg px-4 py-3 text-sm bg-[#F3F3F5]"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">Rating</label>
+            <input
+              type="number"
+              min="0"
+              max="5"
+              value={formData.rating}
+              onChange={(e) => handleChange('rating', e.target.value)}
+              placeholder="0 to 5"
+              className="mt-1 w-full rounded-lg px-4 py-3 text-sm bg-[#F9FAFB]"
             />
           </div>
         </div>

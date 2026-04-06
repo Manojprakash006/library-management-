@@ -17,6 +17,8 @@ import edit from "../../assets/edit.png";
 import deletei from "../../assets/delete.png";
 import toast from "react-hot-toast";
 import type { Staff } from "../../types/Types";
+import Loader from "../../components/shared/Loader";
+import IssueBook from "../../components/IssueBook/IssueBook";
 
 const StaffManagement = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -29,6 +31,7 @@ const StaffManagement = () => {
   const [showEditstaffbook, setshowEditstaffbook] = useState(false);
   const [showDeletestaffbooks, setDeletestaffbook] = useState(false);
   const [search, setSearch] = useState("");
+  const [showIssueBook, setShowIssueBook] = useState(false);
 
   useEffect(() => {
     dispatch(fetchStaff());
@@ -73,7 +76,10 @@ const StaffManagement = () => {
             + Add Staff
           </button>
 
-          <button className="bg-black text-white px-4 py-2 rounded-lg text-sm">
+          <button 
+            className="bg-black text-white px-4 py-2 rounded-lg text-sm"
+            onClick={() => setShowIssueBook(true)}
+          >
             + Issue Book
           </button>
         </div>
@@ -163,7 +169,9 @@ const StaffManagement = () => {
           <tbody>
             {isLoading ? (
               <tr>
-                <td colSpan={9} className="p-8 text-center">Loading...</td>
+                <td colSpan={9}>
+                  <Loader text="Loading staff records..." className="min-h-[200px]" />
+                </td>
               </tr>
             ) : (
               filtered.map((staffMember) => {
@@ -280,6 +288,10 @@ const StaffManagement = () => {
           onClose={() => setDeletestaffbook(false)}
           onDeleteStaff={handleDeleteStaff}
         />
+      )}
+
+      {showIssueBook && (
+        <IssueBook onClose={() => setShowIssueBook(false)} />
       )}
 
     </div>

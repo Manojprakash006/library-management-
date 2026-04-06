@@ -11,6 +11,8 @@ import type { AppDispatch, RootState } from "../../store/store";
 import { fetchAllRequests } from "../../store/slices/requestsSlice";
 import { fetchBooks } from "../../store/slices/booksSlice";
 import { fetchMembers } from "../../store/slices/membersSlice";
+import Loader from "../../components/shared/Loader";
+import IssueBook from "../../components/IssueBook/IssueBook";
 
 const BooksRequest = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -22,6 +24,7 @@ const BooksRequest = () => {
   const [showApprovebook, setshowApprovebook] = useState(false);
   const [showRejectbook, setshowRejectbook] = useState(false);
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+  const [showIssueBook, setShowIssueBook] = useState(false);
 
   useEffect(() => {
     dispatch(fetchAllRequests());
@@ -72,9 +75,8 @@ const BooksRequest = () => {
   };
 
   const getActiveIssues = (request: any) => {
-    const memberId = typeof request.member === "string" ? request.member : request.memberId?._id || request.memberId;
-    const member = memberId ? membersMap[memberId] : null;
-    return member?.activeBookIds?.length || member?.currentlyBorrowed || 0;
+    // Use currentlyBorrowed or activeBookIds from request object directly
+    return request?.currentlyBorrowed || request?.activeBookIds?.length || 0;
   };
 
   const formatDate = (dateString: string) => {
@@ -98,7 +100,11 @@ const BooksRequest = () => {
     setshowRejectbook(true);
   };
 
-  const requestsList = requests || [];
+  const requestsList = [...(requests || [])].sort((a: any, b: any) => {
+    const dateA = new Date(a.requestDate || a.createdAt || 0).getTime();
+    const dateB = new Date(b.requestDate || b.createdAt || 0).getTime();
+    return dateB - dateA;
+  });
   const displayPendingCount = pendingCount || requestsList.filter((r: any) => r.status === "Pending").length;
 
   return (
@@ -109,13 +115,16 @@ const BooksRequest = () => {
           <span className="rounded-full bg-pink-100 px-3 py-1 text-sm font-medium">
             {displayPendingCount} Pending
           </span>
-          <button className="rounded-lg bg-black px-4 py-2 text-sm text-white">
+          <button 
+            className="rounded-lg bg-black px-4 py-2 text-sm text-white"
+            onClick={() => setShowIssueBook(true)}
+          >
             + Issue Book
           </button>
         </div>
       </div>
 
-      {isLoading && <p className="text-center text-gray-500 py-8">Loading...</p>}
+      {isLoading && <Loader text="Loading requests..." className="min-h-[200px]" />}
       {error && <p className="text-center text-red-500 py-8">{error}</p>}
 
       {!isLoading && !error && (
@@ -137,7 +146,7 @@ const BooksRequest = () => {
 
             return (
               <div
-                key={item._id || index}
+                key={`${item._id || 'req'}-${index}`}
                 className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 items-start border border-gray-200 py-5 px-2 text-sm gap-3"
               >
                 <p className="font-medium">{requestId}</p>
@@ -244,6 +253,9 @@ const BooksRequest = () => {
         />
       )}
 
+      {showIssueBook && (
+        <IssueBook onClose={() => setShowIssueBook(false)} />
+      )}
      
     </div>
   );

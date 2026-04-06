@@ -12,6 +12,7 @@ import {
   fetchRackInventory,
   fetchMemberActivity,
 } from "../../store/slices/reportsSlice";
+import Loader from "../../components/shared/Loader";
 
 const Reports = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -46,9 +47,7 @@ const Reports = () => {
   return (
     <div className="p-6 min-h-screen">
       {isLoading && (
-        <div className="text-center py-4 mb-4">
-          <p className="text-gray-500">Loading reports...</p>
-        </div>
+        <Loader text="Loading reports..." className="min-h-[200px] mb-4" />
       )}
 
       {error && (
@@ -112,8 +111,17 @@ const Reports = () => {
             <p className="text-sm text-[#82181A]" style={{ ...FONTS.Boldtext }}>
               Overdue Status
             </p>
-            <p className="text-2xl font-bold text-red-600 mt-2">{overdueData.totalOverdue ?? 0}</p>
-            <p className="text-sm text-red-500">Books Overdue</p>
+
+            <div className="flex justify-between mt-3">
+              <div>
+                <p className="text-xs text-red-500">Active Overdues</p>
+                <p className="text-lg font-bold text-red-600">{overdueData.overdueStatus ?? 0}</p>
+              </div>
+              <div>
+                <p className="text-xs text-red-500">Books Overdue</p>
+                <p className="text-lg font-bold text-red-600">{overdueData.booksOverdue ?? overdueData.totalOverdue ?? 0}</p>
+              </div>
+            </div>
           </div>
 
           <p className="mt-4 text-sm text-[#0A0A0A]" style={{ ...FONTS.Boldtext }}>
@@ -148,7 +156,7 @@ const Reports = () => {
               const total = rack.total || 0;
               const capacity = rack.capacity || 50;
               const percentFull = rack.capacityPercentage || (capacity > 0 ? Math.round((total / capacity) * 100) : 0);
-              
+
               return (
                 <div
                   key={index}
@@ -168,15 +176,15 @@ const Reports = () => {
                   </div>
 
                   <div className="flex gap-30 mt-3 text-sm" style={{ ...FONTS.Boldtext }}>
-                    <p>
+                    <div>
                       Total <p className="font-semibold">{total}</p>
-                    </p>
-                    <p className="text-green-600" style={{ ...FONTS.Boldtext }}>
+                    </div>
+                    <div className="text-green-600" style={{ ...FONTS.Boldtext }}>
                       Available <p className="font-semibold">{rack.available ?? 0}</p>
-                    </p>
-                    <p className="text-red-500" style={{ ...FONTS.Boldtext }}>
+                    </div>
+                    <div className="text-red-500" style={{ ...FONTS.Boldtext }}>
                       Issued <p className="font-semibold">{rack.issued ?? 0}</p>
-                    </p>
+                    </div>
                   </div>
                 </div>
               );

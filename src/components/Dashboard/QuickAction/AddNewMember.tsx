@@ -2,8 +2,9 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../../store/store";
-import { addMember } from "../../../store/slices/membersSlice";
+import { addMember, fetchMembers } from "../../../store/slices/membersSlice";
 import add from "../../../assets/addnew.png";
+import toast from "react-hot-toast";
 
 interface AddNewMemberModalProps {
   onClose: () => void;
@@ -13,7 +14,6 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
   const dispatch = useDispatch<AppDispatch>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
-    memberId: "",
     fullName: "",
     email: "",
     phoneNumber: "",
@@ -27,16 +27,19 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
 
   const handleSubmit = async () => {
     if (!formData.fullName || !formData.email || !formData.phoneNumber) {
-      alert("Please fill in required fields: Full Name, Email, Phone Number");
+      toast.error("Please fill in required fields: Full Name, Email, Phone Number");
       return;
     }
 
     setIsSubmitting(true);
     try {
       await dispatch(addMember(formData)).unwrap();
+      await dispatch(fetchMembers());
+      toast.success("Member added successfully!");
       onClose();
     } catch (error) {
       console.error("Failed to add member:", error);
+      toast.error("Failed to add member");
     } finally {
       setIsSubmitting(false);
     }
@@ -70,17 +73,7 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
 
         <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
 
-          <div className="md:col-span-2">
-            <label className="text-sm font-medium">
-              Member ID
-            </label>
-            <input
-              value={formData.memberId}
-              onChange={(e) => handleChange('memberId', e.target.value)}
-              placeholder="Auto-generated if empty"
-              className="mt-1 w-full rounded-lg bg-[#F3F3F5] px-4 py-3 text-sm"
-            />
-          </div>
+
           <div className="md:col-span-2">
             <label className="text-sm font-medium">
               Full Name <span className="text-red-500">*</span>

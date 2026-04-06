@@ -2,10 +2,11 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
-import { editMember } from "../../store/slices/membersSlice";
+import { editMember, fetchMembers } from "../../store/slices/membersSlice";
 import type { Member } from "../../types/Types";
 import print from "../../assets/print.png";
 import add from "../../assets/addnew.png";
+import toast from "react-hot-toast";
 
 interface EditMemberModalProps {
   member: Member;
@@ -33,9 +34,12 @@ const EditMember: React.FC<EditMemberModalProps> = ({ member, onClose }) => {
         id: member._id,
         data: formData
       })).unwrap();
+      await dispatch(fetchMembers());
+      toast.success("Member updated successfully!");
       onClose();
     } catch (error) {
       console.error("Failed to update member:", error);
+      toast.error("Failed to update member");
     } finally {
       setIsSaving(false);
     }

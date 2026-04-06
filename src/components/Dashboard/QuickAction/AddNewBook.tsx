@@ -2,9 +2,10 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../../store/store";
-import { addBook } from "../../../store/slices/booksSlice";
+import { addBook, fetchBooks } from "../../../store/slices/booksSlice";
 import print from "../../../assets/print.png";
 import add from "../../../assets/addnew.png";
+import toast from "react-hot-toast";
 
 interface AddNewBookModalProps {
   onClose: () => void;
@@ -32,6 +33,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
     status: "available",
     description: "",
     quantity: "1",
+    rating: 0,
   });
 
   const handleChange = (field: string, value: string) => {
@@ -40,7 +42,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
 
   const handleSubmit = async () => {
     if (!formData.title || !formData.author || !formData.category) {
-      alert("Please fill in required fields: Title, Author, Category");
+      toast.error("Please fill in required fields: Title, Author, Category");
       return;
     }
 
@@ -52,12 +54,16 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
         pages: formData.pages ? parseInt(formData.pages) : undefined,
         price: formData.price ? parseFloat(formData.price) : undefined,
         quantity: formData.quantity ? parseInt(formData.quantity) : 1,
+        rating: formData.rating !== undefined ? Number(formData.rating) : 0,
       };
       
       await dispatch(addBook(bookData)).unwrap();
+      await dispatch(fetchBooks());
+      toast.success("Book added successfully!");
       onClose();
     } catch (error) {
       console.error("Failed to add book:", error);
+      toast.error("Failed to add book");
     } finally {
       setIsSubmitting(false);
     }
@@ -264,6 +270,19 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               value={formData.quantity}
               onChange={(e) => handleChange('quantity', e.target.value)}
               placeholder="e.g., 5"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">Rating</label>
+            <input
+              type="number"
+              min="0"
+              max="5"
+              value={formData.rating}
+              onChange={(e) => handleChange('rating', e.target.value)}
+              placeholder="0 to 5"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             />
           </div>
