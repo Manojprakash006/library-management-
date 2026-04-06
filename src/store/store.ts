@@ -4,7 +4,10 @@ import dashboardReducer from './slices/dashboardSlice';
 import booksReducer from './slices/booksSlice';
 import membersReducer from './slices/membersSlice';
 import staffReducer from './slices/staffSlice';
-import issueBooksReducer from "./slices/issuesbook";
+import issuedBooksReducer from './slices/issuedBooksSlice';
+import requestsReducer from './slices/requestsSlice';
+import racksReducer from './slices/racksSlice';
+import reportsReducer from './slices/reportsSlice';
 
 export const store = configureStore({
   reducer: {
@@ -13,7 +16,10 @@ export const store = configureStore({
     books: booksReducer,
     members: membersReducer,
     staff: staffReducer,
-    IssueBook: issueBooksReducer,
+    issuedBooks: issuedBooksReducer,
+    requests: requestsReducer,
+    racks: racksReducer,
+    reports: reportsReducer,
   },
 });
 

@@ -5,12 +5,16 @@ import locationIcon from "../../assets/location.png";
 import isbnIcon from "../../assets/ISBN.png";
 import dateIcon from "../../assets/date.png";
 import user from "../../assets/userblue.png"
+
 type RackViewsProps = {
+    book?: any;
     status: "Available" | "Issued";
     onClose: () => void;
 };
 
-const RackViews: React.FC<RackViewsProps> = ({ status, onClose }) => {
+const RackViews: React.FC<RackViewsProps> = ({ book, status, onClose }) => {
+    const bookData = book || {};
+
     return (
         <div
             className="fixed inset-0 bg-black/40 flex items-center justify-center z-50  overflow-y-auto scrollbar-hide"
@@ -42,10 +46,10 @@ const RackViews: React.FC<RackViewsProps> = ({ status, onClose }) => {
                         <div className="flex justify-between items-start">
                             <div>
                                 <h3 className="font-bold text-lg">
-                                    {status === "Issued" ? "The Origin of Species" : "The Great Gatsby"}
+                                    {bookData.title || 'Unknown Title'}
                                 </h3>
                                 <p className="text-sm text-gray-500">
-                                    {status === "Issued" ? "by Charles Darwin" : "by F. Scott Fitzgerald"}
+                                    by {bookData.author || 'Unknown Author'}
                                 </p>
                             </div>
 
@@ -60,84 +64,86 @@ const RackViews: React.FC<RackViewsProps> = ({ status, onClose }) => {
                                 </span>
 
                                 <span className="px-3 py-1 rounded-full text-xs bg-purple-100 text-purple-700">
-                                    {status === "Issued" ? "Science" : "Fiction"}
+                                    {bookData.category || 'General'}
                                 </span>
                             </div>
                         </div>
                     </div>
-                   <div className="grid grid-cols-2 gap-y-4 text-sm">
-  <div className="flex flex-col gap-2">
-    <div className="flex items-center gap-2">
-      <img src={idIcon} className="w-4 h-4" />
-      <span className="text-gray-500">Book ID</span>
-    </div>
-    <span className="font-semibold">
-      {status === "Issued" ? "7" : "3"}
-    </span>
-  </div>
-  <div className="flex flex-col gap-2">
-    <div className="flex items-center gap-2">
-      <img src={locationIcon} className="w-4 h-4" />
-      <span className="text-gray-500">Location</span>
-    </div>
-    <span className="font-semibold">
-      {status === "Issued" ? "Rack 05" : "Rack 01"}
-    </span>
-  </div>
-  <div className="flex flex-col gap-2">
-    <div className="flex items-center gap-2">
-      <img src={isbnIcon} className="w-4 h-4" />
-      <span className="text-gray-500">ISBN</span>
-    </div>
-    <span className="font-semibold">N/A</span>
-  </div>
-  <div className="flex flex-col gap-2">
-    <div className="flex items-center gap-2">
-      <img src={bookIcon} className="w-4 h-4 " />
-      <span className="text-gray-500">Category</span>
-    </div>
-    <span className="font-semibold">
-      {status === "Issued" ? "Science" : "Fiction"}
-    </span>
-  </div>
-  <div className="flex flex-col gap-2">
-    <div className="flex items-center gap-2">
-      <img src={dateIcon} className="w-4 h-4" />
-      <span className="text-gray-500">Date Added</span>
-    </div>
-    <span className="font-semibold">
-      {status === "Issued" ? "15 Mar 2024" : "01 Feb 2024"}
-    </span>
-  </div>
+                    <div className="grid grid-cols-2 gap-y-4 text-sm">
+                        <div className="flex flex-col gap-2">
+                            <div className="flex items-center gap-2">
+                                <img src={idIcon} className="w-4 h-4" />
+                                <span className="text-gray-500">Book ID</span>
+                            </div>
+                            <span className="font-semibold">
+                                {bookData.bookId || bookData._id?.slice(-4) || 'N/A'}
+                            </span>
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <div className="flex items-center gap-2">
+                                <img src={locationIcon} className="w-4 h-4" />
+                                <span className="text-gray-500">Shelf Number</span>
+                            </div>
+                            <span className="font-semibold">
+                                {bookData.shelfNumber || 'N/A'}
+                            </span>
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <div className="flex items-center gap-2">
+                                <img src={isbnIcon} className="w-4 h-4" />
+                                <span className="text-gray-500">Stock Info</span>
+                            </div>
+                            <span className="font-semibold">
+                                Qty: {bookData.quantity || 1} | Avail: {bookData.available ?? (bookData.quantity - (bookData.issued || 0))}
+                            </span>
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <div className="flex items-center gap-2">
+                                <img src={bookIcon} className="w-4 h-4 " />
+                                <span className="text-gray-500">Category</span>
+                            </div>
+                            <span className="font-semibold">
+                                {bookData.category || 'General'}
+                            </span>
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <div className="flex items-center gap-2">
+                                <img src={dateIcon} className="w-4 h-4" />
+                                <span className="text-gray-500">Issued Count</span>
+                            </div>
+                            <span className="font-semibold">
+                                {bookData.issued || 0} issued
+                            </span>
+                        </div>
 
-</div>
+                    </div>
 
-            {status === "Issued" && (
+                    {(status === "Issued" || bookData.issued > 0) && (
                         <div className="bg-red-50 border border-red-200 rounded-xl p-4 space-y-2 ">
-                            <p className="text-red-600 font-semibold">Currently Issued</p>
+                            <p className="text-red-600 font-semibold">Stock Status</p>
 
                             <div className="flex justify-between text-sm">
-                                <span>Issued To</span>
-                                <b>Priya Sharma (ID: 2)</b>
+                                <span>Total Quantity</span>
+                                <b>{bookData.quantity || 1}</b>
                             </div>
 
                             <div className="flex justify-between text-sm">
-                                <span>Issue Date</span>
-                                <b>22 Jan 2026</b>
+                                <span>Issued</span>
+                                <b className="text-red-600">{bookData.issued || 0}</b>
                             </div>
 
                             <div className="flex justify-between text-sm">
-                                <span>Due Date</span>
-                                <b className="text-red-600">05 Feb 2026</b>
+                                <span>Available</span>
+                                <b className="text-green-600">{bookData.available ?? (bookData.quantity - (bookData.issued || 0))}</b>
                             </div>
 
                             <span className="inline-block mt-2 px-3 py-1 bg-gray-200 text-xs rounded-full">
-                                Take Home
+                                {bookData.status}
                             </span>
                         </div>
                     )}
                     <div>
-                        <h4 className=" font-semibold mb-2">Issue History</h4>
+                        <h4 className=" font-semibold mb-2">Stock History</h4>
 
                         <div className="  border border-gray-200 rounded-xl p-3 flex justify-between items-center">
                             <div>
@@ -146,23 +152,23 @@ const RackViews: React.FC<RackViewsProps> = ({ status, onClose }) => {
                          <img src={user} alt=""  className="w-4 h-4"/>
 
                                 <p className="font-medium px-3">
-                                    {status === "Issued" ? "Priya Sharma" : "Arun Kumar"}
+                                    Current Stock
                                 </p>
                                 </div>
                                 <p className="text-xs text-gray-400 px-7">
-                                    {status === "Issued"
-                                        ? "22 Jan 2026 - Not returned"
-                                        : "15 Dec 2025 - 27 Dec 2025"}
+                                    {bookData.issued > 0 
+                                        ? `${bookData.issued} issued out of ${bookData.quantity || 1}`
+                                        : "All copies available"}
                                 </p>
                             </div>
 
                             <span
-                                className={`px-3 py-1 rounded-full text-xs font-semibold ${status === "Issued"
+                                className={`px-3 py-1 rounded-full text-xs font-semibold ${bookData.issued > 0
                                         ? "bg-red-100 text-red-600"
                                         : "bg-green-100 text-green-600"
                                     }`}
                             >
-                                {status === "Issued" ? "Active" : "Returned"}
+                                {bookData.issued > 0 ? `${bookData.issued} Issued` : "All Available"}
                             </span>
                         </div>
                     </div>

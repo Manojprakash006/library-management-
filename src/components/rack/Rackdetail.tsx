@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import location from "../../assets/rackdetail/RegisterDialog.png";
 import view from "../../assets/view.png";
 import openbook from "../../assets/rackdetail/Container (1).png";
@@ -9,15 +10,42 @@ import rupes from "../../assets/rackdetail/Icon (1).png";
 import cube from "../../assets/rackdetail/Vector.png";
 import arival from "../../assets/araivals.png";
 import RackViews from "../../components/rack/Rackview";
+import type { AppDispatch, RootState } from "../../store/store";
+import { fetchRackByNumber } from "../../store/slices/racksSlice";
+import { fetchBooks } from "../../store/slices/booksSlice";
 
 interface RackDetailsProps {
+  rack?: any;
   onClose: () => void;
 }
 
-const RackDetails: React.FC<RackDetailsProps> = ({ onClose }) => {
+const RackDetails: React.FC<RackDetailsProps> = ({ rack, onClose }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { selectedRack, isLoading } = useSelector((state: RootState) => state.racks);
 
   const [showrackview, setrackview] = useState(false);
   const [bookStatus, setBookStatus] = useState<"Available" | "Issued">("Available");
+  const [selectedBook, setSelectedBook] = useState<any>(null);
+
+  const rackData = selectedRack || rack || {};
+  const rackNumber = rackData.rackNumber || rackData.rack || "Rack 01";
+
+  useEffect(() => {
+    // Fetch detailed rack data and books
+    if (rack?._id || rack?.rackNumber) {
+      dispatch(fetchRackByNumber(rack.rackNumber || rack._id));
+    }
+    dispatch(fetchBooks());
+  }, [dispatch, rack]);
+
+  // Use books from rack data directly (from API)
+  const rackBooks = rackData.books || [];
+
+  const availableBooks = rackBooks.filter((book: any) => book.status === "Available");
+  const issuedBooks = rackBooks.filter((book: any) => book.status === "Issued");
+  const totalBooks = rackData.totalBooks || rackBooks.length;
+  const capacity = rackData.capacity || 50;
+  const capacityPercent = capacity > 0 ? Math.round((totalBooks / capacity) * 100) : 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 ">
@@ -27,8 +55,8 @@ const RackDetails: React.FC<RackDetailsProps> = ({ onClose }) => {
           <div className="flex items-center gap-2">
             <img src={location} className="w-10 h-10" />
             <div>
-              <h2 className="text-lg font-bold">Rack 01</h2>
-              <p className="text-sm text-gray-500">Main Hall</p>
+              <h2 className="text-lg font-bold">{rackNumber}</h2>
+              <p className="text-sm text-gray-500">{rackData.location || 'Main Hall'}</p>
             </div>
           </div>
           <button onClick={onClose} className="text-gray-500 text-xl">✕</button>
@@ -37,28 +65,28 @@ const RackDetails: React.FC<RackDetailsProps> = ({ onClose }) => {
           <div className="border border-gray-300 p-3 rounded-lg text-center">
             <div className="flex items-center justify-center gap-2">
               <img src={openbook} className="w-9 h-9" />
-              <p className="text-blue-600 text-xl font-bold">4</p>
+              <p className="text-blue-600 text-xl font-bold">{totalBooks}</p>
             </div>
             <p className="text-sm mt-1">Total Books</p>
           </div>
           <div className="border border-gray-300 p-3 rounded-lg text-center">
             <div className="flex items-center justify-center gap-2">
               <img src={availble} className="w-9 h-9" />
-              <p className="text-green-600 text-xl font-bold">4</p>
+              <p className="text-green-600 text-xl font-bold">{availableBooks.length}</p>
             </div>
             <p className="text-sm mt-1">Available</p>
           </div>
           <div className="border border-gray-300 p-3 rounded-lg text-center">
             <div className="flex items-center justify-center gap-2">
               <img src={reject} className="w-9 h-9" />
-              <p className="text-red-600 text-xl font-bold">0</p>
+              <p className="text-red-600 text-xl font-bold">{issuedBooks.length}</p>
             </div>
             <p className="text-sm mt-1">Issued</p>
           </div>
           <div className="border border-gray-300 p-3 rounded-lg text-center">
             <div className="flex items-center justify-center gap-2">
               <img src={capacity} className="w-9 h-9" />
-              <p className="text-purple-600 text-xl font-bold">8%</p>
+              <p className="text-purple-600 text-xl font-bold">{capacityPercent}%</p>
             </div>
             <p className="text-sm mt-1">Capacity</p>
           </div>
@@ -68,7 +96,7 @@ const RackDetails: React.FC<RackDetailsProps> = ({ onClose }) => {
             <img src={arival} className="w-5 h-5 mt-1" />
             <div>
               <p className="text-sm text-gray-500">Capacity</p>
-              <p className="font-semibold">4 / 50 books</p>
+              <p className="font-semibold">{totalBooks} / {capacity} books</p>
             </div>
           </div>
 
@@ -76,88 +104,86 @@ const RackDetails: React.FC<RackDetailsProps> = ({ onClose }) => {
             <img src={rupes} className="w-5 h-5 mt-1" />
             <div>
               <p className="text-sm text-gray-500">Total Value</p>
-              <p className="font-semibold">₹0.00</p>
+              <p className="font-semibold">₹{rackBooks.reduce((sum: number, book: any) => sum + (book.price || 0), 0).toFixed(2)}</p>
             </div>
           </div>
 
         </div>
         <div className="flex justify-between items-center mt-5">
-          <h3 className="font-semibold text-blue-600">Fiction</h3>
-          <span className="text-sm border border-gray-300 px-2 py-1 rounded-full">4 books</span>
+          <h3 className="font-semibold text-blue-600">
+            {rackBooks.length > 0 ? rackBooks[0]?.category || 'Books' : 'Books'}
+          </h3>
+          <span className="text-sm border border-gray-300 px-2 py-1 rounded-full">{totalBooks} books</span>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 mt-3">
-
-          <div className="border border-green-300 bg-green-50 p-4 rounded-lg">
-            <div className="flex justify-between">
-              <p className="text-sm text-blue-600">ID: 4</p>
-              <img  
-                src={view}
-                className="w-4 h-4 cursor-pointer"
-                onClick={() => {
-                  setBookStatus("Available");
-                  setrackview(true);
-                }}
-              />
-            </div>
-
-            <h4 className="font-semibold">To Kill a Mockingbird</h4>
-            <p className="text-sm text-gray-500">Harper Lee</p>
-
-            <span className="inline-block mt-2 bg-green-600 text-white text-xs px-3 py-1 rounded-full">
-              ✔ Available
-            </span>
-
-            <hr className="my-3" />
-
-            <div className="text-sm text-gray-600 space-y-1">
-              <p><b>ISBN:</b> 978-0-553-10953-5</p>
-              <p><b>Publisher:</b> Bantam Books</p>
-              <p><b>Year:</b> 1988</p>
-            </div>
-
-            <p className="text-xs text-gray-400 mt-3">Added: 10 Mar 2024</p>
+        {isLoading ? (
+          <div className="text-center py-8">
+            <p className="text-gray-500">Loading books...</p>
           </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-4 mt-3 max-h-[300px] overflow-y-auto">
+            {rackBooks.map((book: any, index: number) => (
+              <div 
+                key={book._id || index} 
+                className={`border p-4 rounded-lg ${book.status === 'Available' ? 'border-green-300 bg-green-50' : 'border-red-300 bg-red-50'}`}
+              >
+                <div className="flex justify-between">
+                  <p className="text-sm text-blue-600">ID: {book.bookId || book._id?.slice(-4) || index + 1}</p>
+                  <img  
+                    src={view}
+                    className="w-4 h-4 cursor-pointer"
+                    onClick={() => {
+                      setSelectedBook(book);
+                      setBookStatus(book.status === "Available" ? "Available" : "Issued");
+                      setrackview(true);
+                    }}
+                  />
+                </div>
 
-          <div className="border border-red-300 bg-red-50 p-4 rounded-lg">
-            <div className="flex justify-between">
-              <p className="text-sm text-blue-600">ID: 3</p>
-              <img 
-                src={view} 
-                className="w-4 h-4 cursor-pointer"
-                onClick={() => {
-                  setBookStatus("Issued");
-                  setrackview(true);
-                }}
-              />
-            </div>
+                <h4 className="font-semibold">{book.title}</h4>
+                <p className="text-sm text-gray-500">{book.author}</p>
 
-            <h4 className="font-semibold">The Great Gatsby</h4>
-            <p className="text-sm text-gray-500">F. Scott Fitzgerald</p>
+                <span className={`inline-block mt-2 text-white text-xs px-3 py-1 rounded-full ${book.status === 'Available' ? 'bg-green-600' : 'bg-red-600'}`}>
+                  {book.status === 'Available' ? '✔ Available' : '✖ Issued'}
+                </span>
 
-            <span className="inline-block mt-2 bg-red-600 text-white text-xs px-3 py-1 rounded-full">
-              ✖ Issued
-            </span>
+                <div className="mt-2 text-xs text-gray-600">
+                  <span className="font-semibold">Qty: {book.quantity || 1}</span>
+                  {book.issued > 0 && <span className="ml-2 text-red-600">(Issued: {book.issued})</span>}
+                </div>
 
-            <hr className="my-3" />
+                <hr className="my-3" />
 
-            <div className="bg-red-100 border border-red-300 p-3 rounded-lg text-sm text-red-800 space-y-1">
-              <p><b>Issued To:</b> Priya Sharma</p>
-              <p><b>Due:</b> 05-Feb-2026</p>
-              <p><b>Member ID:</b> 2</p>
-            </div>
+                {book.status === 'Issued' || book.issued > 0 ? (
+                  <div className="bg-red-100 border border-red-300 p-3 rounded-lg text-sm text-red-800 space-y-1">
+                    <p><b>Issued:</b> {book.issued || 0} / {book.quantity || 1}</p>
+                    <p><b>Available:</b> {book.available ?? (book.quantity - (book.issued || 0))}</p>
+                  </div>
+                ) : (
+                  <div className="text-sm text-gray-600 space-y-1">
+                    <p><b>Book ID:</b> {book.bookId || book._id?.slice(-4) || 'N/A'}</p>
+                    <p><b>Shelf:</b> {book.shelfNumber || 'N/A'}</p>
+                    <p><b>Stock:</b> {book.available ?? (book.quantity - (book.issued || 0))} / {book.quantity || 1} available</p>
+                  </div>
+                )}
 
-            <p className="text-xs text-gray-400 mt-3">Added: 15 Mar 2024</p>
+                <p className="text-xs text-gray-400 mt-3">Book ID: {book.bookId || book._id || 'N/A'}</p>
+              </div>
+            ))}
+            {rackBooks.length === 0 && (
+              <div className="col-span-2 text-center py-8">
+                <p className="text-gray-500">No books in this rack</p>
+              </div>
+            )}
           </div>
-
-        </div>
+        )}
 
         <div className="flex justify-between items-center mt-6 border border-gray-300 pt-3">
           <div className="flex gap-4 text-sm items-center">
-            <span className="text-green-800">● 4 Available</span>
-            <span className="text-red-900">● 0 Issued</span>
+            <span className="text-green-800">● {availableBooks.length} Available</span>
+            <span className="text-red-900">● {issuedBooks.length} Issued</span>
             <span className="text-purple-600 flex items-center gap-1">
-              <img src={cube} className="w-4 h-4" /> 8.0% Full
+              <img src={cube} className="w-4 h-4" /> {capacityPercent.toFixed(1)}% Full
             </span>
           </div>
           <button onClick={onClose} className="border border-gray-300 px-4 py-1 rounded-lg">
@@ -167,9 +193,10 @@ const RackDetails: React.FC<RackDetailsProps> = ({ onClose }) => {
 
       </div>     
 
-      {showrackview && (
+      {showrackview && selectedBook && (
         <RackViews
-           status={bookStatus}
+          book={selectedBook}
+          status={bookStatus}
           onClose={() => setrackview(false)}
         />
       )}

@@ -1,8 +1,10 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
 import { fetchPendingRequests } from "../../store/slices/dashboardSlice";
+import { fetchBooks } from "../../store/slices/booksSlice";
+import { fetchMembers } from "../../store/slices/membersSlice";
 
 import pendingIcon from "../../assets/Admin icon.png";
 import bookk from "../../assets/open book.png";
@@ -40,7 +42,34 @@ export const Pending = () => {
 
   const dispatch = useDispatch<AppDispatch>();
   const { pendingRequests } = useSelector((state: RootState) => state.dashboard);
+  const { books } = useSelector((state: RootState) => state.books);
+  const { members } = useSelector((state: RootState) => state.members);
   const hasFetched = useRef(false);
+
+  // Create lookup maps
+  const booksMap = useMemo(() => {
+    const map: Record<string, any> = {};
+    books?.forEach((b: any) => { map[b._id] = b; });
+    return map;
+  }, [books]);
+
+  const membersMap = useMemo(() => {
+    const map: Record<string, any> = {};
+    members?.forEach((m: any) => { map[m._id] = m; });
+    return map;
+  }, [members]);
+
+  // Safe date formatter
+  const formatDate = (dateStr?: string) => {
+    if (!dateStr) return 'Unknown';
+    try {
+      const date = new Date(dateStr);
+      if (isNaN(date.getTime())) return 'Unknown';
+      return date.toLocaleDateString();
+    } catch {
+      return 'Unknown';
+    }
+  };
 
   useEffect(() => {
     console.log('Pending - pendingRequests from Redux:', pendingRequests);
@@ -50,6 +79,8 @@ export const Pending = () => {
     if (!hasFetched.current) {
       hasFetched.current = true;
       dispatch(fetchPendingRequests());
+      dispatch(fetchBooks());
+      dispatch(fetchMembers());
     }
   }, [dispatch]);
 
@@ -58,16 +89,18 @@ export const Pending = () => {
   // Transform flat list of requests into grouped by member structure
   const groupedByMember = pendingRequestsList.reduce((acc: any, request: any) => {
     const memberId = request?.member?._id || request?.memberId;
+    // Look up member from membersMap
+    const memberData = typeof memberId === 'string' ? membersMap[memberId] : null;
     if (!acc[memberId]) {
       acc[memberId] = {
         _id: memberId,
         id: memberId,
-        name: request?.member?.name || 'Unknown',
-        email: request?.member?.email || 'No email',
-        phone: request?.member?.phone || 'No phone',
-        memberId: request?.member?.memberId || memberId,
-        memberSince: request?.member?.memberSince ? new Date(request.member.memberSince).toLocaleDateString() : 'Unknown',
-        oldestRequest: request?.requestDate ? new Date(request.requestDate).toLocaleDateString() : 'Unknown',
+        name: memberData?.name || request?.member?.name || 'Unknown',
+        email: memberData?.email || request?.member?.email || 'No email',
+        phone: memberData?.phone || memberData?.mobile || memberData?.contact || request?.member?.phone || 'No phone',
+        memberId: memberData?.memberId || request?.member?.memberId || memberId,
+        memberSince: formatDate(memberData?.memberSince || request?.member?.memberSince),
+        oldestRequest: formatDate(request?.requestDate),
         currentlyBorrowed: request?.currentlyBorrowed || 0,
         totalBorrowingHistory: request?.totalHistory || 0,
         requests: 0,
@@ -76,15 +109,18 @@ export const Pending = () => {
       };
     }
     acc[memberId].requests += 1;
+    // Look up book from booksMap
+    const bookId = request?.book?._id || request?.bookId;
+    const bookData = typeof bookId === 'string' ? booksMap[bookId] : null;
     acc[memberId].books.push({
       _id: request?._id,
       id: request?._id,
-      title: request?.book?.title || 'Unknown Title',
-      author: request?.book?.author || 'Unknown',
-      category: request?.book?.category || '-',
-      rack: request?.book?.location || request?.book?.rackNumber || 'Unknown',
-      requestedAgo: request?.requestDate ? new Date(request.requestDate).toLocaleDateString() : 'Unknown',
-      status: request?.book?.status || 'Unknown',
+      title: bookData?.title || request?.book?.title || 'Unknown Title',
+      author: bookData?.author || request?.book?.author || 'Unknown',
+      category: bookData?.category || request?.book?.category || '-',
+      rack: bookData?.location || bookData?.rackNumber || request?.book?.location || 'Unknown',
+      requestedAgo: formatDate(request?.requestDate),
+      status: bookData?.status || request?.book?.status || 'Unknown',
       requestId: request?.requestId
     });
     return acc;

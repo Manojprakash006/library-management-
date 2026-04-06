@@ -34,7 +34,7 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
       issueType: issueType === "home" ? "Taking Home" : "Reading Inside Library",
     };
 
-    // Only add numberOfDays for Taking Home
+    // Only add numberOfDays for Taking Home, not for Reading Inside Library
     if (issueType === "home") {
       payload.numberOfDays = days;
     }
@@ -113,7 +113,7 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
                   onChange={() => setIssueType("inside")}
                   className="w-4 h-4 text-black border-gray-300 focus:ring-black"
                 />
-                Reading Inside Library (No due date)
+                Reading Inside Library
               </label>
               <label className="flex items-center gap-2.5 text-sm text-gray-700 cursor-pointer">
                 <input
@@ -123,7 +123,7 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
                   onChange={() => setIssueType("home")}
                   className="w-4 h-4 text-black border-gray-300 focus:ring-black"
                 />
-                Taking Home (With due date)
+                Taking Home
               </label>
             </div>
           </div>

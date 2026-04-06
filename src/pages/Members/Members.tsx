@@ -90,8 +90,8 @@ const Members = () => {
             </thead>
             <tbody className="divide-y divide-gray-200">
               {filtered.map((member) => {
-                const activeCount = ((member.totalBorrowingHistory as unknown as any[]) || [])?.filter((b: any) => b.status === 'Active' || b.returnDate === null).length || 0;
-                const joinedDate = member.createdAt;
+                const activeCount = member.booksHeld || 0;
+                const joinedDate = member.membershipDate || member.createdAt;
 
                 return (
                   <tr key={member._id}>
@@ -110,6 +110,7 @@ const Members = () => {
                         </span>
                       )}
                     </td>
+                    
                     <td className="px-6 py-4 text-gray-500">
                       {joinedDate ? new Date(joinedDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}
                     </td>

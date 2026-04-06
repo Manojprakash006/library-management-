@@ -1,3 +1,4 @@
+import { get } from "http";
 
 export const API_END_POINTS = {
   
@@ -47,22 +48,27 @@ export const API_END_POINTS = {
   },
 
   bookRequests: {
-    getAll: "/library/books/book-requests",
-    getById: "/library/books/book-requests/:id",
-    create: "/library/books/book-requests",
-    update: "/library/books/book-requests/:id",
-    delete: "/library/books/book-requests/:id",
+    getAll: "/library/requests/requests",
+    getById: "/library/requests/requests/:id",
+    getPending: "/library/requests/requests/count/pending",
+    create: "/library/requests/requests",
+    update: "/library/requests/requests/:id",
+    delete: "/library/requests/requests/:id",
     approve: "/library/requests/requests/:id/approve",
     reject: "/library/requests/requests/:id/reject",
   },
 
   issueBooks: {
     getAll: "/library/issues/issues",
-    getById: "/library/issues/issue-books/:id",
+    getById: "/library/issues/issues/:id",
+    get:"/library/issues/issues/recent",
+    getAllOverdue:"/library/issues/issues/overdue/count",
+    getbydatecount:"/library/issues/issues/count",
     create: "/library/issues/issues",
-    update: "/library/issues/issue-books/:id",
-    return: "/library/issues/issue-books/:id/return",
-    delete: "/library/issues/issue-books/:id",
+    getOverdue: "/library/issues/issues/overdue",
+    update: "/library/issues/issues/:id",
+    return: "/library/issues/issues/:id/return",
+    delete: "/library/issues/issues/:id",
   },
 
   damageReports: {
@@ -95,9 +101,7 @@ export const API_END_POINTS = {
   },
 
   activities: {
-    recent: "/library/members/activities/recent",
     getLogs: "/library/members/activities/logs",
-    createLog: "/library/members/activities/logs",
   },
 
   notifications: {
