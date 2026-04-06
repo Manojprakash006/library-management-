@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { Banknote } from "lucide-react";
 import overview from "../../assets/navbar/overview.png";
 import books from "../../assets/navbar/books.png";
 import member from "../../assets/navbar/members.png";
@@ -19,6 +20,7 @@ const navItems = [
   { name: "Requests", path: "/requests", icon: requests },
   { name: "Racks", path: "/racks", icon: racks },
   { name: "Reports", path: "/reports", icon: reports },
+  { name: "Payments", path: "/payments", icon: Banknote },
   { name: "System", path: "/system", icon: system },
 ];
 
@@ -38,11 +40,15 @@ const NavBar = () => {
                  ${isActive ? "bg-white text-black shadow-sm" : "text-gray-700 hover:bg-white/60"}`
               }
             >
-              <img
-                src={item.icon}
-                alt={item.name}
-                className="h-4 w-4 md:h-5 md:w-5 shrink-0"
-              />
+              {typeof item.icon === 'string' ? (
+                <img
+                  src={item.icon}
+                  alt={item.name}
+                  className="h-4 w-4 md:h-5 md:w-5 shrink-0"
+                />
+              ) : (
+                <item.icon className="h-4 w-4 md:h-5 md:w-5 shrink-0" />
+              )}
               <span className="hidden md:inline whitespace-nowrap">{item.name}</span>
             </NavLink>
           ))}
