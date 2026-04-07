@@ -4,9 +4,9 @@ import { FONTS } from '../../uiconstants/constants';
 
 interface Member {
   memberId: string;
-  email: string;
+  email: string;    
   name: string;
-  phone: string;
+  phone: string;  
 }
 
 interface Fine {

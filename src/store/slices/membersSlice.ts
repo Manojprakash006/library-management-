@@ -8,6 +8,8 @@ import {
 } from '../../features/Members/thunks';
 
 interface Member {
+  membershipDate: string | undefined;
+  booksHeld: number;
   _id: string;
   memberId?: string;
   name: string;

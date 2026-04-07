@@ -8,7 +8,7 @@ import type { Member } from "../../types/Types";
 // import ViewMemberModal, { type Member } from "../../components/members/ViewMember";
 import view from "../../assets/view.png"; 
 import edit from "../../assets/edit.png";
-import deletei from "../../assets/delete.png";
+import deletei from "../../assets/delete.png";    
 import AddNewMemberModal from "../../components/Dashboard/QuickAction/AddNewMember";
 import EditMember from "../../components/members/EditMember";
 import DeleteMemberModal from "../../components/members/DeleteMember";
@@ -99,7 +99,7 @@ const Members = () => {
                 const activeCount = member.booksHeld || 0;
                 const joinedDate = member.membershipDate || member.createdAt;
 
-                return (
+                return (   
                   <tr key={member._id}>
                     <td className="px-6 py-4 text-[#0A0A0A]">{member.memberId || member._id}</td>
                     <td className="px-6 py-4 font-semibold text-[#0A0A0A]">{member.name}</td>
