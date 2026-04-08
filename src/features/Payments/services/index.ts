@@ -14,6 +14,8 @@ export interface Fine {
   reason: string;
   amount: number;
   status: "pending" | "paid" | "UNPAID" | "PAID";
+  paymentMethod?: string;
+  referenceId?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -21,7 +23,6 @@ export interface Fine {
 export interface CreateFineData {
   memberId: string;
   bookId?: string;
-  issueId?: string;
   amount: number;
   reason: string;
 }
@@ -36,7 +37,7 @@ export const getMemberFines = async (memberId: string): Promise<Fine[]> => {
   const response = await api.admin.payment.getMemberFines(memberId);
   console.log('Full API response:', response);
   console.log('Response data:', response.data);
-  
+
   // Handle different response structures
   const fines = response.data?.data || response.data || [];
   console.log('Extracted fines:', fines);

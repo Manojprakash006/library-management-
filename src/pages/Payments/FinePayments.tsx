@@ -19,6 +19,7 @@ export const FinePayments = () => {
   const [searchType, setSearchType] = useState<'Member ID' | 'Email'>('Member ID');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'pending' | 'paid'>('pending');
 
   // Create Fine Modal
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -73,8 +74,16 @@ export const FinePayments = () => {
   const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'UPI' | 'CARD'>('CASH');
   const [referenceId, setReferenceId] = useState('');
 
+  const pendingFines = fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID');
+  const paidFines = fines.filter((f: Fine) => f.status === 'paid' || f.status === 'PAID' || f.status === 'SUCCESS');
+  const displayedFines = activeTab === 'pending' ? pendingFines : paidFines;
+
   const selectedMemberFines = selectedMemberId
-    ? fines.filter((f: Fine) => f.memberId === selectedMemberId && (f.status === 'pending' || f.status === 'UNPAID'))
+    ? pendingFines.filter((f: Fine) => f.memberId === selectedMemberId)
+    : [];
+
+  const selectedMemberPaidFines = selectedMemberId
+    ? paidFines.filter((f: Fine) => f.memberId === selectedMemberId)
     : [];
 
   const totalPendingAmount = selectedMemberFines.reduce((sum: number, f: Fine) => sum + f.amount, 0);
@@ -140,17 +149,12 @@ export const FinePayments = () => {
     dispatch(
       createManualFine({
         memberId: createMemberId,
-        bookId: createBookId,
-        issueId: createIssueId,
         amount: parseFloat(createAmount),
         reason: createReason,
       })
     );
     setShowCreateModal(false);
     setCreateMemberId('');
-    setCreateBookId('');
-    setCreateIssueId('');
-    setBookPrice(null);
     setCreateAmount('');
     setCreateReason('');
   };
@@ -291,14 +295,34 @@ export const FinePayments = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Panel: Fines Directory */}
         <div className="bg-white rounded-xl shadow-sm p-6 border border-[#0000001A] lg:col-span-2">
-          <div className="mb-6">
-            <h2 className="font-semibold text-gray-800 text-lg mb-1" style={{ ...FONTS.Boldtext }}>Pending Fines Directory</h2>
-            <p className="text-sm text-gray-500">Click any row to select member and process payment</p>
+          <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+            <div>
+              <h2 className="font-semibold text-gray-800 text-lg mb-1" style={{ ...FONTS.Boldtext }}>
+                {activeTab === 'pending' ? 'Pending Fines Directory' : 'Paid Fines History'}
+              </h2>
+              <p className="text-sm text-gray-500">
+                {activeTab === 'pending' ? 'Click any row to process payment' : 'View record of completed payments'}
+              </p>
+            </div>
+            <div className="flex bg-gray-100 p-1 rounded-lg">
+              <button
+                onClick={() => setActiveTab('pending')}
+                className={`px-4 py-1.5 text-xs font-medium rounded-md transition ${activeTab === 'pending' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+              >
+                Pending ({pendingFines.length})
+              </button>
+              <button
+                onClick={() => setActiveTab('paid')}
+                className={`px-4 py-1.5 text-xs font-medium rounded-md transition ${activeTab === 'paid' ? 'bg-white text-green-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+              >
+                Paid ({paidFines.length})
+              </button>
+            </div>
           </div>
 
-          <div className="overflow-x-auto w-full">
+          <div className="overflow-x-auto w-full max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
             <table className="w-full text-left border-collapse">
-              <thead>
+              <thead className="sticky top-0 bg-white z-10 shadow-sm">
                 <tr className="border-b border-gray-100">
                   <th className="pb-3 text-sm font-medium text-gray-500">Fine ID</th>
                   <th className="pb-3 text-sm font-medium text-gray-500">Member ID</th>
@@ -318,8 +342,8 @@ export const FinePayments = () => {
                       <p className="mt-4">Loading...</p>
                     </td>
                   </tr>
-                ) : fines.length > 0 ? (
-                  fines.map((fine: Fine) => {
+                ) : displayedFines.length > 0 ? (
+                  displayedFines.map((fine: Fine) => {
                     const status = getStatusDisplay(fine.status);
                     return (
                       <tr
@@ -377,71 +401,104 @@ export const FinePayments = () => {
               </div>
             ) : (
               <div className="animate-in fade-in duration-300">
-                <div className="mb-6 bg-blue-50 border border-blue-100 rounded-xl p-4">
-                  <div className="flex items-center gap-2 text-blue-900 font-medium text-base mb-1">
-                    <User size={18} className="text-blue-600" />
-                    {displayMember.name} <span className="text-blue-500 font-normal">({displayMember.memberId})</span>
+                <div className={`mb-6 border rounded-xl p-4 ${activeTab === 'pending' ? 'bg-blue-50 border-blue-100' : 'bg-green-50 border-green-100'}`}>
+                  <div className={`flex items-center gap-2 font-medium text-base mb-1 ${activeTab === 'pending' ? 'text-blue-900' : 'text-green-900'}`}>
+                    <User size={18} className={activeTab === 'pending' ? 'text-blue-600' : 'text-green-600'} />
+                    {displayMember.name} <span className="opacity-60 font-normal">({displayMember.memberId})</span>
                   </div>
                   {displayMember.email && (
-                    <div className="text-blue-700/80 text-xs ml-6">
+                    <div className={`text-xs ml-6 ${activeTab === 'pending' ? 'text-blue-700/80' : 'text-green-700/80'}`}>
                       {displayMember.email} {displayMember.phone && `• ${displayMember.phone}`}
                     </div>
                   )}
                 </div>
 
-                <h3 className="text-sm font-medium text-gray-500 mb-1">Pending Fines ({selectedMemberFines.length})</h3>
-                <div className="text-3xl font-bold text-red-500 mb-6 tracking-tight">
-                  ₹{totalPendingAmount.toFixed(2)}
-                </div>
-
-                {selectedMemberFines.length > 0 ? (
-                  <div className="border border-[#0000001A] rounded-xl p-5 bg-gray-50/50">
-                    <h4 className="font-semibold text-gray-800 mb-5" style={{ ...FONTS.Boldtext }}>Payment Form</h4>
-
-                    <div className="grid grid-cols-2 gap-4 mb-5">
-                      <div>
-                        <label className="block text-xs font-medium text-gray-500 mb-1.5">Payment Method</label>
-                        <div className="relative">
-                          <select
-                            value={paymentMethod}
-                            onChange={(e) => setPaymentMethod(e.target.value as 'CASH' | 'UPI' | 'CARD')}
-                            className="w-full appearance-none border border-gray-200 rounded-lg p-2.5 text-sm text-gray-800 bg-white outline-none focus:border-blue-500 cursor-pointer shadow-sm"
-                          >
-                            <option value="CASH">CASH</option>
-                            <option value="UPI">UPI</option>
-                            <option value="CARD">CARD</option>
-                          </select>
-                          <ChevronDown size={14} className="absolute right-3 top-3.5 text-gray-500 pointer-events-none" />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-medium text-gray-500 mb-1.5">Reference ID</label>
-                        <input
-                          type="text"
-                          placeholder={paymentMethod === 'CASH' ? 'Optional' : 'Required'}
-                          value={referenceId}
-                          onChange={(e) => setReferenceId(e.target.value)}
-                          className="w-full border border-gray-200 rounded-lg p-2.5 text-sm outline-none focus:border-blue-500 bg-white placeholder-gray-400 shadow-sm"
-                        />
-                        {paymentMethod !== 'CASH' && (
-                          <p className="text-[10px] text-red-500 mt-1">Required for UPI/CARD</p>
-                        )}
-                      </div>
+                {activeTab === 'pending' ? (
+                  <>
+                    <h3 className="text-sm font-medium text-gray-500 mb-1">Pending Fines ({selectedMemberFines.length})</h3>
+                    <div className="text-3xl font-bold text-red-500 mb-6 tracking-tight">
+                      ₹{totalPendingAmount.toFixed(2)}
                     </div>
 
-                    <button
-                      onClick={handleProcessPayment}
-                      disabled={isLoading || totalPendingAmount === 0}
-                      className="w-full py-2.5 rounded-lg text-white text-sm font-medium transition hover:shadow-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center bg-blue-600 shadow-sm"
-                    >
-                      {isLoading ? 'Processing...' : `Pay ₹${totalPendingAmount.toFixed(2)}`}
-                    </button>
-                  </div>
+                    {selectedMemberFines.length > 0 ? (
+                      <div className="border border-[#0000001A] rounded-xl p-5 bg-gray-50/50">
+                        <h4 className="font-semibold text-gray-800 mb-5" style={{ ...FONTS.Boldtext }}>Payment Form</h4>
+
+                        <div className="grid grid-cols-2 gap-4 mb-5">
+                          <div>
+                            <label className="block text-xs font-medium text-gray-500 mb-1.5">Payment Method</label>
+                            <div className="relative">
+                              <select
+                                value={paymentMethod}
+                                onChange={(e) => setPaymentMethod(e.target.value as 'CASH' | 'UPI' | 'CARD')}
+                                className="w-full appearance-none border border-gray-200 rounded-lg p-2.5 text-sm text-gray-800 bg-white outline-none focus:border-blue-500 cursor-pointer shadow-sm"
+                              >
+                                <option value="CASH">CASH</option>
+                                <option value="UPI">UPI</option>
+                                <option value="CARD">CARD</option>
+                              </select>
+                              <ChevronDown size={14} className="absolute right-3 top-3.5 text-gray-500 pointer-events-none" />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-medium text-gray-500 mb-1.5">Reference ID</label>
+                            <input
+                              type="text"
+                              placeholder={paymentMethod === 'CASH' ? 'Optional' : 'Required'}
+                              value={referenceId}
+                              onChange={(e) => setReferenceId(e.target.value)}
+                              className="w-full border border-gray-200 rounded-lg p-2.5 text-sm outline-none focus:border-blue-500 bg-white placeholder-gray-400 shadow-sm"
+                            />
+                            {paymentMethod !== 'CASH' && (
+                              <p className="text-[10px] text-red-500 mt-1">Required for UPI/CARD</p>
+                            )}
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={handleProcessPayment}
+                          disabled={isLoading || totalPendingAmount === 0}
+                          className="w-full py-2.5 rounded-lg text-white text-sm font-medium transition hover:shadow-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center bg-blue-600 shadow-sm"
+                        >
+                          {isLoading ? 'Processing...' : `Pay ₹${totalPendingAmount.toFixed(2)}`}
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="bg-green-50 border border-green-100 rounded-xl p-4 text-center">
+                        <p className="text-green-700 text-sm font-medium">No pending fines for this member!</p>
+                      </div>
+                    )}
+                  </>
                 ) : (
-                  <div className="bg-green-50 border border-green-100 rounded-xl p-4 text-center">
-                    <p className="text-green-700 text-sm font-medium">No pending fines for this member!</p>
-                  </div>
+                  <>
+                    <h3 className="text-sm font-medium text-gray-500 mb-3">Payment History ({selectedMemberPaidFines.length})</h3>
+                    <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
+                      {selectedMemberPaidFines.length > 0 ? (
+                        selectedMemberPaidFines.map((fine: Fine) => (
+                          <div key={fine._id || fine.id} className="border border-[#0000001A] rounded-xl p-4 bg-white shadow-sm">
+                            <div className="flex justify-between items-start mb-2">
+                              <div>
+                                <p className="font-semibold text-gray-800 text-sm">{fine.reason}</p>
+                                <p className="text-[10px] text-gray-400 font-mono">{fine._id || fine.id}</p>
+                              </div>
+                              <span className="text-green-600 font-bold">₹{fine.amount.toFixed(2)}</span>
+                            </div>
+                            <div className="flex justify-between items-center text-[10px]">
+                              <span className="text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
+                                {fine.paymentMethod || 'SUCCESS'}
+                              </span>
+                              <span className="text-gray-400">
+                                {fine.referenceId ? `Ref: ${fine.referenceId}` : ''}
+                              </span>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-center py-8 text-gray-400 text-sm italic">No payment history found</p>
+                      )}
+                    </div>
+                  </>
                 )}
               </div>
             )}
