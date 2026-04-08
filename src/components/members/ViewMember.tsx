@@ -66,10 +66,13 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
   onClose,
   finePerDay = FINE_PER_DAY,
 }) => {
-  // Use API fields directly: booksHeld, booksAtHome, totalFines
+  // Use API fields directly: booksHeld, booksAtHome, totalFines, paidFines
   const booksHeld = member.booksHeld || 0;
   const booksAtHome = member.booksAtHome || 0;
+  const readingInside = member.readingInsideLibrary || 0;
   const totalFines = member.totalFines || 0;
+  const paidFines = (member as any).paidFines || 0;
+  const fineHistory = (member as any).fineHistory || [];
   
   // For detailed book list, fallback to borrowingHistory if needed
   const books = (member.borrowingHistory || member.issuedBooks || [])
@@ -86,15 +89,19 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
 
         <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100 sticky top-0 bg-white z-10 rounded-t-2xl">
           <div className="w-10 h-10 rounded-xl bg-[#4F39F6] flex items-center justify-center shrink-0">
-            
             <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v1h20v-1c0-3.3-6.7-5-10-5z" />
             </svg>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-base text-gray-900">Member Details</p>
-            <p className="text-xs text-gray-400 mt-0.5 truncate">
-              Complete information about member and their issued books
+            <div className="flex items-center gap-2">
+              <p className="font-bold text-base text-gray-900">Member Details</p>
+              {member.isActive && (
+                <span className="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Active</span>
+              )}
+            </div>
+            <p className="text-xs text-gray-400 mt-0.5 truncate uppercase font-medium tracking-tight">
+              {member.memberId || 'ID NOT ASSIGNED'}
             </p>
           </div>
           <button
@@ -106,62 +113,56 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
           </button>
         </div>
 
-        <div className="px-5 py-5 space-y-4">
+        <div className="px-5 py-5 space-y-5">
 
           <div className="bg-[#F5F3FF] rounded-xl px-4 py-4 border border-indigo-100 grid grid-cols-2 gap-x-6 gap-y-3">
             <InfoRow
-              icon={
-                <img src={user} alt="" className="h-4 w-4" />
-              }
-              label="Member Name"
+              icon={<img src={user} alt="" className="h-4 w-4" />}
+              label="Name"
               value={member.name}
             />
-            <InfoRow
-              icon={
-                <img src={user} alt="" className="h-4 w-4" />
-              }
-              label="Member Id"
-              value={member.memberId || member._id}
-            />
-            <InfoRow
-              icon={
-                <img src={email} alt="" className="h-4 w-4" />
-              }
+             <InfoRow
+              icon={<img src={email} alt="" className="h-4 w-4" />}
               label="Email"
               value={member.email}
             />
             <InfoRow
-              icon={
-                <img src={phone} alt="" className="h-4 w-4" />
-              }
+              icon={<img src={phone} alt="" className="h-4 w-4" />}
               label="Phone"
               value={member.phoneNumber || member.phone || '-'}
             />
             <InfoRow
-              icon={
-                <img src={date} alt="" className="h-4 w-4" />
-              }
+              icon={<img src={date} alt="" className="h-4 w-4" />}
               label="Member Since"
               value={joinedDate ? new Date(joinedDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}
             />
           </div>
 
-          <div className="flex gap-3">
+          <div className="grid grid-cols-3 gap-3">
             <StatCard value={booksHeld} label="Books Held"  accent={booksHeld > 0 ? "text-[#155DFC]" : "text-gray-900"} />
             <StatCard value={booksAtHome} label="At Home" accent={booksAtHome > 0 ? "text-orange-500" : "text-gray-900"} />
+            <StatCard value={readingInside} label="Inside" accent={readingInside > 0 ? "text-indigo-600" : "text-gray-900"} />
+          </div>
+
+          <div className="flex gap-3">
             <StatCard
               value={`₹${totalFines}`}
-              label="Total Fines"
+              label="Pending Fines"
               accent={totalFines > 0 ? "text-[#FB2C36]" : "text-gray-900"}
+            />
+            <StatCard
+              value={`₹${paidFines}`}
+              label="Paid Fines"
+              accent={paidFines > 0 ? "text-green-600" : "text-gray-900"}
             />
           </div>
 
+          {/* Current Books */}
           {books.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-3">
-             
                 <img src={book} alt="" className="w-4 h-4" />
-                <p className="font-semibold text-sm text-gray-900">Books Currently Held by Member</p>
+                <p className="font-semibold text-sm text-gray-800">Current Issues</p>
               </div>
 
               <div className="flex flex-col gap-3">
@@ -184,7 +185,6 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
                           <span className="text-xs font-medium text-gray-500">
                             ID: <span className="text-[#4F39F6] font-semibold">{book.id}</span>
                           </span>
-                          <span className="text-xs text-gray-400">Rack {book.rack}</span>
                           {isOverdue && (
                             <span className="inline-flex items-center gap-1 bg-[#FB2C36] text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
                               ⚠ Overdue
@@ -198,37 +198,23 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
 
                       <div className="grid grid-cols-2 gap-x-4 text-xs mt-1">
                         <div>
-                          <span className="text-gray-400">Issue Date:</span>
-                          <br />
-                          <span className="font-medium text-gray-700">{formatDate(book.issueDate)}</span>
+                          <span className="text-gray-400 text-[10px] uppercase font-bold tracking-wider">Due Date</span>
+                          <p className={`font-medium ${isOverdue ? "text-[#FB2C36]" : "text-gray-700"}`}>
+                            {formatDate(book.dueDate)}
+                          </p>
                         </div>
                         <div>
-                          <span className="text-gray-400">Due Date:</span>
-                          <br />
-                          <span className={`font-medium ${isOverdue ? "text-[#FB2C36]" : "text-gray-700"}`}>
-                            {formatDate(book.dueDate)}
-                          </span>
-                        </div>
-                        <div className="mt-1.5">
-                          <span className="text-gray-400">Issue Type:</span>
-                          <br />
-                          <span className="font-medium text-gray-700">{book.issueType}</span>
-                        </div>
-                        <div className="mt-1.5">
-                          <span className="text-gray-400">Status:</span>
-                          <br />
-                          <span className={`font-semibold ${isOverdue ? "text-[#FB2C36]" : "text-emerald-600"}`}>
-                            {isOverdue ? `${overdueDays} day${overdueDays > 1 ? "s" : ""} overdue` : "Active"}
-                          </span>
+                          <span className="text-gray-400 text-[10px] uppercase font-bold tracking-wider">Status</span>
+                          <p className={`font-semibold ${isOverdue ? "text-[#FB2C36]" : "text-emerald-600"}`}>
+                            {isOverdue ? `${overdueDays}d overdue` : "Active"}
+                          </p>
                         </div>
                       </div>
 
                       {isOverdue && bookFine > 0 && (
-                        <div className="mt-2.5 flex items-center justify-between bg-red-100 rounded-lg px-3 py-1.5 text-xs">
-                          <span className="text-red-600 font-medium">Fine Amount:</span>
-                          <span className="text-red-700 font-semibold">
-                            ₹{bookFine} ({overdueDays} day{overdueDays > 1 ? "s" : ""} × ₹{finePerDay}/day)
-                          </span>
+                        <div className="mt-2.5 flex items-center justify-between bg-red-100 rounded-lg px-3 py-1.5 text-xs text-red-700">
+                          <span className="font-medium">Fine Amount:</span>
+                          <span className="font-bold">₹{bookFine}</span>
                         </div>
                       )}
                     </div>
@@ -238,23 +224,36 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
             </div>
           )}
 
-          {books.length === 0 && (
-            <div className="flex items-center gap-3 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">
-              <div>
-                <p className="text-sm font-semibold text-emerald-700">No Active Issues</p>
-                <p className="text-xs text-emerald-500 mt-0.5">
-                  This member has no books currently checked out.
-                </p>
+          {/* Fine History */}
+          {fineHistory.length > 0 && (
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <Receipt className="w-4 h-4 text-green-600" />
+                <p className="font-semibold text-sm text-gray-800">Fine Payment History</p>
+              </div>
+              <div className="space-y-2">
+                {fineHistory.map((history: any, idx: number) => (
+                  <div key={idx} className="bg-gray-50 border border-gray-100 rounded-xl p-3 flex justify-between items-center group hover:bg-white hover:border-green-200 transition-all">
+                    <div>
+                      <p className="text-xs font-bold text-gray-900 mb-0.5">{history.reason}</p>
+                      <p className="text-[10px] text-gray-400 flex items-center gap-1.5 font-medium">
+                        {history.paidAt ? formatDate(history.paidAt) : '-'} • 
+                        <span className="text-green-600 bg-green-50 px-1 rounded">{history.paymentMethod}</span>
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-bold text-green-600">₹{history.amount}</p>
+                      <span className="text-[10px] text-gray-400 font-bold uppercase tracking-tight">{history.status}</span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}
-          {totalFines > 0 && (
-            <div className="flex items-center justify-between bg-red-50 border border-red-200 rounded-xl px-4 py-3 mt-1">
-              <div className="flex items-center gap-2 text-sm font-semibold text-red-600">
-                <img src={deletered} alt="" className="w-4 h-4" />
-                Total Outstanding Fine:
-              </div>
-              <span className="text-red-700 font-bold text-sm">₹{totalFines}</span>
+
+          {!books.length && !fineHistory.length && (
+            <div className="flex flex-col items-center justify-center py-6 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-200">
+              <p className="text-sm font-medium text-gray-400">No active history found</p>
             </div>
           )}
 
@@ -263,5 +262,11 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
     </div>
   );
 };
+
+const Receipt: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+  </svg>
+);
 
 export default ViewMemberModal;

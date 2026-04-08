@@ -101,3 +101,13 @@ export const deleteIssue = async (id: string) => {
     throw error;
   }
 };
+
+export const getIssuesByMember = async (memberId: string) => {
+  try {
+    const response = await api.admin.issueBooks.getByMember(memberId);
+    return response.data?.data || response.data || [];
+  } catch (error) {
+    console.error('Error fetching issues by member:', error);
+    throw error;
+  }
+};
