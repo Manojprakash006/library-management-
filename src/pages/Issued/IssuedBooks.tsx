@@ -18,6 +18,7 @@ const IssuedBooks: React.FC = () => {
   const { members } = useSelector((state: RootState) => state.members);
   const [issueModal, setIssueModal] = useState(false);
   const [returnModal, setReturnModal] = useState(false);
+  const [activeTab, setActiveTab] = useState<'active' | 'returned'>('active');
 
   useEffect(() => {
     dispatch(fetchAllIssues());
@@ -75,7 +76,17 @@ const IssuedBooks: React.FC = () => {
     const dateB = new Date(b.issueDate || b.createdAt || 0).getTime();
     return dateB - dateA;
   });
-  
+
+  const activeIssues = booksList.filter(issue => !issue.returnDate && issue.status !== "Returned");
+  const returnedIssues = booksList
+    .filter(issue => issue.returnDate || issue.status === "Returned")
+    .sort((a: any, b: any) => {
+      const dateA = new Date(a.returnDate || 0).getTime();
+      const dateB = new Date(b.returnDate || 0).getTime();
+      return dateB - dateA;
+    });
+  const displayedIssues = activeTab === 'active' ? activeIssues : returnedIssues;
+
   // Create lookup maps for books and members
   const booksMap = React.useMemo(() => {
     const map: Record<string, any> = {};
@@ -136,195 +147,248 @@ const IssuedBooks: React.FC = () => {
   };
 
   const isLoading = issuesLoading;
-  
+
   return (
-   <>
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="font-semibold text-lg">Issued Books Management</h2>
-        <div className="flex gap-2">
-          <button className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm"
+    <>
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="font-semibold text-xl">Issued Books Management</h2>
+        <div className="flex gap-3">
+          <button className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm transition-colors shadow-sm font-medium"
             onClick={() => setReturnModal(true)}>
             + Return Book
           </button>
-          <button className="bg-black text-white px-4 py-2 rounded-lg text-sm"
+          <button className="bg-black hover:bg-gray-800 text-white px-4 py-2 rounded-lg text-sm transition-colors shadow-sm font-medium"
             onClick={() => setIssueModal(true)}>
             + Issue Book
           </button>
         </div>
       </div>
-    <div className="bg-white ">
-      <div className="hidden md:block overflow-x-auto">
-        <table className="w-full text-sm rounded-xl shadow border border-[#0000001A]">
-          <thead className="bg-[#F9FAFB] text-gray-600 uppercase text-xs"
-                  style={{ ...FONTS.table.header }}>
-            <tr className="text-gray-500 text-left">
-              <th className="py-3 px-4">Book Title</th>
-              <th className="py-3 px-4">Member Name</th>
-              <th className="py-3 px-4">Issue Date</th>
-              <th className="py-3 px-4">Issue Time</th>
-              <th className="py-3 px-4">Due Date</th>
-              <th className="py-3 px-4">Type</th>
-              <th className="py-3 px-4">Status</th>
-              <th className="py-3 px-4">Return Time</th>
-              <th className="py-3 px-4 text-center">Actions</th>
-            </tr>
-          </thead>
 
-        {isLoading ? (
-          <tbody>
-            <tr>
-              <td colSpan={9}>
-                <Loader text="Loading issued books..." className="min-h-[200px]" />
-              </td>
-            </tr>
-          </tbody>
-        ) : issuesError ? (
-          <tbody>
-            <tr>
-              <td colSpan={9} className="py-8 text-center text-red-500">{issuesError}</td>
-            </tr>
-          </tbody>
-        ) : (
-        <tbody>
-  {booksList.map((issue: any, index: number) => {
-    const status = getStatusDisplay(issue);
-    const bookTitle = getBookTitle(issue);
-    const memberName = getMemberName(issue);
-
-    return (
-      <tr key={`${issue._id}-${index}`}>
-        <td className="py-3 px-4 font-medium" style={{ ...FONTS.Boldtext }}>
-          {bookTitle}
-        </td>
-        <td className="py-3 px-4">{memberName}</td>
-        <td className="py-3 px-4">{formatDate(issue.issueDate)}</td>
-        <td className="py-3 px-4">{formatTime(issue.issueDate)}</td>
-        <td className={status.isOverdue ? "py-3 px-4 text-[#D4183D] font-medium" : "py-3 px-4"}>
-          {formatDate(issue.dueDate)}
-        </td>
-        <td className="py-3 px-4">
-          <span className="border border-[#0000001A] px-2 py-1 rounded text-xs">
-            {issue.issueType}
-          </span>
-        </td>
-        <td className="py-3 px-4">
-          <span
-            className={`px-2 py-1 text-xs rounded-md ${
-              status.isOverdue
-                ? "bg-[#D4183D] text-white"
-                : issue.returnDate ? "bg-gray-200 text-gray-700" : "bg-[#F0FDF4] text-black border border-[#F0FDF4]"
-            }`}>
-            {status.text}
-          </span>
-        </td>
-        <td className="py-3 px-4">
-          {issue.returnDate ? formatTime(issue.returnDate) : "-"}
-        </td>
-        <td className="py-3 px-4 text-center">
-          {!issue.returnDate && issue.status !== "Returned" && (
-            <div className="flex flex-col items-center gap-1">
-              <button 
-                onClick={() => handleReturn(issue._id)}
-                disabled={isLoading}
-                className="bg-green-500 text-white px-3 py-1 rounded text-xs flex gap-2 disabled:opacity-50">
-                <img src={accept} alt="" className="w-4 h-4" />
-                Return Book
-              </button>
-              <span className="text-[10px] text-gray-400">ID: {issue._id?.slice(-6)}</span>
-            </div>
+      <div className="flex gap-6 mb-6 border-b border-gray-200">
+        <button
+          className={`pb-3 px-1 text-sm font-medium transition-all relative ${activeTab === 'active'
+            ? 'text-black'
+            : 'text-gray-500 hover:text-gray-700'
+            }`}
+          onClick={() => setActiveTab('active')}
+        >
+          Active Issues
+          {activeTab === 'active' && (
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-black rounded-full" />
           )}
-          {(issue.returnDate || issue.status === "Returned") && (
-            <span className="text-xs text-gray-500">Returned</span>
+          <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] ${activeTab === 'active' ? 'bg-black text-white' : 'bg-gray-100 text-gray-600'}`}>
+            {activeIssues.length}
+          </span>
+        </button>
+        <button
+          className={`pb-3 px-1 text-sm font-medium transition-all relative ${activeTab === 'returned'
+            ? 'text-black'
+            : 'text-gray-500 hover:text-gray-700'
+            }`}
+          onClick={() => setActiveTab('returned')}
+        >
+          Returned Books
+          {activeTab === 'returned' && (
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-black rounded-full" />
           )}
-        </td>
-      </tr>
-    );
-  })}
-</tbody>
-        )}
-        </table>
+          <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] ${activeTab === 'returned' ? 'bg-black text-white' : 'bg-gray-100 text-gray-600'}`}>
+            {returnedIssues.length}
+          </span>
+        </button>
       </div>
-     {issuesLoading ? (
-       <Loader text="Loading issued books..." className="md:hidden min-h-[200px]" />
-     ) : issuesError ? (
-       <div className="md:hidden py-8 text-center text-red-500">{issuesError}</div>
-     ) : (
-       <div className="md:hidden space-y-4">
-         {booksList.map((issue: any, index: number) => {
-           const status = getStatusDisplay(issue);
-           const bookTitle = getBookTitle(issue);
-           const memberName = getMemberName(issue);
+      <div className="bg-white ">
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full text-sm rounded-xl shadow border border-[#0000001A]">
+            <thead className="bg-[#F9FAFB] text-gray-600 uppercase text-xs"
+              style={{ ...FONTS.table.header }}>
+              <tr className="text-gray-500 text-left">
+                <th className="py-3 px-4">Book Title</th>
+                <th className="py-3 px-4">Member Name</th>
+                <th className="py-3 px-4">Issue Date</th>
+                <th className="py-3 px-4">Issue Time</th>
+                <th className="py-3 px-4">Due Date</th>
+                <th className="py-3 px-4">Type</th>
+                {activeTab === 'returned' ? (
+                  <>
+                    <th className="py-3 px-4">Return Date</th>
+                    <th className="py-3 px-4">Return Time</th>
+                    <th className="py-3 px-4">Status</th>
+                  </>
+                ) : (
+                  <>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-center">Actions</th>
+                  </>
+                )}
+              </tr>
+            </thead>
 
-           return (
-             <div
-               key={`${issue._id}-${index}`}
-               className="border rounded-xl p-4 shadow-sm"
-             >
-               <p className="font-semibold">{bookTitle}</p>
-               <p className="text-sm text-gray-500">{memberName}</p>
+            {isLoading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={9}>
+                    <Loader text="Loading issued books..." className="min-h-[200px]" />
+                  </td>
+                </tr>
+              </tbody>
+            ) : issuesError ? (
+              <tbody>
+                <tr>
+                  <td colSpan={9} className="py-8 text-center text-red-500">{issuesError}</td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                {displayedIssues.map((issue: any, index: number) => {
+                  const status = getStatusDisplay(issue);
+                  const bookTitle = getBookTitle(issue);
+                  const memberName = getMemberName(issue);
 
-               <div className="grid grid-cols-2 gap-2 text-xs mt-3">
-                 <div>
-                   <span className="text-gray-400">Issue Date:</span>
-                   <br />
-                   {formatDate(issue.issueDate)}
-                 </div>
-                 <div>
-                   <span className="text-gray-400">Issue Time:</span>
-                   <br />
-                   {formatTime(issue.issueDate)}
-                 </div>
-                 <div>
-                   <span className="text-gray-400">Due:</span>
-                   <br />
-                   <span className={status.isOverdue ? "text-red-600 font-medium" : ""}>
-                     {formatDate(issue.dueDate)}
-                   </span>
-                 </div>
-                 <div>
-                   <span className="text-gray-400">Return Time:</span>
-                   <br />
-                   {issue.returnDate ? formatTime(issue.returnDate) : "-"}
-                 </div>
-                 <div>
-                   <span className="text-gray-400">Type:</span>
-                   <br />
-                   {issue.issueType}
-                 </div>
-                 <div>
-                   <span className="text-gray-400">Status:</span>
-                   <br />
-                   <span
-                     className={`font-medium ${
-                       status.isOverdue ? "text-red-600" : issue.returnDate ? "text-gray-600" : "text-green-600"
-                     }`}  >
-                     {status.text}
-                   </span>
-                 </div>
-               </div>
+                  return (
+                    <tr key={`${issue._id}-${index}`}>
+                      <td className="py-3 px-4 font-medium" style={{ ...FONTS.Boldtext }}>
+                        {bookTitle}
+                      </td>
+                      <td className="py-3 px-4">{memberName}</td>
+                      <td className="py-3 px-4">{formatDate(issue.issueDate)}</td>
+                      <td className="py-3 px-4">{formatTime(issue.issueDate)}</td>
+                      <td className={status.isOverdue ? "py-3 px-4 text-[#D4183D] font-medium" : "py-3 px-4"}>
+                        {formatDate(issue.dueDate)}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="border border-[#0000001A] px-2 py-1 rounded text-xs">
+                          {issue.issueType}
+                        </span>
+                      </td>
+                      {activeTab === 'returned' ? (
+                        <>
+                          <td className="py-3 px-4">{formatDate(issue.returnDate)}</td>
+                          <td className="py-3 px-4">{formatTime(issue.returnDate)}</td>
+                          <td className="py-3 px-4">
+                            <span className="px-2 py-1 text-xs rounded-md bg-gray-200 text-gray-700">
+                              {status.text}
+                            </span>
+                          </td>
+                        </>
+                      ) : (
+                        <>
+                          <td className="py-3 px-4">
+                            <span
+                              className={`px-2 py-1 text-xs rounded-md ${status.isOverdue
+                                ? "bg-[#D4183D] text-white"
+                                : issue.returnDate ? "bg-gray-200 text-gray-700" : "bg-[#F0FDF4] text-black border border-[#F0FDF4]"
+                                }`}>
+                              {status.text}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            {!issue.returnDate && issue.status !== "Returned" && (
+                              <div className="flex flex-col items-center gap-1">
+                                <div
+                                  className="bg-green-500 text-white px-3 py-1 rounded text-xs flex gap-2 disabled:opacity-50">
+                                  <img src={accept} alt="" className="w-4 h-4" />
+                                  Book Issued
+                                </div>
+                                <span className="text-[10px] text-gray-400">ID: {issue._id?.slice(-6)}</span>
+                              </div>
+                            )}
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            )}
+          </table>
+        </div>
+        {issuesLoading ? (
+          <Loader text="Loading issued books..." className="md:hidden min-h-[200px]" />
+        ) : issuesError ? (
+          <div className="md:hidden py-8 text-center text-red-500">{issuesError}</div>
+        ) : (
+          <div className="md:hidden space-y-4">
+            {displayedIssues.map((issue: any, index: number) => {
+              const status = getStatusDisplay(issue);
+              const bookTitle = getBookTitle(issue);
+              const memberName = getMemberName(issue);
 
-               {!issue.returnDate && issue.status !== "Returned" && (
-                 <>
-                   <button 
-                     onClick={() => handleReturn(issue._id)}
-                     disabled={isLoading}
-                     className="mt-4 w-full bg-green-500 text-white py-2 rounded-lg text-sm disabled:opacity-50">
-                     Return Book
-                   </button>
-                   <span className="block text-center text-[10px] text-gray-400 mt-1">ID: {issue._id?.slice(-6)}</span>
-                 </>
-               )}
-               {(issue.returnDate || issue.status === "Returned") && (
-                 <span className="block text-center text-xs text-gray-500 mt-4">Returned</span>
-               )}
-             </div>
-           );
-         })}
-       </div>
-     )}
+              return (
+                <div
+                  key={`${issue._id}-${index}`}
+                  className="border rounded-xl p-4 shadow-sm"
+                >
+                  <p className="font-semibold">{bookTitle}</p>
+                  <p className="text-sm text-gray-500">{memberName}</p>
 
-    </div>
-     {issueModal && (
+                  <div className="grid grid-cols-2 gap-2 text-xs mt-3">
+                    <div>
+                      <span className="text-gray-400">Issue Date:</span>
+                      <br />
+                      {formatDate(issue.issueDate)}
+                    </div>
+                    <div>
+                      <span className="text-gray-400">Issue Time:</span>
+                      <br />
+                      {formatTime(issue.issueDate)}
+                    </div>
+                    <div>
+                      <span className="text-gray-400">Due:</span>
+                      <br />
+                      <span className={status.isOverdue ? "text-red-600 font-medium" : ""}>
+                        {formatDate(issue.dueDate)}
+                      </span>
+                    </div>
+                    {activeTab === 'returned' ? (
+                      <>
+                        <div>
+                          <span className="text-gray-400">Return Date:</span>
+                          <br />
+                          {formatDate(issue.returnDate)}
+                        </div>
+                        <div>
+                          <span className="text-gray-400">Return Time:</span>
+                          <br />
+                          {formatTime(issue.returnDate)}
+                        </div>
+                      </>
+                    ) : (
+                      <div>
+                        <span className="text-gray-400">Type:</span>
+                        <br />
+                        {issue.issueType}
+                      </div>
+                    )}
+                    <div>
+                      <span className="text-gray-400">Status:</span>
+                      <br />
+                      <span
+                        className={`font-medium ${status.isOverdue ? "text-red-600" : issue.returnDate ? "text-gray-600" : "text-green-600"
+                          }`}  >
+                        {status.text}
+                      </span>
+                    </div>
+                  </div>
+
+                  {activeTab === 'active' && !issue.returnDate && issue.status !== "Returned" && (
+                    <>
+                      <button
+                        onClick={() => handleReturn(issue._id)}
+                        disabled={isLoading}
+                        className="mt-4 w-full bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg text-sm transition-colors disabled:opacity-50 font-medium">
+                        Return Book
+                      </button>
+                      <span className="block text-center text-[10px] text-gray-400 mt-1">ID: {issue._id?.slice(-6)}</span>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+      </div>
+      {issueModal && (
         <div className="fixed inset-0 z-50" style={{ backgroundColor: 'rgba(0, 0, 0, 0.4)' }}>
           <div className="flex items-center justify-center min-h-screen p-4">
             <div className="bg-white rounded-xl p-6 w-full max-w-lg shadow-lg relative">
@@ -342,7 +406,7 @@ const IssuedBooks: React.FC = () => {
           </div>
         </div>
       )}
-   </>
+    </>
   );
 };
 
