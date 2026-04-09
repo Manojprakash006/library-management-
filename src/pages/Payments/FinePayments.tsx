@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import  { useState } from 'react';
 import { Search, ChevronDown, User, Receipt } from 'lucide-react';
 import { FONTS } from '../../uiconstants/constants';
 
@@ -8,6 +8,8 @@ interface Member {
   name: string;
   phone: string;  
 }
+    
+
 
 interface Fine {
   id: string;
