@@ -8,9 +8,7 @@ export const fetchAllSystemFines = createAsyncThunk<
   { rejectValue: string }
 >("payments/fetchAllSystemFines", async (_, { rejectWithValue }) => {
   try {
-    console.log('Thunk: Fetching all fines');
     const result = await getAllSystemFines();
-    console.log('Thunk: Fetched all fines result:', result);
     return result;
   } catch (error: any) {
     console.error('Thunk: Error fetching all fines:', error);
@@ -24,9 +22,7 @@ export const fetchMemberFines = createAsyncThunk<
   { rejectValue: string }
 >("payments/fetchMemberFines", async (memberId, { rejectWithValue }) => {
   try {
-    console.log('Thunk: Fetching fines for member:', memberId);
     const result = await getMemberFines(memberId);
-    console.log('Thunk: Fetched fines result:', result);
     return result;
   } catch (error: any) {
     console.error('Thunk: Error fetching fines:', error);

@@ -71,9 +71,6 @@ export const Pending = () => {
     }
   };
 
-  useEffect(() => {
-    console.log('Pending - pendingRequests from Redux:', pendingRequests);
-  }, [pendingRequests]);
 
   useEffect(() => {
     if (!hasFetched.current) {
@@ -172,7 +169,6 @@ export const Pending = () => {
           <p className="text-gray-500 text-center py-4">No pending requests found</p>
         )}
         {groupedUsers.slice(0, 2).map((user: any, index: number) => {
-          console.log(`Pending user ${index}:`, user);
           return (
           <div
             key={`${user._id || user.id || 'usr'}-${index}`}

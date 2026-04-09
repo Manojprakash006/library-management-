@@ -33,21 +33,15 @@ export interface PayFineData {
 }
 
 export const getMemberFines = async (memberId: string): Promise<Fine[]> => {
-  console.log('Fetching fines for member:', memberId);
   const response = await api.admin.payment.getMemberFines(memberId);
-  console.log('Full API response:', response);
-  console.log('Response data:', response.data);
 
   // Handle different response structures
   const fines = response.data?.data || response.data || [];
-  console.log('Extracted fines:', fines);
   return fines;
 };
 
 export const getAllSystemFines = async (): Promise<Fine[]> => {
-  console.log('Fetching all system fines');
   const response = await api.admin.payment.getAllFines();
-  console.log('Full API response (All):', response);
   const fines = response.data?.data || response.data || [];
   return fines;
 };

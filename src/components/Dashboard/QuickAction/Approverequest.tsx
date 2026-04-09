@@ -27,7 +27,6 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
   
   // Get books and members from Redux for lookup
   const { books } = useSelector((state: RootState) => state.books);
-  const { members } = useSelector((state: RootState) => state.members);
   
   // Create lookup maps
   const booksMap = useMemo(() => {
@@ -36,11 +35,6 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
     return map;
   }, [books]);
   
-  const membersMap = useMemo(() => {
-    const map: Record<string, any> = {};
-    members?.forEach((m: any) => { map[m._id] = m; });
-    return map;
-  }, [members]);
   
   // Get book data - check both populated object and ID lookup
   const getBookData = () => {
@@ -51,17 +45,8 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
     return bookIdStr ? booksMap[bookIdStr] : null;
   };
   
-  // Get member data - check both populated object and ID lookup
-  const getMemberData = () => {
-    if (request?.member?.name) return request.member;
-    const memberIdObj = request?.memberId;
-    if (typeof memberIdObj === "object" && memberIdObj?.name) return memberIdObj;
-    const memberIdStr = typeof request?.member === "string" ? request.member : typeof memberIdObj === "string" ? memberIdObj : undefined;
-    return memberIdStr ? membersMap[memberIdStr] : null;
-  };
 
   const book = getBookData() || {};
-  const member = getMemberData() || {};
   const requestId = request?._id || request?.requestId;
 
   const handleApprove = async () => {
@@ -69,8 +54,7 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
     
     setIsApproving(true);
     try {
-      const result = await dispatch(approveBookRequest(requestId)).unwrap();
-      console.log('Approval successful:', result);
+      await dispatch(approveBookRequest(requestId)).unwrap();
       toast.success("Request approved successfully!");
       // Refresh requests list from API
       dispatch(fetchAllRequests());

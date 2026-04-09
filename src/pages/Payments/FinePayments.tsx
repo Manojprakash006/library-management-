@@ -25,7 +25,6 @@ export const FinePayments = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [createMemberId, setCreateMemberId] = useState('');
   const [createBookId, setCreateBookId] = useState('');
-  const [createIssueId, setCreateIssueId] = useState('');
   const [bookPrice, setBookPrice] = useState<number | null>(null);
   const [createAmount, setCreateAmount] = useState('');
   const [createReason, setCreateReason] = useState('');
@@ -36,16 +35,13 @@ export const FinePayments = () => {
       if (createBookId.trim().length >= 20) { // Typical length for MongoDB IDs
         try {
           const api = new Client();
-          console.log('Fetching price for book:', createBookId);
           const response = await api.admin.books.getById(createBookId.trim());
           const bookData = response.data?.data || response.data;
           const price = bookData?.price;
 
           if (price) {
-            console.log('Book price found:', price);
             setBookPrice(Number(price));
           } else {
-            console.log('Book price not found in response:', bookData);
             setBookPrice(null);
           }
         } catch (err) {
@@ -75,7 +71,7 @@ export const FinePayments = () => {
   const [referenceId, setReferenceId] = useState('');
 
   const pendingFines = fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID');
-  const paidFines = fines.filter((f: Fine) => f.status === 'paid' || f.status === 'PAID' || f.status === 'SUCCESS');
+  const paidFines = fines.filter((f: Fine) => f.status === 'paid' || f.status === 'PAID');
   const displayedFines = activeTab === 'pending' ? pendingFines : paidFines;
 
   const selectedMemberFines = selectedMemberId
@@ -89,7 +85,6 @@ export const FinePayments = () => {
   const totalPendingAmount = selectedMemberFines.reduce((sum: number, f: Fine) => sum + f.amount, 0);
 
   useEffect(() => {
-    console.log('Automatically fetching all system fines and issues on mount');
     dispatch(fetchAllSystemFines());
     dispatch(fetchAllIssues());
 
@@ -112,21 +107,15 @@ export const FinePayments = () => {
 
   useEffect(() => {
     if (showCreateModal) {
-      console.log('Create Fine Modal Opened for Member:', createMemberId);
-      console.log('Total Issues in Store:', issues.length);
-      console.log('Filtered Member Issues:', memberRecentBooks);
     }
   }, [showCreateModal, createMemberId, issues.length, memberRecentBooks]);
 
   const handleSearch = () => {
-    console.log('handleSearch called with query:', searchQuery);
     if (!searchQuery.trim()) {
-      console.log('Empty query, clearing fines');
       dispatch(clearFines());
       setSelectedMemberId(null);
       return;
     }
-    console.log('Dispatching fetchMemberFines for:', searchQuery.trim());
     dispatch(fetchMemberFines(searchQuery.trim()));
     setSelectedMemberId(null);
   };
@@ -539,7 +528,6 @@ export const FinePayments = () => {
                         setCreateBookId(bookId);
                         // Find the issueId for this book
                         const issue = memberRecentBooks.find(i => (i.bookId || i.book?._id) === bookId);
-                        if (issue) setCreateIssueId(issue._id);
                       }}
                       className="w-full appearance-none border border-gray-200 rounded-lg p-2.5 text-sm text-gray-800 bg-white outline-none focus:border-blue-500 cursor-pointer shadow-sm"
                     >
