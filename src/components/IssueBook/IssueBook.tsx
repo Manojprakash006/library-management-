@@ -59,22 +59,38 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
     }
   }, [bookSearch, booksList]);
 
+  const { issues } = useSelector((state: RootState) => state.issuedBooks);
+
   const selectedMember = (members || []).find((m: any) => m._id === selectedMemberId);
-  const currentBooksCount = selectedMember?.booksHeld || 0;
+
+  // Calculate only books taken home for the limit
+  const homeBooksHeld = React.useMemo(() => {
+    if (!selectedMemberId || !issues) return 0;
+    return issues.filter((issue: any) =>
+      (issue.memberId === selectedMemberId || (typeof issue.member === 'object' && issue.member?._id === selectedMemberId)) &&
+      !issue.returnDate &&
+      issue.issueType === "Taking Home"
+    ).length;
+  }, [issues, selectedMemberId]);
+
   const maxAllowed = 5;
-  const remainingSlots = maxAllowed - currentBooksCount;
+  const remainingSlots = issueType === "home" ? (maxAllowed - homeBooksHeld) : 999;
 
   useEffect(() => {
     dispatch(fetchBooks());
     dispatch(fetchMembers());
+    dispatch(fetchAllIssues());
   }, [dispatch]);
 
   const handleAddBook = (bookId: string) => {
     if (!bookId) return;
-    if (selectedBooks.length + currentBooksCount >= maxAllowed) {
-      toast.error(`Member already has ${currentBooksCount} books. Max limit is ${maxAllowed}.`);
+
+    // Only apply limit if taking home
+    if (issueType === "home" && (selectedBooks.length + homeBooksHeld) >= maxAllowed) {
+      toast.error(`Member already has ${homeBooksHeld} books at home. Max limit for Taking Home is ${maxAllowed}.`);
       return;
     }
+
     if (selectedBooks.find(b => b._id === bookId)) {
       toast.error("Book already added to basket");
       return;
@@ -139,7 +155,7 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
               Bulk Issue Books
             </h1>
             <p className="text-xs text-gray-400 mt-1 uppercase font-bold tracking-tight">
-              Member can hold up to 5 books total
+              {issueType === "home" ? `Take Home Limit: 5 books (${homeBooksHeld} held)` : "Reading Inside: No Limit"}
             </p>
           </div>
           <button
@@ -174,13 +190,19 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
               <option value="">Choose a member</option>
               {membersList.map((member: any) => (
                 <option key={member._id} value={member._id}>
-                  {member.memberId} - {member.name} ({member.booksHeld || 0} held)
+                  {member.memberId} - {member.name} ({member.booksHeld || 0} total held)
                 </option>
               ))}
             </select>
             {selectedMember && (
               <div className="flex items-center justify-between px-1">
-                <p className="text-xs text-indigo-600 font-semibold italic">Available slots: {remainingSlots}</p>
+                {issueType === "home" ? (
+                  <p className="text-xs text-indigo-600 font-semibold italic">
+                    Books at Home: {homeBooksHeld} | Available for Home: {Math.max(0, 5 - homeBooksHeld)}
+                  </p>
+                ) : (
+                  <p className="text-xs text-green-600 font-semibold italic">Reading Inside: Unlimited</p>
+                )}
               </div>
             )}
           </div>
@@ -219,7 +241,7 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
           {selectedMemberId && (
             <div className="space-y-4 animate-in fade-in duration-500 delay-150">
               <div className="space-y-2">
-                <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Step 2: Add Books to Basket ({selectedBooks.length}/{remainingSlots})</label>
+                <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Step 2: Add Books to Basket ({selectedBooks.length}/{issueType === "home" ? remainingSlots : "∞"})</label>
                 <input
                   type="text"
                   placeholder="Search book title or ID..."
