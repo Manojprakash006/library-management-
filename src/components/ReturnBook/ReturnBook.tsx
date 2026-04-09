@@ -29,7 +29,7 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
   const handleReturn = async () => {
     setError(null);
     setSuccess(null);
-    
+
     if (!selectedIssue) {
       setError("Please select an issued book to return");
       return;

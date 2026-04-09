@@ -24,18 +24,18 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
   const [adminNotes, setAdminNotes] = useState("");
   const [isApproving, setIsApproving] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
-  
+
   // Get books and members from Redux for lookup
   const { books } = useSelector((state: RootState) => state.books);
-  
+
   // Create lookup maps
   const booksMap = useMemo(() => {
     const map: Record<string, any> = {};
     books?.forEach((b: any) => { map[b._id] = b; });
     return map;
   }, [books]);
-  
-  
+
+
   // Get book data - check both populated object and ID lookup
   const getBookData = () => {
     if (request?.book?.title) return request.book;
@@ -44,14 +44,14 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
     const bookIdStr = typeof request?.book === "string" ? request.book : typeof bookIdObj === "string" ? bookIdObj : undefined;
     return bookIdStr ? booksMap[bookIdStr] : null;
   };
-  
+
 
   const book = getBookData() || {};
   const requestId = request?._id || request?.requestId;
 
   const handleApprove = async () => {
     if (!requestId) return;
-    
+
     setIsApproving(true);
     try {
       await dispatch(approveBookRequest(requestId)).unwrap();
@@ -89,7 +89,7 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
             <img
               src={image}
               alt="book"
-              className="w-28 h-36 object-contain"/>
+              className="w-28 h-36 object-contain" />
           </div>
           <div className="flex flex-col m-4 gap-2">
             <h3 className="text-lg font-semibold">{book?.title || 'Unknown Title'}</h3>
@@ -120,8 +120,8 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
             onClick={handleApprove}
             disabled={isApproving || !requestId}
             className="px-6 py-2 bg-green-500 text-white rounded-lg flex items-center gap-2 hover:bg-green-600 disabled:bg-gray-400 disabled:cursor-not-allowed">
-            <span className="text-white">   <img src={accept} alt="" className="h-4 w-4"/>
-</span>
+            <span className="text-white">   <img src={accept} alt="" className="h-4 w-4" />
+            </span>
             {isApproving ? 'Approving...' : 'Approve Request'}
           </button>
         </div>
