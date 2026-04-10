@@ -1,10 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { Search, ChevronDown, User, Receipt, Plus, X } from 'lucide-react';
 import { FONTS } from '../../uiconstants/constants';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../../store/store';
 import { fetchMemberFines, fetchAllSystemFines, createManualFine, payMemberFine, clearPaymentsError, clearSuccessMessage, clearFines, setPagination } from '../../store/slices/paymentsSlice';
 import { fetchAllIssues } from '../../store/slices/issuedBooksSlice';
+import { fetchBooks } from '../../store/slices/booksSlice';
+import { fetchMembers } from '../../store/slices/membersSlice';
 import type { Fine } from '../../features/Payments/services';
 import Client from '../../api';
 import Pagination from '../../components/shared/Pagination';
@@ -15,6 +17,8 @@ export const FinePayments = () => {
     (state: RootState) => state.payments
   );
   const { issues } = useSelector((state: RootState) => state.issuedBooks);
+  const { books } = useSelector((state: RootState) => state.books);
+  const { members } = useSelector((state: RootState) => state.members);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState<'Member ID' | 'Email'>('Member ID');
@@ -84,11 +88,33 @@ export const FinePayments = () => {
     if (!issues || issues.length === 0) {
       dispatch(fetchAllIssues({ pageNum: 1, limitNum: 100 })); // Fetch a larger set for lookup
     }
+    if (!books || books.length === 0) {
+      dispatch(fetchBooks());
+    }
+    if (!members || members.length === 0) {
+      dispatch(fetchMembers());
+    }
 
     return () => {
       dispatch(clearFines());
     };
   }, [dispatch, page, limit]);
+
+  const booksMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    books.forEach((b: any) => {
+      map[b._id || b.id] = b.title;
+    });
+    return map;
+  }, [books]);
+
+  const membersMap = useMemo(() => {
+    const map: Record<string, { name: string; memberId: string }> = {};
+    members.forEach((m: any) => {
+      map[m._id || m.id] = { name: m.fullName || m.name, memberId: m.memberId };
+    });
+    return map;
+  }, [members]);
 
   const handlePageChange = (newPage: number) => {
     dispatch(setPagination({ page: newPage, limit }));
@@ -318,40 +344,52 @@ export const FinePayments = () => {
           <div className="overflow-x-auto w-full max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
             <table className="w-full text-left border-collapse">
               <thead className="sticky top-0 bg-white z-10 shadow-sm">
-                <tr className="border-b border-gray-100">
-                  <th className="pb-3 text-sm font-medium text-gray-500">Fine ID</th>
-                  <th className="pb-3 text-sm font-medium text-gray-500">Member ID</th>
-                  <th className="pb-3 text-sm font-medium text-gray-500">Book ID</th>
-                  <th className="pb-3 text-sm font-medium text-gray-500">Reason</th>
-                  <th className="pb-3 text-sm font-medium text-gray-500 text-right">Amount</th>
-                  <th className="pb-3 text-sm font-medium text-gray-500">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {isLoading ? (
-                  <tr>
-                    <td colSpan={5} className="py-12 text-center text-sm text-gray-400">
-                      <div className="animate-pulse flex justify-center">
-                        <div className="h-8 w-8 bg-gray-200 rounded-full"></div>
-                      </div>
-                      <p className="mt-4">Loading...</p>
-                    </td>
+                  <tr className="border-b border-gray-100">
+                    <th className="pb-3 text-sm font-medium text-gray-500">Fine ID</th>
+                    <th className="pb-3 text-sm font-medium text-gray-500">Member</th>
+                    <th className="pb-3 text-sm font-medium text-gray-500">Book</th>
+                    <th className="pb-3 text-sm font-medium text-gray-500">Reason</th>
+                    <th className="pb-3 text-sm font-medium text-gray-500 text-right">Amount</th>
+                    <th className="pb-3 text-sm font-medium text-gray-500 pl-4">Status</th>
                   </tr>
-                ) : displayedFines.length > 0 ? (
-                  displayedFines.map((fine: Fine) => {
-                    const status = getStatusDisplay(fine.status);
-                    return (
-                      <tr
-                        key={fine._id || fine.id}
-                        onClick={() => handleRowClick(fine.memberId)}
-                        className={`border-b border-gray-50 hover:bg-blue-50/50 cursor-pointer transition ${selectedMemberId === fine.memberId ? 'bg-blue-50' : ''}`}
-                      >
-                        <td className="py-4 text-sm text-gray-800 font-medium">{fine._id || fine.id}</td>
-                        <td className="py-4 text-sm text-blue-600 font-medium">{fine.memberId}</td>
-                        <td className="py-4 text-sm text-gray-600">{fine.bookId || '-'}</td>
-                        <td className="py-4 text-sm text-gray-600">{fine.reason}</td>
-                        <td className="py-4 text-sm text-gray-800 font-medium text-right">₹{fine.amount.toFixed(2)}</td>
-                        <td className="py-4">
+                </thead>
+                <tbody>
+                  {isLoading ? (
+                    <tr>
+                      <td colSpan={6} className="py-12 text-center text-sm text-gray-400">
+                        <div className="animate-pulse flex justify-center">
+                          <div className="h-8 w-8 bg-gray-200 rounded-full"></div>
+                        </div>
+                        <p className="mt-4">Loading...</p>
+                      </td>
+                    </tr>
+                  ) : displayedFines.length > 0 ? (
+                    displayedFines.map((fine: Fine) => {
+                      const status = getStatusDisplay(fine.status);
+                      const member = membersMap[fine.memberId] || { name: 'Unknown', memberId: fine.memberId };
+                      const bookTitle = booksMap[fine.bookId || ''] || fine.bookId || 'Manual Fine';
+
+                      return (
+                        <tr
+                          key={fine._id || fine.id}
+                          onClick={() => handleRowClick(fine.memberId)}
+                          className={`border-b border-gray-50 hover:bg-blue-50/50 cursor-pointer transition ${selectedMemberId === fine.memberId ? 'bg-blue-50' : ''}`}
+                        >
+                          <td className="py-4 text-sm text-gray-800 font-medium">{fine.fineId || (fine._id || fine.id).slice(-6).toUpperCase()}</td>
+                          <td className="py-4">
+                            <div className="flex flex-col">
+                              <span className="text-sm text-blue-600 font-semibold">{member.memberId}</span>
+                              <span className="text-xs text-gray-500">{member.name}</span>
+                            </div>
+                          </td>
+                          <td className="py-4">
+                            <span className="text-sm text-gray-700 block max-w-[150px] truncate" title={bookTitle}>
+                              {bookTitle}
+                            </span>
+                          </td>
+                          <td className="py-4 text-sm text-gray-600">{fine.reason}</td>
+                          <td className="py-4 text-sm text-gray-800 font-medium text-right">₹{fine.amount.toFixed(2)}</td>
+                          <td className="py-4 pl-4">
                           <span className={`px-2 py-1 rounded-full text-xs font-medium ${status.className}`}>
                             {status.text}
                           </span>
