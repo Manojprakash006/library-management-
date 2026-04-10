@@ -2,7 +2,9 @@ import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
 import { fetchStaff, fetchStaffStats, removeStaff } from "../../features/Staff/thunks";
+import { setPagination } from "../../store/slices/staffSlice";
 import { FONTS } from "../../uiconstants/constants";
+import Pagination from "../../components/shared/Pagination";
 
 import userIcon from "../../assets/users.png";
 import activeIcon from "../../assets/staff/Icon (2).png";
@@ -23,7 +25,7 @@ import IssueBook from "../../components/IssueBook/IssueBook";
 
 const StaffManagement = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { staff, stats, isLoading } = useSelector((state: RootState) => state.staff);
+  const { staff, stats, isLoading, total, page, limit, totalPages } = useSelector((state: RootState) => state.staff);
 
   const [showAddstaffBook, setShowAddBook] = useState(false);
   const [showViewstaffbook, setshowviewbook] = useState(false);
@@ -35,9 +37,13 @@ const StaffManagement = () => {
   const [showIssueBook, setShowIssueBook] = useState(false);
 
   useEffect(() => {
-    dispatch(fetchStaff());
+    dispatch(fetchStaff({ page, limit }));
     dispatch(fetchStaffStats());
-  }, [dispatch]);
+  }, [dispatch, page, limit]);
+
+  const handlePageChange = (newPage: number) => {
+    dispatch(setPagination({ page: newPage, limit }));
+  };
 
   const handleDeleteStaff = async (staffMember: Staff) => {
     try {
@@ -57,9 +63,9 @@ const StaffManagement = () => {
       s.staffId?.toLowerCase().includes(search.toLowerCase())
   );
 
-  const totalCount = stats?.totalStaff ?? staff.length;
-  const activeCount = stats?.activeStaff ?? staff.filter((s) => s.status?.toLowerCase() === 'active').length;
-  const inactiveCount = stats?.inactiveStaff ?? staff.filter((s) => s.status?.toLowerCase() === 'inactive').length;
+  const totalCount = stats?.totalStaff ?? 0;
+  const activeCount = stats?.activeStaff ?? 0;
+  const inactiveCount = stats?.inactiveStaff ?? 0;
 
   return (
     <div className="p-6 min-h-screen bg-white" >
@@ -110,14 +116,6 @@ const StaffManagement = () => {
           <img src={inactiveIcon} className="h-10 w-10" />
         </div>
 
-        {/* <div className="bg-[#A855F7] p-4 rounded-xl text-white flex justify-between">
-          <div>
-            <p>Departments</p>
-            <h2 className="text-2xl font-bold">6</h2>
-          </div>
-          <img src={deptIcon} className="h-10 w-10" />
-        </div> */}
-
       </div>
       <div className="p-4 rounded-xl mb-4 border border-gray-200">
 
@@ -146,7 +144,7 @@ const StaffManagement = () => {
         <button className="px-3 py-1 text-sm">Active ({activeCount})</button>
         <button className="px-3 py-1 text-sm">Inactive ({inactiveCount})</button>
       </div>
-      <div className="bg-white rounded-xl overflow-x-auto">
+      <div className="bg-white rounded-xl overflow-x-auto border border-gray-100">
 
         <table className="w-full text-sm">
           <thead className="text-gray-500">
@@ -163,7 +161,7 @@ const StaffManagement = () => {
             </tr>
           </thead>
 
-          <tbody>
+          <tbody className="divide-y divide-gray-200">
             {isLoading ? (
               <tr>
                 <td colSpan={9}>
@@ -171,88 +169,103 @@ const StaffManagement = () => {
                 </td>
               </tr>
             ) : (
-              filtered.map((staffMember) => {
-                const displayName = staffMember.fullName || staffMember.name || 'Unknown';
-                const initials = displayName?.split(' ').map((n: string) => n[0]).join('').toUpperCase() || '?';
-                const joinDate = staffMember.joinDate || staffMember.createdAt;
-                const isActive = staffMember.status 
-                  ? staffMember.status.toLowerCase() === 'active'
-                  : staffMember.isActive;
+              <>
+                {filtered.map((staffMember) => {
+                  const displayName = staffMember.fullName || staffMember.name || 'Unknown';
+                  const initials = displayName?.split(' ').map((n: string) => n[0]).join('').toUpperCase() || '?';
+                  const joinDate = staffMember.joinDate || staffMember.createdAt;
+                  const isActive = staffMember.status 
+                    ? staffMember.status.toLowerCase() === 'active'
+                    : staffMember.isActive;
 
-                return (
-                  <tr key={staffMember._id} className="border border-gray-300">
-                    <td className="p-3">{staffMember.staffId || staffMember._id}</td>
+                  return (
+                    <tr key={staffMember._id} className="hover:bg-gray-50 transition-colors">
+                      <td className="p-3">{staffMember.staffId || staffMember._id}</td>
 
-                    <td className="p-3 flex items-center gap-2">
-                      <div className="h-8 w-8 rounded-full bg-purple-500 text-white flex items-center justify-center text-sm">
-                        {initials}
-                      </div>
-                      {displayName}
-                    </td>
+                      <td className="p-3 flex items-center gap-2">
+                        <div className="h-8 w-8 rounded-full bg-purple-500 text-white flex items-center justify-center text-sm">
+                          {initials}
+                        </div>
+                        {displayName}
+                      </td>
 
-                    <td className="p-3">{staffMember.email}</td>
-                    <td className="p-3">{staffMember.phoneNumber || staffMember.phone || '-'}</td>
+                      <td className="p-3 text-gray-500">{staffMember.email}</td>
+                      <td className="p-3 text-gray-500">{staffMember.phoneNumber || staffMember.phone || '-'}</td>
 
-                    <td className="p-3">
-                      <span className="border border-gray-300 px-2 py-1 rounded-full text-xs">
-                        {staffMember.shift || '-'}
-                      </span>
-                    </td>
+                      <td className="p-3">
+                        <span className="border border-gray-300 px-2 py-1 rounded-full text-xs text-gray-500">
+                          {staffMember.shift || '-'}
+                        </span>
+                      </td>
 
-                    <td className="p-3">{joinDate ? new Date(joinDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}</td>
+                      <td className="p-3 text-gray-500">{joinDate ? new Date(joinDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}</td>
 
-                    <td className="p-3">
-                      {staffMember.lastActive || '-'}
-                      <span className="flex bg-black text-white px-2 py-1 rounded-full text-xs">
-                        Today
-                      </span>
-                    </td>
+                      <td className="p-3 text-gray-500">
+                        {staffMember.lastActive || '-'}
+                        {/* <span className="flex bg-black text-white px-2 py-1 rounded-full text-xs">
+                          Today
+                        </span> */}
+                      </td>
 
-                    <td className="p-3">
-                      <span className={`px-2 py-1 rounded-full text-xs ${isActive ? 'bg-green-500 text-white' : 'bg-gray-500 text-white'}`}>
-                        {isActive ? 'Active' : 'Inactive'}
-                      </span>
-                    </td>
+                      <td className="p-3">
+                        <span className={`px-2 py-1 rounded-full text-xs ${isActive ? 'bg-green-500 text-white' : 'bg-gray-500 text-white'}`}>
+                          {isActive ? 'Active' : 'Inactive'}
+                        </span>
+                      </td>
 
-                    <td className="p-3">
-                      <div className="flex gap-4">
-                        <img
-                          src={view}
-                          className="h-4 w-4 cursor-pointer"
-                          onClick={() => {
-                            setSelectedStaff(staffMember);
-                            if (!isActive) {
-                              setShowInactiveStaff(true);
-                            } else {
-                              setshowviewbook(true);
-                            }
-                          }}
-                        />
-                        <img
-                          src={edit}
-                          className="h-4 w-4 cursor-pointer"
-                          onClick={() => {
-                            setSelectedStaff(staffMember);
-                            setshowEditstaffbook(true);
-                          }}
-                        />
-                        <img
-                          src={deletei}
-                          className="h-4 w-4 cursor-pointer"
-                          onClick={() => {
-                            setSelectedStaff(staffMember);
-                            setDeletestaffbook(true);
-                          }}
-                        />
-                      </div>
+                      <td className="p-3">
+                        <div className="flex gap-4">
+                          <img
+                            src={view}
+                            className="h-4 w-4 cursor-pointer"
+                            onClick={() => {
+                              setSelectedStaff(staffMember);
+                              if (!isActive) {
+                                setShowInactiveStaff(true);
+                              } else {
+                                setshowviewbook(true);
+                              }
+                            }}
+                          />
+                          <img
+                            src={edit}
+                            className="h-4 w-4 cursor-pointer"
+                            onClick={() => {
+                              setSelectedStaff(staffMember);
+                              setshowEditstaffbook(true);
+                            }}
+                          />
+                          <img
+                            src={deletei}
+                            className="h-4 w-4 cursor-pointer"
+                            onClick={() => {
+                              setSelectedStaff(staffMember);
+                              setDeletestaffbook(true);
+                            }}
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {filtered.length === 0 && (
+                  <tr>
+                    <td colSpan={9} className="p-3 text-center text-gray-500">
+                      No staff found
                     </td>
                   </tr>
-                );
-              })
+                )}
+              </>
             )}
           </tbody>
         </table>
-
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+          totalEntries={total}
+          limit={limit}
+        />
       </div>
       {showAddstaffBook && (
         <Addstafbook onClose={() => setShowAddBook(false)} />

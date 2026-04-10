@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
-import { fetchMembers, removeMember } from "../../store/slices/membersSlice";
+import { fetchMembers, removeMember, setPagination } from "../../store/slices/membersSlice";
 import ViewMemberModal from "../../components/members/ViewMember";
 import type { Member } from "../../types/Types";
 import view from "../../assets/view.png";
@@ -13,10 +13,11 @@ import DeleteMemberModal from "../../components/members/DeleteMember";
 import toast from "react-hot-toast";
 import Loader from "../../components/shared/Loader";
 import IssueBook from "../../components/IssueBook/IssueBook";
+import Pagination from "../../components/shared/Pagination";
 
 const Members = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { members, isLoading } = useSelector((state: RootState) => state.members);
+  const { members, isLoading, total, page, limit, totalPages } = useSelector((state: RootState) => state.members);
 
   const [search, setSearch] = useState("");
   const [viewMember, setViewMember] = useState<Member | null>(null);
@@ -26,8 +27,12 @@ const Members = () => {
   const [showIssueBook, setShowIssueBook] = useState(false);
 
   useEffect(() => {
-    dispatch(fetchMembers());
-  }, [dispatch]);
+    dispatch(fetchMembers({ page, limit }));
+  }, [dispatch, page, limit]);
+
+  const handlePageChange = (newPage: number) => {
+    dispatch(setPagination({ page: newPage, limit }));
+  };
 
   const handleDeleteMember = async (member: Member) => {
     try {
@@ -79,7 +84,7 @@ const Members = () => {
       {isLoading ? (
         <Loader text="Loading members..." />
       ) : (
-        <div className="bg-white rounded-xl overflow-x-auto">
+        <div className="bg-white rounded-xl overflow-x-auto border border-gray-100">
           <table className="min-w-full text-sm">
             <thead className="bg-gray-50 text-gray-500 uppercase text-xs">
               <tr>
@@ -144,8 +149,22 @@ const Members = () => {
                   </tr>
                 );
               })}
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
+                    No members found
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+            totalEntries={total}
+            limit={limit}
+          />
         </div>
       )}
       {viewMember && (

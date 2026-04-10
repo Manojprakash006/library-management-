@@ -100,7 +100,7 @@ const dashboardSlice = createSlice({
       })
       .addCase(fetchRecentBooks.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.recentBooks = action.payload;
+        state.recentBooks = action.payload.data || action.payload;
       })
       .addCase(fetchRecentBooks.rejected, (state, action) => {
         state.isLoading = false;
@@ -112,7 +112,7 @@ const dashboardSlice = createSlice({
       })
       .addCase(fetchOverdueBooks.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.overdueBooks = action.payload;
+        state.overdueBooks = action.payload.data || action.payload;
       })
       .addCase(fetchOverdueBooks.rejected, (state, action) => {
         state.isLoading = false;
@@ -124,7 +124,7 @@ const dashboardSlice = createSlice({
       })
       .addCase(fetchPendingRequests.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.pendingRequests = action.payload;
+        state.pendingRequests = action.payload.data || action.payload;
       })
       .addCase(fetchPendingRequests.rejected, (state, action) => {
         state.isLoading = false;
@@ -147,7 +147,7 @@ const dashboardSlice = createSlice({
       })
       .addCase(fetchBooks.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.books = action.payload;
+        state.books = action.payload.data || action.payload;
       })
       .addCase(fetchBooks.rejected, (state, action) => {
         state.isLoading = false;
@@ -159,7 +159,7 @@ const dashboardSlice = createSlice({
       })
       .addCase(fetchMembers.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.members = action.payload;
+        state.members = action.payload.data || action.payload;
       })
       .addCase(fetchMembers.rejected, (state, action) => {
         state.isLoading = false;

@@ -9,9 +9,9 @@ import {
 
 export const fetchMembers = createAsyncThunk(
   'members/fetchMembers',
-  async (_, { rejectWithValue }) => {
+  async (params: any, { rejectWithValue }) => {
     try {
-      const data = await getAllMembers();
+      const data = await getAllMembers(params);
       return data;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch members');

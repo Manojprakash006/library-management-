@@ -1,19 +1,20 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { FONTS } from "../../uiconstants/constants";
-import accept from "../../assets/accept.png"
-import IssueBook from '../../components/IssueBook/IssueBook';
-import ReturnBook from "../../components/ReturnBook/ReturnBook";
-import type { AppDispatch, RootState } from "../../store/store";
-import { fetchAllIssues, returnBookIssue } from "../../store/slices/issuedBooksSlice";
+import type { RootState, AppDispatch } from "../../store/store";
+import { fetchAllIssues, returnBookIssue, setPagination } from "../../store/slices/issuedBooksSlice";
 import { fetchBooks } from "../../store/slices/booksSlice";
 import { fetchMembers } from "../../store/slices/membersSlice";
+import { COLORS, FONTS } from "../../uiconstants/constants";
 import toast from "react-hot-toast";
 import Loader from "../../components/shared/Loader";
+import Pagination from "../../components/shared/Pagination";
+import IssueBook from "../../components/IssueBook/IssueBook";
+import ReturnBook from "../../components/ReturnBook/ReturnBook";
+import accept from "../../assets/accept.png";
 
 const IssuedBooks: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { issues, isLoading: issuesLoading, error: issuesError } = useSelector((state: RootState) => state.issuedBooks);
+  const { issues, isLoading: issuesLoading, error: issuesError, total, page, limit, totalPages } = useSelector((state: RootState) => state.issuedBooks);
   const { books } = useSelector((state: RootState) => state.books);
   const { members } = useSelector((state: RootState) => state.members);
   const [issueModal, setIssueModal] = useState(false);
@@ -21,11 +22,14 @@ const IssuedBooks: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'active' | 'returned'>('active');
 
   useEffect(() => {
-    dispatch(fetchAllIssues());
+    dispatch(fetchAllIssues({ page, limit, status: activeTab }));
     dispatch(fetchBooks());
     dispatch(fetchMembers());
-  }, [dispatch]);
+  }, [dispatch, page, limit, activeTab]);
 
+  const handlePageChange = (newPage: number) => {
+    dispatch(setPagination({ page: newPage, limit }));
+  };
 
   const handleReturn = async (id: string) => {
     try {
@@ -77,14 +81,11 @@ const IssuedBooks: React.FC = () => {
     return dateB - dateA;
   });
 
-  const activeIssues = booksList.filter(issue => !issue.returnDate && issue.status !== "Returned");
-  const returnedIssues = booksList
-    .filter(issue => issue.returnDate || issue.status === "Returned")
-    .sort((a: any, b: any) => {
-      const dateA = new Date(a.returnDate || 0).getTime();
-      const dateB = new Date(b.returnDate || 0).getTime();
-      return dateB - dateA;
-    });
+  const activeIssues = booksList.filter(issue => !issue.returnDate && issue.status?.toLowerCase() !== "returned");
+  const returnedIssues = booksList.filter(issue => issue.returnDate || issue.status?.toLowerCase() === "returned");
+  
+  // Since we're passing status to server, booksList will already be filtered
+  // But we keep client-side filter as an extra safety layer
   const displayedIssues = activeTab === 'active' ? activeIssues : returnedIssues;
 
   // Create lookup maps for books and members
@@ -170,14 +171,17 @@ const IssuedBooks: React.FC = () => {
             ? 'text-black'
             : 'text-gray-500 hover:text-gray-700'
             }`}
-          onClick={() => setActiveTab('active')}
+          onClick={() => {
+              setActiveTab('active');
+              dispatch(setPagination({ page: 1, limit }));
+          }}
         >
           Active Issues
           {activeTab === 'active' && (
             <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-black rounded-full" />
           )}
           <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] ${activeTab === 'active' ? 'bg-black text-white' : 'bg-gray-100 text-gray-600'}`}>
-            {activeIssues.length}
+            {activeTab === 'active' ? total : '-'}
           </span>
         </button>
         <button
@@ -185,14 +189,17 @@ const IssuedBooks: React.FC = () => {
             ? 'text-black'
             : 'text-gray-500 hover:text-gray-700'
             }`}
-          onClick={() => setActiveTab('returned')}
+          onClick={() => {
+              setActiveTab('returned');
+              dispatch(setPagination({ page: 1, limit }));
+          }}
         >
           Returned Books
           {activeTab === 'returned' && (
             <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-black rounded-full" />
           )}
           <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] ${activeTab === 'returned' ? 'bg-black text-white' : 'bg-gray-100 text-gray-600'}`}>
-            {returnedIssues.length}
+            {activeTab === 'returned' ? total : '-'}
           </span>
         </button>
       </div>
@@ -245,7 +252,7 @@ const IssuedBooks: React.FC = () => {
                   const memberName = getMemberName(issue);
 
                   return (
-                    <tr key={`${issue._id}-${index}`}>
+                    <tr key={`${issue._id}-${index}`} className="hover:bg-gray-50 transition-colors">
                       <td className="py-3 px-4 font-medium" style={{ ...FONTS.Boldtext }}>
                         {bookTitle}
                       </td>
@@ -256,7 +263,7 @@ const IssuedBooks: React.FC = () => {
                         {formatDate(issue.dueDate)}
                       </td>
                       <td className="py-3 px-4">
-                        <span className="border border-[#0000001A] px-2 py-1 rounded text-xs">
+                        <span className="border border-[#0000001A] px-2 py-1 rounded text-xs text-gray-500">
                           {issue.issueType}
                         </span>
                       </td>
@@ -298,9 +305,23 @@ const IssuedBooks: React.FC = () => {
                     </tr>
                   );
                 })}
+                {displayedIssues.length === 0 && (
+                  <tr>
+                    <td colSpan={9} className="py-8 text-center text-gray-500">No issues found</td>
+                  </tr>
+                )}
               </tbody>
             )}
           </table>
+          {!isLoading && !issuesError && (
+             <Pagination
+                currentPage={page}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+                totalEntries={total}
+                limit={limit}
+             />
+          )}
         </div>
         {issuesLoading ? (
           <Loader text="Loading issued books..." className="md:hidden min-h-[200px]" />
@@ -384,6 +405,15 @@ const IssuedBooks: React.FC = () => {
                 </div>
               );
             })}
+            <div className="mt-4">
+                <Pagination
+                    currentPage={page}
+                    totalPages={totalPages}
+                    onPageChange={handlePageChange}
+                    totalEntries={total}
+                    limit={limit}
+                />
+            </div>
           </div>
         )}
 

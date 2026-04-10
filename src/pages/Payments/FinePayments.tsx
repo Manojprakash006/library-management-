@@ -3,14 +3,15 @@ import { Search, ChevronDown, User, Receipt, Plus, X } from 'lucide-react';
 import { FONTS } from '../../uiconstants/constants';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../../store/store';
-import { fetchMemberFines, fetchAllSystemFines, createManualFine, payMemberFine, clearPaymentsError, clearSuccessMessage, clearFines } from '../../store/slices/paymentsSlice';
+import { fetchMemberFines, fetchAllSystemFines, createManualFine, payMemberFine, clearPaymentsError, clearSuccessMessage, clearFines, setPagination } from '../../store/slices/paymentsSlice';
 import { fetchAllIssues } from '../../store/slices/issuedBooksSlice';
 import type { Fine } from '../../features/Payments/services';
 import Client from '../../api';
+import Pagination from '../../components/shared/Pagination';
 
 export const FinePayments = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { fines, isLoading, error, successMessage } = useSelector(
+  const { fines, isLoading, error, successMessage, total, page, limit, totalPages } = useSelector(
     (state: RootState) => state.payments
   );
   const { issues } = useSelector((state: RootState) => state.issuedBooks);
@@ -29,21 +30,20 @@ export const FinePayments = () => {
   const [createAmount, setCreateAmount] = useState('');
   const [createReason, setCreateReason] = useState('');
 
+  // Payment Form
+  const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'UPI' | 'CARD'>('CASH');
+  const [referenceId, setReferenceId] = useState('');
+
   // Fetch book price when bookId changes
   useEffect(() => {
     const fetchBookPrice = async () => {
-      if (createBookId.trim().length >= 20) { // Typical length for MongoDB IDs
+      if (createBookId.trim().length >= 20) {
         try {
           const api = new Client();
           const response = await api.admin.books.getById(createBookId.trim());
           const bookData = response.data?.data || response.data;
           const price = bookData?.price;
-
-          if (price) {
-            setBookPrice(Number(price));
-          } else {
-            setBookPrice(null);
-          }
+          setBookPrice(price ? Number(price) : null);
         } catch (err) {
           console.error('Error fetching book price:', err);
           setBookPrice(null);
@@ -66,9 +66,48 @@ export const FinePayments = () => {
     }
   }, [createReason, bookPrice]);
 
-  // Payment Form
-  const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'UPI' | 'CARD'>('CASH');
-  const [referenceId, setReferenceId] = useState('');
+  useEffect(() => {
+    if (searchQuery.trim()) {
+      dispatch(fetchMemberFines({ memberId: searchQuery.trim(), params: { page, limit } }));
+    } else {
+      dispatch(fetchAllSystemFines({ page, limit }));
+    }
+    dispatch(fetchAllIssues());
+
+    return () => {
+      dispatch(clearFines());
+    };
+  }, [dispatch, page, limit]);
+
+  const handlePageChange = (newPage: number) => {
+    dispatch(setPagination({ page: newPage, limit }));
+  };
+
+  const handleSearch = () => {
+    dispatch(setPagination({ page: 1, limit }));
+    if (!searchQuery.trim()) {
+      dispatch(fetchAllSystemFines({ page: 1, limit }));
+      setSelectedMemberId(null);
+      return;
+    }
+    dispatch(fetchMemberFines({ memberId: searchQuery.trim(), params: { page: 1, limit } }));
+    setSelectedMemberId(null);
+  };
+
+  const handleClearSearch = () => {
+    setSearchQuery('');
+    setSelectedMemberId(null);
+    dispatch(setPagination({ page: 1, limit }));
+    dispatch(fetchAllSystemFines({ page: 1, limit }));
+  };
+
+  // Books recently linked to the member
+  const memberRecentBooks = issues.filter(issue => {
+    const issueMemberId = (issue.memberId || issue.member?._id || '').toString();
+    const targetMemberId = (createMemberId || '').toString();
+    const status = (issue.status || '').toLowerCase();
+    return issueMemberId === targetMemberId && ['issued', 'overdue', 'returned'].includes(status);
+  });
 
   const pendingFines = fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID');
   const paidFines = fines.filter((f: Fine) => f.status === 'paid' || f.status === 'PAID');
@@ -83,48 +122,6 @@ export const FinePayments = () => {
     : [];
 
   const totalPendingAmount = selectedMemberFines.reduce((sum: number, f: Fine) => sum + f.amount, 0);
-
-  useEffect(() => {
-    dispatch(fetchAllSystemFines());
-    dispatch(fetchAllIssues());
-
-    return () => {
-      dispatch(clearFines());
-    };
-  }, [dispatch]);
-
-  // Books recently linked to the member (including returned ones for damage fines)
-  const memberRecentBooks = issues.filter(issue => {
-    const issueMemberId = (issue.memberId || issue.member?._id || '').toString();
-    const targetMemberId = (createMemberId || '').toString();
-    const status = (issue.status || '').toLowerCase();
-
-    const matchesMember = issueMemberId === targetMemberId;
-    const matchesStatus = ['issued', 'overdue', 'returned'].includes(status);
-
-    return matchesMember && matchesStatus;
-  });
-
-  useEffect(() => {
-    if (showCreateModal) {
-    }
-  }, [showCreateModal, createMemberId, issues.length, memberRecentBooks]);
-
-  const handleSearch = () => {
-    if (!searchQuery.trim()) {
-      dispatch(clearFines());
-      setSelectedMemberId(null);
-      return;
-    }
-    dispatch(fetchMemberFines(searchQuery.trim()));
-    setSelectedMemberId(null);
-  };
-
-  const handleClearSearch = () => {
-    setSearchQuery('');
-    setSelectedMemberId(null);
-    dispatch(clearFines());
-  };
 
   const handleRowClick = (memberId: string) => {
     setSelectedMemberId(memberId);
@@ -259,26 +256,24 @@ export const FinePayments = () => {
       )}
 
       {/* Summary Cards */}
-      {fines.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
-            <p className="text-sm text-gray-500">Total Fines</p>
-            <p className="text-2xl font-bold text-gray-800">{fines.length}</p>
-          </div>
-          <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
-            <p className="text-sm text-gray-500">Pending Fines</p>
-            <p className="text-2xl font-bold text-orange-600">
-              {fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID').length}
-            </p>
-          </div>
-          <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
-            <p className="text-sm text-gray-500">Total Amount</p>
-            <p className="text-2xl font-bold text-red-600">
-              ₹{fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID').reduce((sum: number, f: Fine) => sum + f.amount, 0).toFixed(2)}
-            </p>
-          </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
+          <p className="text-sm text-gray-500">Total Fines</p>
+          <p className="text-2xl font-bold text-gray-800">{total}</p>
         </div>
-      )}
+        <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
+          <p className="text-sm text-gray-500">Pending Fines</p>
+          <p className="text-2xl font-bold text-orange-600">
+            {fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID').length}
+          </p>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
+          <p className="text-sm text-gray-500">Total Amount</p>
+          <p className="text-2xl font-bold text-red-600">
+            ₹{fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID').reduce((sum: number, f: Fine) => sum + f.amount, 0).toFixed(2)}
+          </p>
+        </div>
+      </div>
 
       {/* Two Panel Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -363,6 +358,15 @@ export const FinePayments = () => {
               </tbody>
             </table>
           </div>
+          {!isLoading && !error && (
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+              totalEntries={total}
+              limit={limit}
+            />
+          )}
         </div>
 
         {/* Right Panel: Member Details & Payment Form */}

@@ -29,6 +29,10 @@ interface MembersState {
   selectedMember: Member | null;
   isLoading: boolean;
   error: string | null;
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 const initialState: MembersState = {
@@ -36,6 +40,10 @@ const initialState: MembersState = {
   selectedMember: null,
   isLoading: false,
   error: null,
+  total: 0,
+  page: 1,
+  limit: 10,
+  totalPages: 0,
 };
 
 const membersSlice = createSlice({
@@ -48,6 +56,10 @@ const membersSlice = createSlice({
     clearSelectedMember: (state) => {
       state.selectedMember = null;
     },
+    setPagination: (state, action) => {
+      state.page = action.payload.page;
+      state.limit = action.payload.limit;
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -58,7 +70,11 @@ const membersSlice = createSlice({
       })
       .addCase(fetchMembers.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.members = action.payload;
+        state.members = action.payload.data || [];
+        state.total = action.payload.total || 0;
+        state.page = action.payload.page || 1;
+        state.limit = action.payload.limit || 10;
+        state.totalPages = action.payload.totalPages || 0;
       })
       .addCase(fetchMembers.rejected, (state, action) => {
         state.isLoading = false;
@@ -130,5 +146,5 @@ export {
   removeMember,
 } from '../../features/Members/thunks';
 
-export const { clearMembersError, clearSelectedMember } = membersSlice.actions;
+export const { clearMembersError, clearSelectedMember, setPagination } = membersSlice.actions;
 export default membersSlice.reducer;

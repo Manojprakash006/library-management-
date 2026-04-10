@@ -3,12 +3,12 @@ import { getMemberFines, getAllSystemFines, createFine, payFine } from "../servi
 import type { CreateFineData, PayFineData, Fine } from "../services";
 
 export const fetchAllSystemFines = createAsyncThunk<
-  Fine[],
-  void,
+  any,
+  any,
   { rejectValue: string }
->("payments/fetchAllSystemFines", async (_, { rejectWithValue }) => {
+>("payments/fetchAllSystemFines", async (params, { rejectWithValue }) => {
   try {
-    const result = await getAllSystemFines();
+    const result = await getAllSystemFines(params);
     return result;
   } catch (error: any) {
     console.error('Thunk: Error fetching all fines:', error);
@@ -17,12 +17,12 @@ export const fetchAllSystemFines = createAsyncThunk<
 });
 
 export const fetchMemberFines = createAsyncThunk<
-  Fine[],
-  string,
+  any,
+  { memberId: string; params?: any },
   { rejectValue: string }
->("payments/fetchMemberFines", async (memberId, { rejectWithValue }) => {
+>("payments/fetchMemberFines", async ({ memberId, params }, { rejectWithValue }) => {
   try {
-    const result = await getMemberFines(memberId);
+    const result = await getMemberFines(memberId, params);
     return result;
   } catch (error: any) {
     console.error('Thunk: Error fetching fines:', error);

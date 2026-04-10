@@ -12,9 +12,9 @@ import {
 
 export const fetchAllRequests = createAsyncThunk(
   'requests/fetchAll',
-  async (_, { rejectWithValue }) => {
+  async (params: any, { rejectWithValue }) => {
     try {
-      const response = await getAllRequests();
+      const response = await getAllRequests(params);
       return response;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch requests');

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import view from "../../assets/login/view.png";
 import accept from "../../assets/accept.png";
@@ -8,15 +8,16 @@ import Pendingbook from "../../components/request/Pendingbook";
 import ApproveBook from "../../components/Dashboard/QuickAction/Approverequest";
 import RejectBook from "../../components/Dashboard/QuickAction/Rejectbook";
 import type { AppDispatch, RootState } from "../../store/store";
-import { fetchAllRequests } from "../../store/slices/requestsSlice";
+import { fetchAllRequests, setPagination } from "../../store/slices/requestsSlice";
 import { fetchBooks } from "../../store/slices/booksSlice";
 import { fetchMembers } from "../../store/slices/membersSlice";
 import Loader from "../../components/shared/Loader";
 import IssueBook from "../../components/IssueBook/IssueBook";
+import Pagination from "../../components/shared/Pagination";
 
 const BooksRequest = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { requests, pendingCount, isLoading, error } = useSelector((state: RootState) => state.requests);
+  const { requests, pendingCount, isLoading, error, total, page, limit, totalPages } = useSelector((state: RootState) => state.requests);
   const { books } = useSelector((state: RootState) => state.books);
   const { members } = useSelector((state: RootState) => state.members);
 
@@ -27,77 +28,94 @@ const BooksRequest = () => {
   const [showIssueBook, setShowIssueBook] = useState(false);
 
   useEffect(() => {
-    dispatch(fetchAllRequests());
+    dispatch(fetchAllRequests({ page, limit }));
     dispatch(fetchBooks());
     dispatch(fetchMembers());
-  }, [dispatch]);
+  }, [dispatch, page, limit]);
 
-  // Create lookup maps
-  const booksMap = books?.reduce((map: Record<string, any>, book: any) => {
-    map[book._id] = book;
-    return map;
-  }, {}) || {};
-
-  const membersMap = members?.reduce((map: Record<string, any>, member: any) => {
-    map[member._id] = member;
-    return map;
-  }, {}) || {};
-
-  // Helper functions to get names
-  const getBookDetails = (request: any) => {
-    // If book is populated object
-    if (request.book?.title) return { title: request.book.title, author: request.book.author || "Unknown" };
-    // If bookId is a string ID, look up in booksMap
-    const bookId = typeof request.bookId === "string" ? request.bookId : request.bookId?._id;
-    const book = bookId ? booksMap[bookId] : null;
-    return { title: book?.title || "Unknown Book", author: book?.author || "Unknown" };
+  const handlePageChange = (newPage: number) => {
+    dispatch(setPagination({ page: newPage, limit }));
   };
 
-  const getMemberDetails = (request: any) => {
-    // If member is populated object
-    if (request.member?.name) {
-      return {
-        name: request.member.name,
-        email: request.member.email || "-",
-        phone: request.member.phone || "-",
-        memberId: request.member.memberId || request.member._id?.slice(-6) || "-"
-      };
-    }
-    // If memberId is a string ID, look up in membersMap
-    const memberId = typeof request.memberId === "string" ? request.memberId : request.memberId?._id;
-    const member = memberId ? membersMap[memberId] : null;
-    return {
-      name: member?.name || "Unknown Member",
-      email: member?.email || "-",
-      phone: member?.phone || "-",
-      memberId: member?.memberId || member?._id?.slice(-6) || "-"
+  const handleOpenApprove = (id: string) => {
+    setSelectedRequestId(id);
+    setshowApprovebook(true);
+  };
+
+  const handleOpenReject = (id: string) => {
+    setSelectedRequestId(id);
+    setshowRejectbook(true);
+  };
+
+  const handleViewPending = (id: string) => {
+    setSelectedRequestId(id);
+    setshowPendingbook(true);
+  };
+
+  // Create lookup maps for books and members
+  const booksMap = useMemo(() => {
+    const map: Record<string, any> = {};
+    books?.forEach((book: any) => {
+      map[book._id] = book;
+    });
+    return map;
+  }, [books]);
+
+  const membersMap = useMemo(() => {
+    const map: Record<string, any> = {};
+    members?.forEach((member: any) => {
+      map[member._id] = member;
+    });
+    return map;
+  }, [members]);
+
+  const getBookDetails = (item: any) => {
+    const book = item.book || item.bookId;
+    if (book && typeof book === 'object') return { 
+      title: book.title || "N/A", 
+      author: book.author || "N/A" 
+    };
+    const found = booksMap[book];
+    return { 
+      title: found?.title || "N/A", 
+      author: found?.author || "N/A" 
     };
   };
 
-  const getActiveIssues = (request: any) => {
-    // Use currentlyBorrowed or activeBookIds from request object directly
-    return request?.currentlyBorrowed || request?.activeBookIds?.length || 0;
+  const getMemberDetails = (item: any) => {
+    const member = item.member || item.memberId;
+    if (member && typeof member === 'object') return { 
+      name: member.name || "N/A", 
+      memberId: member.memberId || "N/A",
+      email: member.email || "N/A",
+      phone: member.phoneNumber || member.phone || "N/A"
+    };
+    const found = membersMap[member];
+    return { 
+      name: found?.name || "N/A", 
+      memberId: found?.memberId || "N/A",
+      email: found?.email || "N/A",
+      phone: found?.phoneNumber || found?.phone || "N/A"
+    };
+  };
+
+  const getActiveIssues = (item: any) => {
+    const member = item.member || item.memberId;
+    const memberId = typeof member === 'object' ? member._id : member;
+    // This is a simplified check, might need actual issue tracking
+    return []; 
   };
 
   const formatDate = (dateString: string) => {
     if (!dateString) return "-";
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ /g, ' ');
+    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ /g, '-');
   };
 
-  const handleViewPending = (requestId: string) => {
-    setSelectedRequestId(requestId);
-    setshowPendingbook(true);
-  };
-
-  const handleOpenApprove = (requestId: string) => {
-    setSelectedRequestId(requestId);
-    setshowApprovebook(true);
-  };
-
-  const handleOpenReject = (requestId: string) => {
-    setSelectedRequestId(requestId);
-    setshowRejectbook(true);
+  const formatTime = (dateString: string) => {
+    if (!dateString) return "-";
+    const date = new Date(dateString);
+    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
   };
 
   const requestsList = [...(requests || [])].sort((a: any, b: any) => {
@@ -105,7 +123,7 @@ const BooksRequest = () => {
     const dateB = new Date(b.requestDate || b.createdAt || 0).getTime();
     return dateB - dateA;
   });
-  const displayPendingCount = pendingCount || requestsList.filter((r: any) => r.status === "Pending").length;
+  const displayPendingCount = pendingCount || 0;
 
   return (
     <div className="w-full rounded-xl bg-white p-4 overflow-x-auto">
@@ -128,8 +146,8 @@ const BooksRequest = () => {
       {error && <p className="text-center text-red-500 py-8">{error}</p>}
 
       {!isLoading && !error && (
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 border border-gray-200 px-2 py-3 text-sm font-medium text-gray-700">
+        <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 bg-gray-50 border-b border-gray-200 px-2 py-3 text-sm font-medium text-gray-700">
             <p>Request ID</p>
             <p>Book Title</p>
             <p>Member Name</p>
@@ -137,101 +155,116 @@ const BooksRequest = () => {
             <p>Status</p>
             <p className="text-center">Actions</p>
           </div>
-          {requestsList.map((item: any, index: number) => {
-            const bookDetails = getBookDetails(item);
-            const memberDetails = getMemberDetails(item);
-            const activeIssues = getActiveIssues(item);
-            const requestDate = item.requestDate || item.requestedOn || item.createdAt;
-            const requestId = item.requestId || item._id?.slice(-6) || `REQ${String(index + 1).padStart(3, '0')}`;
+          <div className="divide-y divide-gray-200">
+            {requestsList.map((item: any, index: number) => {
+              const bookDetails = getBookDetails(item);
+              const memberDetails = getMemberDetails(item);
+              const activeIssues = getActiveIssues(item);
+              const requestDate = item.requestDate || item.requestedOn || item.createdAt;
+              const requestId = item.requestId || item._id?.slice(-6) || `REQ${String(index + 1).padStart(3, '0')}`;
 
-            return (
-              <div
-                key={`${item._id || 'req'}-${index}`}
-                className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 items-start border border-gray-200 py-5 px-2 text-sm gap-3"
-              >
-                <p className="font-medium">{requestId}</p>
-                <div>
-                  <p className="font-semibold">{bookDetails.title}</p>
-                  <p className="text-xs text-gray-500">by {bookDetails.author}</p>
-                </div>
-                <div>
-                  <p className="font-semibold">
-                    {memberDetails.name}{" "}
-                    <span className="text-xs text-gray-500">(ID: {memberDetails.memberId})</span>
-                  </p>
-                  <p className="text-xs text-gray-500">{memberDetails.email}</p>
-                  <p className="text-xs text-gray-500">{memberDetails.phone}</p>
-                  <span className="mt-1 inline-block rounded-full bg-blue-200 px-2 py-0.5 text-xs text-blue-700">
-                    {activeIssues} Active Issues
-                  </span>
-                </div>
-                <p>{formatDate(requestDate)}</p>
-                <div>
-                  {item.status?.toLowerCase() === "rejected" && (
-                    <span className="rounded-full bg-red-500 px-3 py-1 text-xs text-white">
-                      Rejected
+              return (
+                <div
+                  key={`${item._id || 'req'}-${index}`}
+                  className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 items-start py-5 px-2 text-sm gap-3 hover:bg-gray-50 transition-colors"
+                >
+                  <p className="font-medium">{requestId}</p>
+                  <div>
+                    <p className="font-semibold">{bookDetails.title}</p>
+                    <p className="text-xs text-gray-500">by {bookDetails.author}</p>
+                  </div>
+                  <div>
+                    <p className="font-semibold text-gray-900">
+                      {memberDetails.name}{" "}
+                      <span className="text-xs text-gray-500 font-normal">(ID: {memberDetails.memberId})</span>
+                    </p>
+                    <p className="text-xs text-gray-500">{memberDetails.email}</p>
+                    <p className="text-xs text-gray-500">{memberDetails.phone}</p>
+                    <span className="mt-1 inline-block rounded-full bg-blue-50 px-2 py-0.5 text-[10px] text-blue-700 font-medium">
+                      {activeIssues.length} Active Issues
                     </span>
-                  )}
+                  </div>
+                  <p className="text-gray-600">{formatDate(requestDate)}</p>
+                  <div>
+                    {item.status?.toLowerCase() === "rejected" && (
+                      <span className="rounded-full bg-red-500 px-3 py-1 text-xs text-white">
+                        Rejected
+                      </span>
+                    )}
 
-                  {item.status?.toLowerCase() === "pending" && (
-                    <span className="rounded-full bg-yellow-500 px-3 py-1 text-xs text-white">
-                      Pending
-                    </span>
-                  )}
+                    {item.status?.toLowerCase() === "pending" && (
+                      <span className="rounded-full bg-yellow-500 px-3 py-1 text-xs text-white">
+                        Pending
+                      </span>
+                    )}
 
-                  {item.status?.toLowerCase() === "approved" && (
-                    <span className="rounded-full bg-green-500 px-3 py-1 text-xs text-white">
-                      Approved
-                    </span>
-                  )}
-                </div>
-                <div className="flex justify-start md:justify-center gap-2">
-                  {item.status?.toLowerCase() === "pending" && (
-                    <>
-                      <button className="rounded-lg border p-2 hover:bg-gray-100">
-                        <img
-                          src={view}
-                          alt="view"
-                          className="h-4 w-4"
-                          onClick={() => handleViewPending(item._id)}
-                        />
-                      </button>
+                    {item.status?.toLowerCase() === "approved" && (
+                      <span className="rounded-full bg-green-500 px-3 py-1 text-xs text-white">
+                        Approved
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex justify-start md:justify-center gap-2">
+                    {item.status?.toLowerCase() === "pending" && (
+                      <>
+                        <button className="rounded-lg border p-2 hover:bg-gray-100 transition-colors">
+                          <img
+                            src={view}
+                            alt="view"
+                            className="h-4 w-4"
+                            onClick={() => handleViewPending(item._id)}
+                          />
+                        </button>
 
-                      <button
-                        className="rounded-lg bg-green-500 p-2"
-                        onClick={() => handleOpenApprove(item._id)}
+                        <button
+                          className="rounded-lg bg-green-500 p-2 hover:bg-green-600 transition-colors"
+                          onClick={() => handleOpenApprove(item._id)}
+                        >
+                          <img src={accept} alt="accept" className="h-4 w-4" />
+                        </button>
+
+                        <button
+                          className="rounded-lg bg-red-500 p-2 hover:bg-red-600 transition-colors"
+                          onClick={() => handleOpenReject(item._id)}
+                        >
+                          <img src={reject} alt="reject" className="h-4 w-4" />
+                        </button>
+                      </>
+                    )}
+
+                    {item.status?.toLowerCase() === "rejected" && (
+                      <span className="rounded-lg bg-gray-100 px-3 py-1 text-xs border border-gray-200 text-gray-500">
+                        {formatDate(item.rejectedDate || item.updatedAt)}
+                      </span>
+                    )}
+
+                    {item.status?.toLowerCase() === "approved" && (
+                      <span
+                        className="rounded-lg bg-gray-100 px-3 py-1 text-xs border border-gray-200 text-gray-500 cursor-pointer hover:bg-gray-200 transition-colors"
+                        onClick={() => {
+                          setSelectedRequestId(item._id);
+                          setshowApprovebook(true);
+                        }}
                       >
-                        <img src={accept} alt="accept" className="h-4 w-4" />
-                      </button>
-
-                      <button
-                        className="rounded-lg bg-red-500 p-2"
-                        onClick={() => handleOpenReject(item._id)}
-                      >
-                        <img src={reject} alt="reject" className="h-4 w-4" />
-                      </button>
-                    </>
-                  )}
-
-                  {item.status?.toLowerCase() === "rejected" && (
-                    <span className="rounded-lg bg-gray-100 px-3 py-1 text-xs border border-gray-200">
-                      {formatDate(item.rejectedDate || item.updatedAt)}
-                    </span>
-                  )}
-
-                  {item.status?.toLowerCase() === "approved" && (
-                    <span
-                      className="rounded-lg bg-gray-100 px-3 py-1 text-xs border border-gray-200"
-                      onClick={() => setshowApprovebook(true)}
-                    >
-                      Processed
-                    </span>
-                  )}
+                        Processed
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </>
+              );
+            })}
+            {requestsList.length === 0 && (
+              <div className="py-8 text-center text-gray-500">No requests found</div>
+            )}
+          </div>
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+            totalEntries={total}
+            limit={limit}
+          />
+        </div>
       )}
 
       {showPendingbook && selectedRequestId && (

@@ -2,10 +2,10 @@ import Client from '../../../api';
 
 const api = new Client();
 
-export const getAllRequests = async () => {
+export const getAllRequests = async (params?: any) => {
   try {
-    const response = await api.admin.bookRequests.getAll();
-    return response.data?.data || response.data || [];
+    const response = await api.admin.bookRequests.getAll(params);
+    return response.data;
   } catch (error) {
     console.error('Error fetching requests:', error);
     throw error;

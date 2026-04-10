@@ -48,6 +48,10 @@ interface IssuedBooksState {
   issuesCount: number;
   isLoading: boolean;
   error: string | null;
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 const initialState: IssuedBooksState = {
@@ -59,6 +63,10 @@ const initialState: IssuedBooksState = {
   issuesCount: 0,
   isLoading: false,
   error: null,
+  total: 0,
+  page: 1,
+  limit: 10,
+  totalPages: 0,
 };
 
 const issuedBooksSlice = createSlice({
@@ -71,6 +79,10 @@ const issuedBooksSlice = createSlice({
     clearSelectedIssue: (state) => {
       state.selectedIssue = null;
     },
+    setPagination: (state, action) => {
+      state.page = action.payload.page;
+      state.limit = action.payload.limit;
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -80,7 +92,11 @@ const issuedBooksSlice = createSlice({
       })
       .addCase(fetchAllIssues.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.issues = action.payload;
+        state.issues = action.payload.data || [];
+        state.total = action.payload.total || 0;
+        state.page = action.payload.page || 1;
+        state.limit = action.payload.limit || 10;
+        state.totalPages = action.payload.totalPages || 0;
       })
       .addCase(fetchAllIssues.rejected, (state, action) => {
         state.isLoading = false;
@@ -116,7 +132,7 @@ const issuedBooksSlice = createSlice({
       })
       .addCase(fetchOverdueIssues.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.overdueIssues = action.payload;
+        state.overdueIssues = action.payload.data || [];
       })
       .addCase(fetchOverdueIssues.rejected, (state, action) => {
         state.isLoading = false;
@@ -216,5 +232,5 @@ export {
   deleteExistingIssue,
 } from '../../features/IssuedBooks/thunks';
 
-export const { clearIssuedBooksError, clearSelectedIssue } = issuedBooksSlice.actions;
+export const { clearIssuedBooksError, clearSelectedIssue, setPagination } = issuedBooksSlice.actions;
 export default issuedBooksSlice.reducer;
