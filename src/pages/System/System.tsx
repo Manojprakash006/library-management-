@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import clock from "../../assets/clock black.png";
 import { useAppDispatch, useAppSelector } from "../../hooks/redux";
 import { fetchActivityLogs } from "../../features/ActivityLogs/thunks";
@@ -9,9 +9,14 @@ import Pagination from "../../components/shared/Pagination";
 const System = () => {
   const dispatch = useAppDispatch();
   const { logs, isLoading, error, total, page, limit, totalPages } = useAppSelector((state) => state.activityLogs);
+  const lastFetchRef = useRef<{page:number, limit:number}>({page: 0, limit: 0});
 
   useEffect(() => {
-    dispatch(fetchActivityLogs({ page, limit }));
+    const lastFetch = lastFetchRef.current;
+    if (lastFetch.page !== page || lastFetch.limit !== limit) {
+      dispatch(fetchActivityLogs({ page, limit }));
+      lastFetchRef.current = { page, limit };
+    }
   }, [dispatch, page, limit]);
 
   const handlePageChange = (newPage: number) => {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FONTS } from "../../uiconstants/constants";
 import location from "../../assets/locationblack.png";
@@ -15,9 +15,16 @@ const RackWiseBookManagement = () => {
   const [selectedRack, setSelectedRack] = useState<any>(null);
   const [showIssueBook, setShowIssueBook] = useState(false);
 
+  const hasFetched = useRef(false);
+
   useEffect(() => {
-    dispatch(fetchRacks());
-  }, [dispatch]);
+    if (!hasFetched.current) {
+      if (!racks || racks.length === 0) {
+        dispatch(fetchRacks());
+      }
+      hasFetched.current = true;
+    }
+  }, [dispatch, racks?.length]);
 
   return (
     <div className="p-6 bg-white">

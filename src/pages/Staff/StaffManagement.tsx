@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
 import { fetchStaff, fetchStaffStats, removeStaff } from "../../features/Staff/thunks";
@@ -36,9 +36,18 @@ const StaffManagement = () => {
   const [search, setSearch] = useState("");
   const [showIssueBook, setShowIssueBook] = useState(false);
 
+  const lastFetchRef = useRef<{page:number, limit:number}>({page: 0, limit: 0});
+
   useEffect(() => {
-    dispatch(fetchStaff({ page, limit }));
-    dispatch(fetchStaffStats());
+    const lastFetch = lastFetchRef.current;
+    if (lastFetch.page !== page || lastFetch.limit !== limit) {
+      dispatch(fetchStaff({ page, limit }));
+      lastFetchRef.current = { page, limit };
+    }
+    
+    if (!stats) {
+      dispatch(fetchStaffStats());
+    }
   }, [dispatch, page, limit]);
 
   const handlePageChange = (newPage: number) => {

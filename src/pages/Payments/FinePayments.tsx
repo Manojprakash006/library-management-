@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Search, ChevronDown, User, Receipt, Plus, X } from 'lucide-react';
 import { FONTS } from '../../uiconstants/constants';
 import { useDispatch, useSelector } from 'react-redux';
@@ -66,13 +66,24 @@ export const FinePayments = () => {
     }
   }, [createReason, bookPrice]);
 
+  const lastFetchRef = useRef<{page:number, limit:number, query:string}>({page: 0, limit: 0, query: ""});
+
   useEffect(() => {
-    if (searchQuery.trim()) {
-      dispatch(fetchMemberFines({ memberId: searchQuery.trim(), params: { page, limit } }));
-    } else {
-      dispatch(fetchAllSystemFines({ page, limit }));
+    const currentQuery = searchQuery.trim();
+    const currentFetch = lastFetchRef.current;
+    
+    if (currentFetch.page !== page || currentFetch.limit !== limit || currentFetch.query !== currentQuery) {
+      if (currentQuery) {
+        dispatch(fetchMemberFines({ memberId: currentQuery, params: { page, limit } }));
+      } else {
+        dispatch(fetchAllSystemFines({ page, limit }));
+      }
+      lastFetchRef.current = {page, limit, query: currentQuery};
     }
-    dispatch(fetchAllIssues());
+
+    if (!issues || issues.length === 0) {
+      dispatch(fetchAllIssues({ pageNum: 1, limitNum: 100 })); // Fetch a larger set for lookup
+    }
 
     return () => {
       dispatch(clearFines());

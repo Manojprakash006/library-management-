@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
 import { fetchMembers, removeMember, setPagination } from "../../store/slices/membersSlice";
@@ -26,8 +26,14 @@ const Members = () => {
   const [deleteModal, setDeleteModal] = useState<Member | null>(null);
   const [showIssueBook, setShowIssueBook] = useState(false);
 
+  const lastFetchRef = useRef<{page:number, limit:number}>({page: 0, limit: 0});
+
   useEffect(() => {
-    dispatch(fetchMembers({ page, limit }));
+    const lastFetch = lastFetchRef.current;
+    if (lastFetch.page !== page || lastFetch.limit !== limit) {
+      dispatch(fetchMembers({ page, limit }));
+      lastFetchRef.current = { page, limit };
+    }
   }, [dispatch, page, limit]);
 
   const handlePageChange = (newPage: number) => {

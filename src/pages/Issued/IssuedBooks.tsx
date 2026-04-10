@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
 import { fetchAllIssues, returnBookIssue, setPagination } from "../../store/slices/issuedBooksSlice";
@@ -21,11 +21,24 @@ const IssuedBooks: React.FC = () => {
   const [returnModal, setReturnModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'active' | 'returned'>('active');
 
+  const lastFetchRef = useRef<string>("");
+
   useEffect(() => {
-    dispatch(fetchAllIssues({ page, limit, status: activeTab }));
-    dispatch(fetchBooks());
-    dispatch(fetchMembers());
+    const fetchKey = `${page}-${limit}-${activeTab}`;
+    if (lastFetchRef.current !== fetchKey) {
+      lastFetchRef.current = fetchKey;
+      dispatch(fetchAllIssues({ page, limit, status: activeTab }));
+    }
   }, [dispatch, page, limit, activeTab]);
+
+  useEffect(() => {
+    if (!books || books.length === 0) {
+      dispatch(fetchBooks());
+    }
+    if (!members || members.length === 0) {
+      dispatch(fetchMembers());
+    }
+  }, [dispatch, books?.length, members?.length]);
 
   const handlePageChange = (newPage: number) => {
     dispatch(setPagination({ page: newPage, limit }));

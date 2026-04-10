@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import view from "../../assets/login/view.png";
 import accept from "../../assets/accept.png";
@@ -27,11 +27,24 @@ const BooksRequest = () => {
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
   const [showIssueBook, setShowIssueBook] = useState(false);
 
+  const lastFetchRef = useRef<string>("");
+
   useEffect(() => {
-    dispatch(fetchAllRequests({ page, limit }));
-    dispatch(fetchBooks());
-    dispatch(fetchMembers());
+    const fetchKey = `${page}-${limit}`;
+    if (lastFetchRef.current !== fetchKey) {
+      lastFetchRef.current = fetchKey;
+      dispatch(fetchAllRequests({ page, limit }));
+    }
   }, [dispatch, page, limit]);
+
+  useEffect(() => {
+    if (!books || books.length === 0) {
+      dispatch(fetchBooks());
+    }
+    if (!members || members.length === 0) {
+      dispatch(fetchMembers());
+    }
+  }, [dispatch, books?.length, members?.length]);
 
   const handlePageChange = (newPage: number) => {
     dispatch(setPagination({ page: newPage, limit }));
