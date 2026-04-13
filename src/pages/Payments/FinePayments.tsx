@@ -30,6 +30,7 @@ export const FinePayments = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [createMemberId, setCreateMemberId] = useState('');
   const [createBookId, setCreateBookId] = useState('');
+  const [createIssueId, setCreateIssueId] = useState('');
   const [bookPrice, setBookPrice] = useState<number | null>(null);
   const [createAmount, setCreateAmount] = useState('');
   const [createReason, setCreateReason] = useState('');
@@ -165,19 +166,23 @@ export const FinePayments = () => {
   };
 
   const handleCreateFine = () => {
-    if (!createMemberId || !createAmount || !createReason) {
-      alert('Please fill all fields');
+    if (!createMemberId || !createAmount || !createReason || !createIssueId) {
+      alert('Please fill all fields and select a valid book issue');
       return;
     }
     dispatch(
       createManualFine({
         memberId: createMemberId,
+        bookId: createBookId,
+        issueId: createIssueId,
         amount: parseFloat(createAmount),
         reason: createReason,
       })
     );
     setShowCreateModal(false);
     setCreateMemberId('');
+    setCreateBookId('');
+    setCreateIssueId('');
     setCreateAmount('');
     setCreateReason('');
   };
@@ -581,6 +586,11 @@ export const FinePayments = () => {
                         setCreateBookId(bookId);
                         // Find the issueId for this book
                         const issue = memberRecentBooks.find(i => (i.bookId || i.book?._id) === bookId);
+                        if (issue) {
+                          setCreateIssueId(issue._id || issue.issueId);
+                        } else {
+                          setCreateIssueId('');
+                        }
                       }}
                       className="w-full appearance-none border border-gray-200 rounded-lg p-2.5 text-sm text-gray-800 bg-white outline-none focus:border-blue-500 cursor-pointer shadow-sm"
                     >

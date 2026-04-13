@@ -23,6 +23,7 @@ export interface Fine {
 export interface CreateFineData {
   memberId: string;
   bookId?: string;
+  issueId?: string;
   amount: number;
   reason: string;
 }
