@@ -45,6 +45,17 @@ export default function Books() {
     dispatch(fetchBooks());
   }, [dispatch]);
 
+  const filteredBooks = books.filter((book) => {
+    const searchLower = search.toLowerCase();
+    return (
+      book.title?.toLowerCase().includes(searchLower) ||
+      book.author?.toLowerCase().includes(searchLower) ||
+      book.isbn?.toLowerCase().includes(searchLower) ||
+      book.bookId?.toLowerCase().includes(searchLower) ||
+      book._id?.toLowerCase().includes(searchLower)
+    );
+  });
+
   return (
     <div className="p-8">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
@@ -96,7 +107,7 @@ export default function Books() {
             </thead>
 
             <tbody className="divide-y divide-gray-200">
-              {books.map((book) => (
+              {filteredBooks.map((book) => (
                 <tr key={book._id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-4 py-3 text-[#717182]">{book.bookId || book._id}</td>
                   <td

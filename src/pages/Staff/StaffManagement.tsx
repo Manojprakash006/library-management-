@@ -122,16 +122,13 @@ const StaffManagement = () => {
       <div className="p-4 rounded-xl mb-4 border border-gray-200">
 
         <div className="flex items-center gap-2 mb-3">
-          <img src={filterIcon} className="h-4 w-4" />
-          <p className="font-semibold">Filters & Search</p>
+          <p className="font-semibold">Search</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         
 
-          <select className="border border-gray-200 bg-gray-100 p-2 rounded-lg">
-            <option>All Shifts</option>
-          </select>
+          
 
           <input
             type="text"

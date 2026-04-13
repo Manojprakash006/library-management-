@@ -151,47 +151,49 @@ const Reports = () => {
             </h2>
           </div>
 
-          {racks.length > 0 ? (
-            racks.map((rack: any, index: number) => {
-              const total = rack.total || 0;
-              const capacity = rack.capacity || 50;
-              const percentFull = rack.capacityPercentage || (capacity > 0 ? Math.round((total / capacity) * 100) : 0);
+          <div className="max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+            {racks.length > 0 ? (
+              racks.map((rack: any, index: number) => {
+                const total = rack.total || 0;
+                const capacity = rack.capacity || 50;
+                const percentFull = rack.capacityPercentage || (capacity > 0 ? Math.round((total / capacity) * 100) : 0);
 
-              return (
-                <div
-                  key={index}
-                  className="border border-[#0000001A] rounded-lg p-4 mb-4 last:mb-0"
-                >
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <p className="font-medium text-[#0A0A0A]" style={{ ...FONTS.Boldtext }}>
-                        {rack.rackNumber || rack.rack || `Rack ${index + 1}`}
-                      </p>
-                      <p className="text-xs text-gray-400">{rack.location || 'Main Hall'}</p>
+                return (
+                  <div
+                    key={index}
+                    className="border border-[#0000001A] rounded-lg p-4 mb-4 last:mb-0"
+                  >
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <p className="font-medium text-[#0A0A0A]" style={{ ...FONTS.Boldtext }}>
+                          {rack.rackNumber || rack.rack || `Rack ${index + 1}`}
+                        </p>
+                        <p className="text-xs text-gray-400">{rack.location || 'Main Hall'}</p>
+                      </div>
+
+                      <span className="text-xs bg-black text-white px-2 py-1 rounded-full">
+                        {percentFull}% Full
+                      </span>
                     </div>
 
-                    <span className="text-xs bg-black text-white px-2 py-1 rounded-full">
-                      {percentFull}% Full
-                    </span>
+                    <div className="flex gap-30 mt-3 text-sm" style={{ ...FONTS.Boldtext }}>
+                      <div>
+                        Total <p className="font-semibold">{total}</p>
+                      </div>
+                      <div className="text-green-600" style={{ ...FONTS.Boldtext }}>
+                        Available <p className="font-semibold">{rack.available ?? 0}</p>
+                      </div>
+                      <div className="text-red-500" style={{ ...FONTS.Boldtext }}>
+                        Issued <p className="font-semibold">{rack.issued ?? 0}</p>
+                      </div>
+                    </div>
                   </div>
-
-                  <div className="flex gap-30 mt-3 text-sm" style={{ ...FONTS.Boldtext }}>
-                    <div>
-                      Total <p className="font-semibold">{total}</p>
-                    </div>
-                    <div className="text-green-600" style={{ ...FONTS.Boldtext }}>
-                      Available <p className="font-semibold">{rack.available ?? 0}</p>
-                    </div>
-                    <div className="text-red-500" style={{ ...FONTS.Boldtext }}>
-                      Issued <p className="font-semibold">{rack.issued ?? 0}</p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })
-          ) : (
-            <p className="text-gray-400 italic">No rack data available</p>
-          )}
+                );
+              })
+            ) : (
+              <p className="text-gray-400 italic">No rack data available</p>
+            )}
+          </div>
         </div>
 
         {/* Member Activity Report */}

@@ -71,6 +71,7 @@ class Client {
       update: (id: string, data: any) => httpClient.update(API_END_POINTS.issueBooks.update.replace(":id", id), data),
       return: (id: string) => httpClient.update(API_END_POINTS.issueBooks.return.replace(":id", id), {}),
       delete: (id: string) => httpClient.delete(API_END_POINTS.issueBooks.delete.replace(":id", id)),
+      getByMember: (memberId: string) => httpClient.get(API_END_POINTS.issueBooks.getByMember.replace(":memberId", memberId)),
     },
 
     damageReports: {
@@ -125,7 +126,13 @@ class Client {
       markAllRead: () => httpClient.post(API_END_POINTS.memberNotifications.markAllRead, {}),
     },
 
-    
+    payment: {
+      getMemberFines: (memberId: string) => httpClient.get(API_END_POINTS.payment.getall.replace(":memberId", memberId)),
+      getAllFines: () => httpClient.get(API_END_POINTS.payment.getAll),
+      createFine: (data: any) => httpClient.post(API_END_POINTS.payment.lostdamage, data),
+      payFine: (id: string, data: any) => httpClient.post(API_END_POINTS.payment.cashpayment.replace(":id", id), data),
+    },
+
   };
 }
 

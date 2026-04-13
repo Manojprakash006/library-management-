@@ -14,170 +14,306 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { books, members, isLoading } = useSelector((state: RootState) => state.dashboard);
 
-  const [selectedBook, setSelectedBook] = useState<string>("");
-  const [selectedMember, setSelectedMember] = useState<string>("");
+  const [searchBook, setSearchBook] = useState<string>("");
+  const [selectedBooks, setSelectedBooks] = useState<any[]>([]);
+  const [selectedMemberId, setSelectedMemberId] = useState<string>("");
   const [issueType, setIssueType] = useState<"inside" | "home">("home");
   const [days, setDays] = useState<number>(7);
+  const [memberSearch, setMemberSearch] = useState("");
+  const [bookSearch, setBookSearch] = useState("");
 
-  const booksList = books || [];
-  const membersList = members || [];
-  
-  const selectedBookObj = booksList.find((b: any) => b._id === selectedBook);
-  const isReferenceBook = selectedBookObj?.bookType === "Reference Book";
+  const rawBooks = books || [];
+
+  // Flatten and filter books
+  const booksList = React.useMemo(() => {
+    const flattened = (Array.isArray(rawBooks) && rawBooks.length > 0 && 'books' in rawBooks[0])
+      ? rawBooks.flatMap((rack: any) => rack.books || [])
+      : rawBooks;
+
+    return flattened.filter((b: any) =>
+      b.title?.toLowerCase().includes(bookSearch.toLowerCase()) ||
+      b.bookId?.toLowerCase().includes(bookSearch.toLowerCase()) ||
+      b.isbn?.toLowerCase().includes(bookSearch.toLowerCase()) ||
+      b.author?.toLowerCase().includes(bookSearch.toLowerCase())
+    );
+  }, [rawBooks, bookSearch]);
+
+  const membersList = React.useMemo(() => {
+    return (members || []).filter((m: any) =>
+      m.name?.toLowerCase().includes(memberSearch.toLowerCase()) ||
+      m.memberId?.toLowerCase().includes(memberSearch.toLowerCase())
+    );
+  }, [members, memberSearch]);
+
+  // Auto-select member if only one result
+  useEffect(() => {
+    if (membersList.length === 1 && memberSearch.trim() !== "") {
+      setSelectedMemberId(membersList[0]._id);
+    }
+  }, [memberSearch, membersList]);
+
+  // Auto-select book if only one result
+  useEffect(() => {
+    if (booksList.length === 1 && bookSearch.trim() !== "") {
+      setSearchBook(booksList[0]._id);
+    }
+  }, [bookSearch, booksList]);
+
+  const selectedMember = (members || []).find((m: any) => m._id === selectedMemberId);
+  const currentBooksCount = selectedMember?.booksHeld || 0;
+  const maxAllowed = 5;
+  const remainingSlots = maxAllowed - currentBooksCount;
 
   useEffect(() => {
     dispatch(fetchBooks());
     dispatch(fetchMembers());
   }, [dispatch]);
 
-  useEffect(() => {
-    if (isReferenceBook && issueType === "home") {
-      setIssueType("inside");
+  const handleAddBook = (bookId: string) => {
+    if (!bookId) return;
+    if (selectedBooks.length + currentBooksCount >= maxAllowed) {
+      toast.error(`Member already has ${currentBooksCount} books. Max limit is ${maxAllowed}.`);
+      return;
     }
-  }, [isReferenceBook, issueType]);
-
-  const handleIssue = async () => {
-    if (!selectedBook || !selectedMember) {
-      toast.error("Please select a book and a member");
+    if (selectedBooks.find(b => b._id === bookId)) {
+      toast.error("Book already added to basket");
       return;
     }
 
-    const payload: any = {
-      bookId: selectedBook,
-      memberId: selectedMember,
-      issueType: issueType === "home" ? "Taking Home" : "Reading Inside Library",
-    };
+    const book = booksList.find((b: any) => b._id === bookId);
+    if (book) {
+      if (book.bookType === "Reference Book" && issueType === "home") {
+        toast.error("Reference books can only be read inside library");
+        return;
+      }
+      setSelectedBooks([...selectedBooks, book]);
+      setSearchBook("");
+    }
+  };
 
-    // Only add numberOfDays for Taking Home, not for Reading Inside Library
-    if (issueType === "home") {
-      payload.numberOfDays = days;
+  const handleRemoveBook = (bookId: string) => {
+    setSelectedBooks(selectedBooks.filter(b => b._id !== bookId));
+  };
+
+  const handleIssue = async () => {
+    if (selectedBooks.length === 0 || !selectedMemberId) {
+      toast.error("Please select at least one book and a member");
+      return;
     }
 
     try {
-      await dispatch(issueBook(payload)).unwrap();
+      // Loop through all selected books and issue them
+      for (const book of selectedBooks) {
+        const payload: any = {
+          bookId: book._id,
+          memberId: selectedMemberId,
+          issueType: issueType === "home" ? "Taking Home" : "Reading Inside Library",
+        };
+
+        if (issueType === "home") {
+          payload.numberOfDays = days;
+        }
+
+        await dispatch(issueBook(payload)).unwrap();
+      }
+
       await dispatch(fetchBooks());
+      await dispatch(fetchMembers());
       await dispatch(fetchAllIssues());
-      toast.success("Book issued successfully");
+
+      toast.success(`${selectedBooks.length} book(s) issued successfully`);
       onClose();
     } catch (error: any) {
-      console.error("Failed to issue book:", error);
-      toast.error(typeof error === 'string' ? error : (error?.message || "Failed to issue book. It may be out of stock."));
+      console.error("Failed to issue books:", error);
+      toast.error(typeof error === 'string' ? error : (error?.message || "Failed to issue some books. Check stock."));
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-white w-full max-w-lg rounded-xl shadow-xl p-6">
-        <div className="flex justify-between items-start pb-4">
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+      <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
+        {/* Header */}
+        <div className="flex justify-between items-start px-6 py-5 border-b border-gray-100">
           <div>
-            <h1 style={{ ...FONTS.header }} className="text-xl font-semibold text-[#0A0A0A]">
-              Issue Book to Member
+            <h1 style={{ ...FONTS.Boldtext }} className="text-xl font-bold text-gray-900">
+              Bulk Issue Books
             </h1>
-            <p className="text-sm text-gray-500 mt-1">
-              Select a book, member, and issue type to complete the transaction.
+            <p className="text-xs text-gray-400 mt-1 uppercase font-bold tracking-tight">
+              Member can hold up to 5 books total
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
             </svg>
           </button>
         </div>
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Select Book</label>
+
+        <div className="overflow-y-auto px-6 py-5 space-y-6 scrollbar-hide">
+          {/* Member Selection */}
+          <div className="space-y-2">
+            <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Step 1: Select Member</label>
+            <input
+              type="text"
+              placeholder="Search member ID or name..."
+              value={memberSearch}
+              onChange={(e) => setMemberSearch(e.target.value)}
+              className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2 text-xs outline-none focus:border-indigo-400 transition-all mb-1"
+            />
             <select
-              className="w-full bg-gray-100 border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/5"
-              value={selectedBook}
-              onChange={(e) => setSelectedBook(e.target.value)}
-            >
-              <option value="">Choose a book</option>
-              {booksList.map((book: any) => (
-                <option key={book._id} value={book._id}>
-                  {book.title} - {book.author}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Select Member</label>
-            <select
-              className="w-full bg-gray-100 border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/5"
-              value={selectedMember}
-              onChange={(e) => setSelectedMember(e.target.value)}
+              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all"
+              value={selectedMemberId}
+              onChange={(e) => {
+                setSelectedMemberId(e.target.value);
+                setSelectedBooks([]); // Reset basket when member changes
+              }}
             >
               <option value="">Choose a member</option>
               {membersList.map((member: any) => (
                 <option key={member._id} value={member._id}>
-                  {member.name} - {member.email}
+                  {member.memberId} - {member.name} ({member.booksHeld || 0} held)
                 </option>
               ))}
             </select>
+            {selectedMember && (
+              <div className="flex items-center justify-between px-1">
+                <p className="text-xs text-indigo-600 font-semibold italic">Available slots: {remainingSlots}</p>
+              </div>
+            )}
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Issue Type</label>
-            <div className="space-y-2">
-              <label className="flex items-center gap-2.5 text-sm text-gray-700 cursor-pointer">
-                <input
-                  type="radio"
-                  name="issueType"
-                  checked={issueType === "inside"}
-                  onChange={() => setIssueType("inside")}
-                  className="w-4 h-4 text-black border-gray-300 focus:ring-black"
-                />
-                Reading Inside Library
-              </label>
-              {!isReferenceBook && (
-                <label className="flex items-center gap-2.5 text-sm text-gray-700 cursor-pointer">
+
+          {/* Issue Type & Days */}
+          {selectedMemberId && (
+            <div className="grid grid-cols-2 gap-4 bg-indigo-50/50 p-4 rounded-xl border border-indigo-100 animate-in fade-in slide-in-from-top-2 duration-300">
+              <div className="space-y-2">
+                <label className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">Issue Type</label>
+                <select
+                  className="w-full bg-white border border-indigo-100 rounded-lg px-3 py-2 text-sm text-gray-900 outline-none"
+                  value={issueType}
+                  onChange={(e) => setIssueType(e.target.value as any)}
+                >
+                  <option value="home">Taking Home</option>
+                  <option value="inside">Reading Inside</option>
+                </select>
+              </div>
+
+              {issueType === "home" && (
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">Duration (Days)</label>
                   <input
-                    type="radio"
-                    name="issueType"
-                    checked={issueType === "home"}
-                    onChange={() => setIssueType("home")}
-                    className="w-4 h-4 text-black border-gray-300 focus:ring-black"
+                    type="number"
+                    value={days}
+                    onChange={(e) => setDays(Number(e.target.value))}
+                    min={1}
+                    className="w-full bg-white border border-indigo-100 rounded-lg px-3 py-2 text-sm text-gray-900 outline-none"
                   />
-                  Taking Home
-                </label>
+                </div>
               )}
             </div>
-          </div>
-          {issueType === "home" && (
-            <>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Number of Days</label>
+          )}
+
+          {/* Book Selection & Basket */}
+          {selectedMemberId && (
+            <div className="space-y-4 animate-in fade-in duration-500 delay-150">
+              <div className="space-y-2">
+                <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Step 2: Add Books to Basket ({selectedBooks.length}/{remainingSlots})</label>
                 <input
-                  type="number"
-                  value={days}
-                  onChange={(e) => setDays(Number(e.target.value))}
-                  min={1}
-                  className="w-full bg-gray-100 border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/5"
+                  type="text"
+                  placeholder="Search book title or ID..."
+                  value={bookSearch}
+                  onChange={(e) => setBookSearch(e.target.value)}
+                  className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2 text-xs outline-none focus:border-indigo-400 transition-all mb-1"
                 />
+                <div className="flex gap-2">
+                  <select
+                    className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-indigo-500 transition-all"
+                    value={searchBook}
+                    onChange={(e) => setSearchBook(e.target.value)}
+                  >
+                    <option value="">Search and pick a book</option>
+                    {booksList.map((book: any) => {
+                      const isAvailable = (book.available !== undefined ? book.available > 0 : book.status === "Available");
+                      return (
+                        <option key={book._id} value={book._id} disabled={!isAvailable}>
+                          {book.title} — {isAvailable ? `Available (${book.available || 1})` : `Unavailable (${book.status})`}
+                        </option>
+                      );
+                    })}
+                  </select>
+                  <button
+                    onClick={() => handleAddBook(searchBook)}
+                    disabled={!searchBook || selectedBooks.length >= remainingSlots}
+                    className="bg-indigo-600 text-white px-5 py-3 rounded-xl font-bold text-sm hover:bg-indigo-700 disabled:bg-gray-200 disabled:cursor-not-allowed transition-all shadow-lg shadow-indigo-200 active:scale-95"
+                  >
+                    Add
+                  </button>
+                </div>
               </div>
-              <p className="text-xs text-gray-500">
-                Due Date: <span className="font-medium text-gray-700">
-                  {new Date(Date.now() + days * 24 * 60 * 60 * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ /g, '-')}
-                </span>
-              </p>
-            </>
+
+              {/* Basket View */}
+              <div className="space-y-3">
+                {selectedBooks.map((book) => (
+                  <div key={book._id} className="flex items-center justify-between bg-white border border-gray-100 p-3 rounded-xl shadow-sm hover:border-indigo-200 group transition-all animate-in zoom-in-95 duration-200">
+                    <div className="flex items-center gap-3 overflow-hidden">
+                      <div className="w-8 h-10 bg-gray-50 rounded flex items-center justify-center shrink-0">
+                        <svg className="w-4 h-4 text-gray-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21l-8-18h16l-8 18z" /></svg>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-bold text-sm text-gray-900 truncate">{book.title}</p>
+                        <p className="text-[10px] text-gray-400 font-medium uppercase">{book.author}</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => handleRemoveBook(book._id)}
+                      className="p-1.5 rounded-full text-gray-300 hover:text-red-500 hover:bg-red-50 transition-all opacity-0 group-hover:opacity-100"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                      </svg>
+                    </button>
+                  </div>
+                ))}
+
+                {selectedBooks.length === 0 && (
+                  <div className="border border-dashed border-gray-200 rounded-xl py-8 flex flex-col items-center justify-center opacity-40">
+                    <svg className="w-8 h-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+                    <p className="text-xs font-bold uppercase tracking-wider">Basket Empty</p>
+                  </div>
+                )}
+              </div>
+            </div>
           )}
         </div>
-        <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-100">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleIssue}
-            disabled={isLoading || !selectedBook || !selectedMember}
-            className="px-4 py-2 rounded-lg bg-black text-white text-sm font-medium hover:bg-gray-800 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
-          >
-            {isLoading ? "Issuing..." : "Issue Book"}
-          </button>
+
+        {/* Footer */}
+        <div className="px-6 py-5 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl">
+          <div className="flex justify-between items-center gap-4">
+            <div className="hidden sm:block">
+              {selectedBooks.length > 0 && (
+                <p className="text-xs text-gray-500 font-bold uppercase tracking-tight">
+                  Total: {selectedBooks.length} book{selectedBooks.length > 1 ? 's' : ''} to issue
+                </p>
+              )}
+            </div>
+            <div className="flex gap-3 w-full sm:w-auto">
+              <button
+                onClick={onClose}
+                className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl border border-gray-300 text-sm font-bold text-gray-700 hover:bg-gray-100 transition-all font-inter"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleIssue}
+                disabled={isLoading || selectedBooks.length === 0}
+                className="flex-2 sm:flex-none px-8 py-2.5 rounded-xl bg-[#4F39F6] text-white text-sm font-bold hover:bg-[#3D2AD1] disabled:bg-gray-200 disabled:cursor-not-allowed transition-all shadow-xl shadow-indigo-100 font-inter"
+              >
+                {isLoading ? "Processing..." : `Issue ${selectedBooks.length > 0 ? selectedBooks.length : ''} Book${selectedBooks.length > 1 ? 's' : ''}`}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
