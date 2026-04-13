@@ -112,11 +112,14 @@ const BooksRequest = () => {
     };
   };
 
-  const getActiveIssues = (item: any) => {
-    const member = item.member || item.memberId;
-    const memberId = typeof member === 'object' ? member._id : member;
-    // This is a simplified check, might need actual issue tracking
-    return []; 
+  const getActiveIssuesCount = (item: any) => {
+    if (item.currentlyBorrowed !== undefined) {
+      return item.currentlyBorrowed;
+    }
+    if (item.activeBookIds && Array.isArray(item.activeBookIds)) {
+      return item.activeBookIds.length;
+    }
+    return 0;
   };
 
   const formatDate = (dateString: string) => {
@@ -172,7 +175,7 @@ const BooksRequest = () => {
             {requestsList.map((item: any, index: number) => {
               const bookDetails = getBookDetails(item);
               const memberDetails = getMemberDetails(item);
-              const activeIssues = getActiveIssues(item);
+              const activeIssuesCount = getActiveIssuesCount(item);
               const requestDate = item.requestDate || item.requestedOn || item.createdAt;
               const requestId = item.requestId || item._id?.slice(-6) || `REQ${String(index + 1).padStart(3, '0')}`;
 
@@ -194,7 +197,7 @@ const BooksRequest = () => {
                     <p className="text-xs text-gray-500">{memberDetails.email}</p>
                     <p className="text-xs text-gray-500">{memberDetails.phone}</p>
                     <span className="mt-1 inline-block rounded-full bg-blue-50 px-2 py-0.5 text-[10px] text-blue-700 font-medium">
-                      {activeIssues.length} Active Issues
+                      {activeIssuesCount} Active Issues
                     </span>
                   </div>
                   <p className="text-gray-600">{formatDate(requestDate)}</p>
@@ -214,6 +217,12 @@ const BooksRequest = () => {
                     {item.status?.toLowerCase() === "approved" && (
                       <span className="rounded-full bg-green-500 px-3 py-1 text-xs text-white">
                         Approved
+                      </span>
+                    )}
+
+                    {(item.status?.toLowerCase() === "cancelled" || item.status?.toLowerCase() === "canceled") && (
+                      <span className="rounded-full bg-gray-500 px-3 py-1 text-xs text-white">
+                        Cancelled
                       </span>
                     )}
                   </div>
@@ -260,6 +269,12 @@ const BooksRequest = () => {
                         }}
                       >
                         Processed
+                      </span>
+                    )}
+
+                    {(item.status?.toLowerCase() === "cancelled" || item.status?.toLowerCase() === "canceled") && (
+                      <span className="rounded-lg bg-gray-100 px-3 py-1 text-xs border border-gray-200 text-gray-500">
+                        {formatDate(item.updatedAt)}
                       </span>
                     )}
                   </div>
