@@ -71,13 +71,14 @@ const IssuedBooks: React.FC = () => {
     const dueDate = issue.dueDate ? new Date(issue.dueDate) : null;
     const returnDate = issue.returnDate ? new Date(issue.returnDate) : null;
 
-    if (returnDate) {
+    if (returnDate || issue.status?.toLowerCase() === "returned") {
       return { text: "Returned", isOverdue: false };
     }
 
-    if (dueDate && now > dueDate) {
-      const daysOverdue = Math.ceil((now.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24));
-      return { text: `Overdue (${daysOverdue} days)`, isOverdue: true };
+    // Trust backend daysOverdue if available and status is Overdue
+    if (issue.status?.toLowerCase() === "overdue" || (dueDate && now > dueDate)) {
+      const days = issue.daysOverdue || Math.ceil((now.getTime() - (dueDate?.getTime() || 0)) / (1000 * 60 * 60 * 24));
+      return { text: `Overdue (${days} days)`, isOverdue: true };
     }
 
     if (dueDate) {
@@ -228,6 +229,7 @@ const IssuedBooks: React.FC = () => {
                 <th className="py-3 px-4">Issue Time</th>
                 <th className="py-3 px-4">Due Date</th>
                 <th className="py-3 px-4">Type</th>
+                <th className="py-3 px-4">Fine</th>
                 {activeTab === 'returned' ? (
                   <>
                     <th className="py-3 px-4">Return Date</th>
@@ -279,6 +281,13 @@ const IssuedBooks: React.FC = () => {
                         <span className="border border-[#0000001A] px-2 py-1 rounded text-xs text-gray-500">
                           {issue.issueType}
                         </span>
+                      </td>
+                      <td className="py-3 px-4">
+                        {issue.fine > 0 ? (
+                          <span className="text-red-600 font-semibold">₹{issue.fine}</span>
+                        ) : (
+                          <span className="text-gray-400">-</span>
+                        )}
                       </td>
                       {activeTab === 'returned' ? (
                         <>
@@ -393,6 +402,13 @@ const IssuedBooks: React.FC = () => {
                         {issue.issueType}
                       </div>
                     )}
+                    <div>
+                      <span className="text-gray-400">Fine:</span>
+                      <br />
+                      {issue.fine > 0 ? (
+                        <span className="text-red-600 font-bold">₹{issue.fine}</span>
+                      ) : "-"}
+                    </div>
                     <div>
                       <span className="text-gray-400">Status:</span>
                       <br />

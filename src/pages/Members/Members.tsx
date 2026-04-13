@@ -105,7 +105,7 @@ const Members = () => {
             </thead>
             <tbody className="divide-y divide-gray-200">
               {filtered.map((member) => {
-                const activeCount = member.booksHeld || 0;
+                const activeCount = member.currentlyBorrowed ?? member.booksHeld ?? 0;
                 const joinedDate = member.membershipDate || member.createdAt;
 
                 return (
