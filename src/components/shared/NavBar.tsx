@@ -26,35 +26,60 @@ const navItems = [
 
 const NavBar = () => {
   return (
-    <div className="w-full flex justify-center mt-4">
-      <div className="w-[98%] sm:w-[95%] lg:w-[90%] xl:w-[77%] px-1 sm:px-2">
-        <div className="bg-[#ECECF0] rounded-full shadow p-1.5 sm:p-2 flex items-center justify-start lg:justify-center gap-2 sm:gap-4 md:gap-6 overflow-x-auto scrollbar-hide">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.name}
-              to={item.path}
-              end={item.path === "/"}
-              className={({ isActive }) =>
-                `flex items-center justify-center gap-1.5 md:gap-2 px-3 md:px-4 py-1.5 md:py-2 rounded-full
-                 shrink-0 text-xs md:text-sm font-medium transition-colors
-                 ${isActive ? "bg-white text-black shadow-sm" : "text-gray-700 hover:bg-white/60"}`
-              }
-            >
-              {typeof item.icon === 'string' ? (
-                <img
-                  src={item.icon}
-                  alt={item.name}
-                  className="h-4 w-4 md:h-5 md:w-5 shrink-0"
-                />
-              ) : (
-                <item.icon className="h-4 w-4 md:h-5 md:w-5 shrink-0" />
-              )}
-              <span className="hidden md:inline whitespace-nowrap">{item.name}</span>
-            </NavLink>
-          ))}
-        </div>
+    <header className="w-full flex justify-center pt-6 pb-2 px-4 select-none">
+      <div className="w-full max-w-[1400px] lg:w-[90%] xl:w-[85%] 2xl:w-[75%]">
+        <nav className="bg-[#ECECF0] rounded-[24px] sm:rounded-full p-1.5 flex items-center overflow-x-auto no-scrollbar shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-white/50">
+          <div className="flex items-center gap-1 sm:gap-1.5 md:gap-2 w-full lg:justify-between px-1">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.name}
+                to={item.path}
+                end={item.path === "/"}
+                className={({ isActive }) =>
+                  `flex items-center gap-2 px-4 py-2.5 rounded-full shrink-0 transition-all duration-300
+                   ${isActive 
+                     ? "bg-white text-black shadow-[0_4px_12px_rgba(0,0,0,0.08)] scale-[1.02]" 
+                     : "text-[#717182] hover:text-black hover:bg-white/50"}`
+                }
+              >
+                <div className="flex items-center gap-2.5">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    {typeof item.icon === 'string' ? (
+                      <img
+                        src={item.icon}
+                        alt={item.name}
+                        className="w-full h-full object-contain"
+                      />
+                    ) : (
+                      <item.icon className="w-5 h-5" strokeWidth={2.5} />
+                    )}
+                  </div>
+                  <span 
+                    className="text-[14px] whitespace-nowrap hidden sm:block"
+                    style={{ 
+                      fontFamily: "Arimo, sans-serif",
+                      fontWeight: "600"
+                    }}
+                  >
+                    {item.name}
+                  </span>
+                </div>
+              </NavLink>
+            ))}
+          </div>
+        </nav>
       </div>
-    </div>
+
+      <style>{`
+        .no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .no-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
+    </header>
   );
 };
 
