@@ -27,6 +27,7 @@ const RackDetails: React.FC<RackDetailsProps> = ({ rack, onClose }) => {
   const [showrackview, setrackview] = useState(false);
   const [bookStatus, setBookStatus] = useState<"Available" | "Issued">("Available");
   const [selectedBook, setSelectedBook] = useState<any>(null);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const rackData = selectedRack || rack || {};
   const rackNumber = rackData.rackNumber || rackData.rack || "Rack 01";
@@ -41,6 +42,15 @@ const RackDetails: React.FC<RackDetailsProps> = ({ rack, onClose }) => {
 
   // Use books from rack data directly (from API)
   const rackBooks = rackData.books || [];
+
+  const filteredRackBooks = rackBooks.filter((book: any) => {
+    if (!searchTerm) return true;
+    const term = searchTerm.toLowerCase();
+    const id = (book.bookId || book._id || "").toLowerCase();
+    const title = (book.title || "").toLowerCase();
+    const author = (book.author || "").toLowerCase();
+    return id.includes(term) || title.includes(term) || author.includes(term);
+  });
 
   const availableBooks = rackBooks.filter((book: any) => book.status === "Available");
   const issuedBooks = rackBooks.filter((book: any) => book.status === "Issued");
@@ -110,18 +120,25 @@ const RackDetails: React.FC<RackDetailsProps> = ({ rack, onClose }) => {
           </div>
 
         </div>
-        <div className="flex justify-between items-center mt-5">
-          <h3 className="font-semibold text-blue-600">
+        <div className="flex justify-between items-center mt-5 mb-2">
+          <h3 className="font-semibold text-blue-600 flex items-center gap-3">
             {rackBooks.length > 0 ? rackBooks[0]?.category || 'Books' : 'Books'}
+            <span className="text-xs font-normal border border-gray-300 px-2 py-0.5 rounded-full text-gray-500">{totalBooks} total</span>
           </h3>
-          <span className="text-sm border border-gray-300 px-2 py-1 rounded-full">{totalBooks} books</span>
+          <input
+            type="text"
+            placeholder="Search books by title, id or author..."
+            className="border border-gray-300 bg-gray-50 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-blue-500 w-1/2"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
         </div>
 
         {isLoading ? (
           <Loader text="Loading books..." className="min-h-[200px]" />
         ) : (
           <div className="grid grid-cols-2 gap-4 mt-3 max-h-[300px] overflow-y-auto">
-            {rackBooks.map((book: any, index: number) => (
+            {filteredRackBooks.map((book: any, index: number) => (
               <div 
                 key={book._id || index} 
                 className={`border p-4 rounded-lg ${book.status === 'Available' ? 'border-green-300 bg-green-50' : 'border-red-300 bg-red-50'}`}
@@ -169,9 +186,9 @@ const RackDetails: React.FC<RackDetailsProps> = ({ rack, onClose }) => {
                 <p className="text-xs text-gray-400 mt-3">Book ID: {book.bookId || book._id || 'N/A'}</p>
               </div>
             ))}
-            {rackBooks.length === 0 && (
+            {filteredRackBooks.length === 0 && (
               <div className="col-span-2 text-center py-8">
-                <p className="text-gray-500">No books in this rack</p>
+                <p className="text-gray-500">No books found matching your search</p>
               </div>
             )}
           </div>
