@@ -17,11 +17,12 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
   const { books } = useSelector((state: RootState) => state.books);
   const { members } = useSelector((state: RootState) => state.members);
   const [selectedIssue, setSelectedIssue] = useState<string>("");
+  const [searchTerm, setSearchTerm] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
-    dispatch(fetchAllIssues());
+    dispatch(fetchAllIssues({ limit: 1000, status: 'active' }));
     dispatch(fetchBooks());
     dispatch(fetchMembers());
   }, [dispatch]);
@@ -111,6 +112,14 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
     return "Unknown Member";
   };
 
+  const filteredIssues = activeIssues.filter((issue: any) => {
+    if (!searchTerm) return true;
+    const term = searchTerm.toLowerCase();
+    const title = getBookTitle(issue).toLowerCase();
+    const memName = getMemberName(issue).toLowerCase();
+    return title.includes(term) || memName.includes(term);
+  });
+
   return (
     <div className="bg-white w-full rounded-xl p-6">
       <div className="flex justify-between items-start pb-4">
@@ -144,22 +153,40 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
           </div>
         )}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Select Issued Book</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1.5">Search and Select Issued Book</label>
+          <input
+            type="text"
+            placeholder="Search by book or member name..."
+            className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 mb-2 focus:outline-none focus:ring-2 focus:ring-black/5"
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setSelectedIssue("");
+            }}
+          />
           {activeIssues.length === 0 ? (
             <p className="text-sm text-gray-500 bg-gray-50 p-4 rounded-lg">No active issued books found.</p>
+          ) : filteredIssues.length === 0 ? (
+            <p className="text-sm text-gray-500 bg-gray-50 p-4 rounded-lg">No matching books found for "{searchTerm}".</p>
           ) : (
-            <select
-              className="w-full bg-gray-100 border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/5"
-              value={selectedIssue}
-              onChange={(e) => setSelectedIssue(e.target.value)}
-            >
-              <option value="">Choose a book to return</option>
-              {activeIssues.map((issue: any) => (
-                <option key={issue._id} value={issue._id}>
-                  {getBookTitle(issue)} - {getMemberName(issue)} (Due: {formatDate(issue.dueDate)})
-                </option>
+            <div className="w-full bg-white border border-gray-200 rounded-lg max-h-48 overflow-y-auto">
+              {filteredIssues.map((issue: any) => (
+                <div
+                  key={issue._id}
+                  className={`px-3 py-2.5 cursor-pointer border-b border-gray-100 last:border-b-0 transition-colors ${
+                    selectedIssue === issue._id
+                      ? "bg-green-50 text-green-800 border-l-4 border-l-green-500"
+                      : "text-gray-700 hover:bg-gray-50 border-l-4 border-l-transparent"
+                  }`}
+                  onClick={() => setSelectedIssue(issue._id)}
+                >
+                  <div className="text-sm font-medium">{getBookTitle(issue)}</div>
+                  <div className="text-xs mt-1 text-gray-500">
+                    {getMemberName(issue)} <span className="mx-1">•</span> Due: {formatDate(issue.dueDate)}
+                  </div>
+                </div>
               ))}
-            </select>
+            </div>
           )}
         </div>
 
