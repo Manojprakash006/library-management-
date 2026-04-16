@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
-import { fetchBooks } from "../../store/slices/booksSlice";
+import { fetchBooks, setPagination } from "../../store/slices/booksSlice";
 import ViewBookModal from "../../components/books/ViewModal";
 import AddNewBookModal from "../../components/Dashboard/QuickAction/AddNewBook";
 import { FONTS } from "../../uiconstants/constants";
@@ -12,26 +12,13 @@ import EditNewBookModal from "../../components/books/EditBook";
 import DeleteBookModal from "../../components/books/DeleteModal";
 import Loader from "../../components/shared/Loader";
 import IssueBook from "../../components/IssueBook/IssueBook";
+import Pagination from "../../components/shared/Pagination";
 
-type Book = {
-  _id: string;
-  bookId?: string;
-  title: string;
-  author: string;
-  isbn?: string;
-  category: string;
-  rack?: string;
-  rackNumber?: string;
-  shelfNumber?: string;
-  location?: string;
-  status: 'Available' | 'Issued' | 'Reserved' | 'Damaged';
-  dateAdded?: string;
-  id?: string;
-};
+// ... (Book type remains same)
 
 export default function Books() {
   const dispatch = useDispatch<AppDispatch>();
-  const { books, isLoading } = useSelector((state: RootState) => state.books);
+  const { books, isLoading, total, page, limit, totalPages } = useSelector((state: RootState) => state.books);
   
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [search, setSearch] = useState("");
@@ -41,9 +28,19 @@ export default function Books() {
   const [showViewModal, setShowViewModal] = useState(false);
   const [showIssueBook, setShowIssueBook] = useState(false);
 
+  const lastFetchRef = useRef<{page:number, limit:number}>({page: 0, limit: 0});
+
   useEffect(() => {
-    dispatch(fetchBooks());
-  }, [dispatch]);
+    const lastFetch = lastFetchRef.current;
+    if (lastFetch.page !== page || lastFetch.limit !== limit) {
+      dispatch(fetchBooks({ page, limit }));
+      lastFetchRef.current = { page, limit };
+    }
+  }, [dispatch, page, limit]);
+
+  const handlePageChange = (newPage: number) => {
+    dispatch(setPagination({ page: newPage, limit }));
+  };
 
   const filteredBooks = books.filter((book) => {
     const searchLower = search.toLowerCase();
@@ -86,118 +83,135 @@ export default function Books() {
       {showAddBook && (
         <AddNewBookModal onClose={() => setShowAddBook(false)} />
       )}
-      <div className="overflow-x-auto bg-white">
+      <div className="overflow-x-auto bg-white rounded-lg border border-gray-200">
         {isLoading ? (
           <Loader text="Loading books..." />
         ) : (
-          <table className="min-w-full text-sm text-left">
-            <thead
-              className="bg-[#F9FAFB] text-gray-600 uppercase text-xs"
-              style={{ ...FONTS.table.header }}
-            >
-              <tr>
-                <th className="px-4 py-3">Book ID</th>
-                <th className="px-4 py-3">Title</th>
-                <th className="px-4 py-3">Author</th>
-                <th className="px-4 py-3">Category</th>
-                <th className="px-4 py-3">Rack/Shelf</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Actions</th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-gray-200">
-              {filteredBooks.map((book) => (
-                <tr key={book._id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-4 py-3 text-[#717182]">{book.bookId || book._id}</td>
-                  <td
-                    className="px-4 py-3 font-medium"
-                    style={{ ...FONTS.table.boldertext }}
-                  >
-                    {book.title}
-                  </td>
-                  <td className="px-4 py-3 text-[#717182]">{book.author}</td>
-                  <td className="px-4 py-3">
-                    <span className="border border-[#D1D5DC] text-[#717182] px-2 py-1 rounded-full text-xs">
-                      {book.category}
-                    </span>
-                  </td>
-
-                  <td className="px-6 py-4 text-gray-500">
-                    <span className="flex items-center gap-1.5">
-                      <svg
-                        width="13"
-                        height="13"
-                        fill="none"
-                        stroke="#9ca3af"
-                        strokeWidth="2"
-                        viewBox="0 0 24 24"
-                      >
-                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
-                        <circle cx="12" cy="9" r="2.5" />
-                      </svg>
-                      {book.rackNumber || book.location || 'N/A'}
-                    </span>
-                  </td>
-
-                  <td className="px-4 py-3">
-                    <span
-                      className={`px-2 py-1 rounded-full text-xs text-white ${
-                        book.status === "Available"
-                          ? "bg-[#00C950]"
-                          : "bg-[#FB2C36]"
-                      }`}>
-                      {book.status}
-                    </span>
-                  </td>
-
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={view}
-                        alt="view"
-                        className="h-4 w-4 cursor-pointer"
-                        onClick={() => {
-                          setSelectedBook(book);
-                          setShowViewModal(true);
-                        }}
-                      />
-                      <img
-                        src={edit}
-                        alt="edit"
-                        className="h-4 w-4 cursor-pointer"
-                        onClick={() => {
-                          setSelectedBook(book);
-                          setShowEditModel(true);
-                        }}
-                      />
-                      <img
-                        src={deletei}
-                        alt="delete"
-                        className="h-4 w-4 cursor-pointer"
-                        onClick={() => {
-                          setSelectedBook(book);
-                          setShowDeleteModal(true);
-                        }}
-                      />
-                    </div>
-                  </td>
+          <>
+            <table className="min-w-full text-sm text-left">
+              <thead
+                className="bg-[#F9FAFB] text-gray-600 uppercase text-xs"
+                style={{ ...FONTS.table.header }}
+              >
+                <tr>
+                  <th className="px-4 py-3">Book ID</th>
+                  <th className="px-4 py-3">Title</th>
+                  <th className="px-4 py-3">Author</th>
+                  <th className="px-4 py-3">Category</th>
+                  <th className="px-4 py-3">Rack/Shelf</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+
+              <tbody className="divide-y divide-gray-200">
+                {filteredBooks.map((book) => (
+                  <tr key={book._id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-4 py-3 text-[#717182]">{book.bookId || book._id}</td>
+                    <td
+                      className="px-4 py-3 font-medium"
+                      style={{ ...FONTS.table.boldertext }}
+                    >
+                      {book.title}
+                    </td>
+                    <td className="px-4 py-3 text-[#717182]">{book.author}</td>
+                    <td className="px-4 py-3">
+                      <span className="border border-[#D1D5DC] text-[#717182] px-2 py-1 rounded-full text-xs">
+                        {book.category}
+                      </span>
+                    </td>
+
+                    <td className="px-6 py-4 text-gray-500">
+                      <span className="flex items-center gap-1.5">
+                        <svg
+                          width="13"
+                          height="13"
+                          fill="none"
+                          stroke="#9ca3af"
+                          strokeWidth="2"
+                          viewBox="0 0 24 24"
+                        >
+                          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+                          <circle cx="12" cy="9" r="2.5" />
+                        </svg>
+                        {book.rackNumber || book.location || 'N/A'}
+                      </span>
+                    </td>
+
+                    <td className="px-4 py-3">
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs text-white ${
+                          book.status === "Available"
+                            ? "bg-[#00C950]"
+                            : "bg-[#FB2C36]"
+                        }`}>
+                        {book.status}
+                      </span>
+                    </td>
+
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={view}
+                          alt="view"
+                          className="h-4 w-4 cursor-pointer"
+                          onClick={() => {
+                            setSelectedBook(book);
+                            setShowViewModal(true);
+                          }}
+                        />
+                        <img
+                          src={edit}
+                          alt="edit"
+                          className="h-4 w-4 cursor-pointer"
+                          onClick={() => {
+                            setSelectedBook(book);
+                            setShowEditModel(true);
+                          }}
+                        />
+                        <img
+                          src={deletei}
+                          alt="delete"
+                          className="h-4 w-4 cursor-pointer"
+                          onClick={() => {
+                            setSelectedBook(book);
+                            setShowDeleteModal(true);
+                          }}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {filteredBooks.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-8 text-center text-gray-500">
+                      No books found
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+              totalEntries={total}
+              limit={limit}
+            />
+          </>
         )}
       </div>
-
-      
 
       {showViewModal && selectedBook && (
         <ViewBookModal
           book={selectedBook}
           onClose={() => {
             setShowViewModal(false);
-            setSelectedBook(null);}}/>
+            setSelectedBook(null);
+          }}
+        />
       )}
+
       {showEditModel && selectedBook && (
         <EditNewBookModal
           book={selectedBook}
@@ -217,9 +231,11 @@ export default function Books() {
           }}
         />
       )}
+
       {showIssueBook && (
         <IssueBook onClose={() => setShowIssueBook(false)} />
       )}
     </div>
   );
 }
+

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import date from "../../assets/dateblack.png";
 import overdue from "../../assets/overdueblack.png";
@@ -25,11 +25,16 @@ const Reports = () => {
     error,
   } = useSelector((state: RootState) => state.reports);
 
+  const hasFetched = useRef(false);
+
   useEffect(() => {
-    dispatch(fetchDailyIssueReturn());
-    dispatch(fetchOverdueReport());
-    dispatch(fetchRackInventory());
-    dispatch(fetchMemberActivity());
+    if (!hasFetched.current) {
+      hasFetched.current = true;
+      if (!dailyIssueReturn) dispatch(fetchDailyIssueReturn());
+      if (!overdueReport) dispatch(fetchOverdueReport());
+      if (!rackInventory || rackInventory.length === 0) dispatch(fetchRackInventory());
+      if (!memberActivity) dispatch(fetchMemberActivity());
+    }
   }, [dispatch]);
 
   const today = new Date().toLocaleDateString('en-GB', {

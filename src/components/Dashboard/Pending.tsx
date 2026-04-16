@@ -29,7 +29,7 @@ import DeclineRentalRequest from "./QuickAction/Rejectbook";
 // ];
 
 export const Pending = () => {
-  const [activeFilter, setActiveFilter] = useState<number>(2); 
+  const [activeFilter, setActiveFilter] = useState<number>(2);
   const [selectedMember, setSelectedMember] = useState<any>(null);
   const [viewMember, setViewMember] = useState<any | null>(null);
   const [showApproveBookRequest, setApproveBookRequest] = useState<any | null>(null);
@@ -71,9 +71,6 @@ export const Pending = () => {
     }
   };
 
-  useEffect(() => {
-    console.log('Pending - pendingRequests from Redux:', pendingRequests);
-  }, [pendingRequests]);
 
   useEffect(() => {
     if (!hasFetched.current) {
@@ -144,7 +141,7 @@ export const Pending = () => {
           <img src={pendingIcon} alt="" className="h-5 w-5" />
           <p style={{ ...FONTS.model.subheader }}>Pending Requests ({totalRequests})</p>
         </div>
-         {/* <div className="inline-flex rounded-full bg-gray-100 p-1">
+        {/* <div className="inline-flex rounded-full bg-gray-100 p-1">
       {filters.map((filter) => {
         const isActive = activeFilter === filter.id;
         return (
@@ -172,200 +169,199 @@ export const Pending = () => {
           <p className="text-gray-500 text-center py-4">No pending requests found</p>
         )}
         {groupedUsers.slice(0, 2).map((user: any, index: number) => {
-          console.log(`Pending user ${index}:`, user);
           return (
-          <div
-            key={`${user._id || user.id || 'usr'}-${index}`}
-            className="rounded-lg border border-gray-200 bg-[#FAF5FF] p-4 shadow-sm" >
-            <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-purple-400 to-pink-400 text-lg font-semibold text-white">
-                  {user.name?.charAt(0) || '?'}
-                </div>
-                <div className="flex flex-col gap-1">
-                  <div className="flex justify-between ">
-                    <p className="text-sm font-semibold text-[#312C85]" style={{...FONTS.dashboard.header}}>
-                      {user.name || 'Unknown'}
-                    </p>
-                   <div className=" flex-col justify-between gap-4" style={{...FONTS.smalltext}} >
-                     <span className="text-xs text-gray-500 border rounded-md border-[#DAB2FF] pl-2 pr-2">
-                      ID: {user.memberId || user._id || 'N/A'}
-                    </span>
-                    <span className="rounded-md bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-700">
-                      {user.requests || 0} Requests
-                    </span>
-                    <span className="rounded-md bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
-                      {user.activeIssues || 0} Active Issues
-                    </span>
-                   </div>
+            <div
+              key={`${user._id || user.id || 'usr'}-${index}`}
+              className="rounded-lg border border-gray-200 bg-[#FAF5FF] p-4 shadow-sm" >
+              <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex gap-3">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-purple-400 to-pink-400 text-lg font-semibold text-white">
+                    {user.name?.charAt(0) || '?'}
                   </div>
-                  <div className="flex flex-wrap gap-4  text-gray-600 mt-4" style={{...FONTS.smalltext}}>
-                    <span>{user.email || 'No email'}</span>
-                    <span className="hidden sm:inline">•</span>
-                    <span>{user.phone || 'No phone'}</span>
-                  </div>
-                  <div className="flex flex-wrap gap-4  text-gray-600"style={{...FONTS.smalltext}}>
-                    <span>Member since {user.memberSince || 'Unknown'}</span>
-                    <span className="hidden sm:inline">•</span>
-                    <span>Oldest request: {user.oldestRequest || 'Unknown'}</span>
-                  </div>
-                  <div className="flex flex-wrap gap-4  text-gray-600"style={{...FONTS.smalltext}}>
-                    <span>Currently borrowed: {user.currentlyBorrowed || 0} book(s)</span>
-                    <span className="hidden sm:inline">•</span>
-                    <span>Total borrowing history: {user.totalBorrowingHistory || 0} book(s)</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className=" pt-4">
-              <div className="mb-3 flex items-center gap-2">
-                <img src={booksIcon} alt="" className="h-4 w-4" />
-                <p className=" text-gray-700" style={{...FONTS.dashboard.subheader}}>Requested Books:</p>
-              </div>
-              <div className="flex flex-col gap-3">
-                {(user.books || []).map((book: any, bookIndex: number) => (
-                  <div
-                    key={`${book._id || book.id || 'bk'}-${bookIndex}`}
-                    className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div className="flex flex-1 items-start gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-white">
-                        <img src={bookk} alt="" className="h-5 w-5" />
-
-                      </div>
-                      <div className="flex-1 ">
-                        <p className="text-sm font-semibold text-gray-800" style={{...FONTS.dashboard.subheader}}>{book.title || 'Unknown Title'}</p>
-                       <div className="flex gap-3 mt-2">
-                         <p className="text-xs text-gray-600" style={{...FONTS.smalltext}}>by {book.author || 'Unknown'}</p>
-
-                      <div className="flex items-center">
-                        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                          book.status === 'Pending' || book.status === 'PENDING'
-                            ? 'bg-orange-100 text-orange-700'
-                            : book.status === 'Approved' || book.status === 'APPROVED'
-                            ? 'bg-green-100 text-green-700'
-                            : book.status === 'Rejected' || book.status === 'REJECTED'
-                            ? 'bg-red-100 text-red-700'
-                            : 'bg-gray-100 text-gray-700'
-                        }`}>
-                          {book.status || 'Pending'}
+                  <div className="flex flex-col gap-1">
+                    <div className="flex justify-between ">
+                      <p className="text-sm font-semibold text-[#312C85]" style={{ ...FONTS.dashboard.header }}>
+                        {user.name || 'Unknown'}
+                      </p>
+                      <div className=" flex-col justify-between gap-4" style={{ ...FONTS.smalltext }} >
+                        <span className="text-xs text-gray-500 border rounded-md border-[#DAB2FF] pl-2 pr-2">
+                          ID: {user.memberId || user._id || 'N/A'}
                         </span>
-                       </div>
+                        <span className="rounded-md bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-700">
+                          {user.requests || 0} Requests
+                        </span>
+                        <span className="rounded-md bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+                          {user.activeIssues || 0} Active Issues
+                        </span>
                       </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500" style={{...FONTS.smalltext}}>
-                          <span className="flex items-center gap-1">
-                            <img src={location} alt="" className="w-4 h-4" />
-                            {book.rack || 'Unknown Location'}
-                          </span>
-                          <span>•</span>
-                          <span>Requested: {book.requestedAgo || 'Unknown'}</span>
-                          {book.requestId && (
-                            <>
-                              <span>•</span>
-                              <span>Req ID: {book.requestId}</span>
-                            </>
-                          )}
-                        </div>
-                      </div>                      
                     </div>
-                    <div className="flex gap-2">
-                      <button 
-                      onClick={() => {
-                        setSelectedRequest({
-                          _id: book._id,
-                          requestId: book.requestId,
-                          requestDate: book.rawRequestDate,
-                          status: 'Pending',
-                          book: {
-                            _id: book._id,
-                            title: book.title,
-                            author: book.author,
-                            category: book.category,
-                            location: book.rack,
-                            status: book.bookStatus
-                          },
-                          member: {
-                            _id: user._id,
-                            memberId: user.memberId,
-                            name: user.name,
-                            email: user.email,
-                            phone: user.phone,
-                            address: user.address,
-                            memberSince: user.rawMemberSince
-                          },
-                          currentlyBorrowed: user.currentlyBorrowed,
-                          totalHistory: user.totalBorrowingHistory
-                        });
-                        setshowPendingbook(true);
-                      }}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-300 bg-white hover:bg-gray-50">
-                        <img src={view} alt="" className="h-4 w-4 text-gray-600"/>
-                      </button>
-                      <button 
-                      onClick={() => {
-                        // Build the request object for approve modal
-                        const requestData = {
-                          _id: book._id,
-                          requestId: book.requestId,
-                          book: {
-                            _id: book._id,
-                            title: book.title,
-                            author: book.author,
-                            category: book.category,
-                          },
-                          member: {
-                            _id: user._id,
-                            name: user.name,
-                            email: user.email,
-                          }
-                        };
-                        setSelectedApproveRequest(requestData);
-                        setApproveBookRequest(true);
-                      }}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#00A63E] hover:bg-green-600">
-                        <img src={accept} alt="" className="h-4 w-4"/>
-                      </button>
-                      <button
-                       onClick={() => {
-                        const requestData = {
-                          _id: book._id,
-                          requestId: book.requestId,
-                          book: {
-                            _id: book._id,
-                            title: book.title,
-                            author: book.author,
-                            category: book.category,
-                          },
-                          member: {
-                            _id: user._id,
-                            name: user.name,
-                            email: user.email,
-                          }
-                        };
-                        setSelectedRejectRequest(requestData);
-                        setDeclineRentalRequest(true);
-                      }}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D4183D] hover:bg-red-600">
-                        <img src={reject} alt="" className="h-4 w-4"/>
-                      </button>
+                    <div className="flex flex-wrap gap-4  text-gray-600 mt-4" style={{ ...FONTS.smalltext }}>
+                      <span>{user.email || 'No email'}</span>
+                      <span className="hidden sm:inline">•</span>
+                      <span>{user.phone || 'No phone'}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-4  text-gray-600" style={{ ...FONTS.smalltext }}>
+                      <span>Member since {user.memberSince || 'Unknown'}</span>
+                      <span className="hidden sm:inline">•</span>
+                      <span>Oldest request: {user.oldestRequest || 'Unknown'}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-4  text-gray-600" style={{ ...FONTS.smalltext }}>
+                      <span>Currently borrowed: {user.currentlyBorrowed || 0} book(s)</span>
+                      <span className="hidden sm:inline">•</span>
+                      <span>Total borrowing history: {user.totalBorrowingHistory || 0} book(s)</span>
                     </div>
                   </div>
-                ))}
+                </div>
+              </div>
+              <div className=" pt-4">
+                <div className="mb-3 flex items-center gap-2">
+                  <img src={booksIcon} alt="" className="h-4 w-4" />
+                  <p className=" text-gray-700" style={{ ...FONTS.dashboard.subheader }}>Requested Books:</p>
+                </div>
+                <div className="flex flex-col gap-3">
+                  {(user.books || []).map((book: any, bookIndex: number) => (
+                    <div
+                      key={`${book._id || book.id || 'bk'}-${bookIndex}`}
+                      className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="flex flex-1 items-start gap-3">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-white">
+                          <img src={bookk} alt="" className="h-5 w-5" />
+
+                        </div>
+                        <div className="flex-1 ">
+                          <p className="text-sm font-semibold text-gray-800" style={{ ...FONTS.dashboard.subheader }}>{book.title || 'Unknown Title'}</p>
+                          <div className="flex gap-3 mt-2">
+                            <p className="text-xs text-gray-600" style={{ ...FONTS.smalltext }}>by {book.author || 'Unknown'}</p>
+
+                            <div className="flex items-center">
+                              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${book.status === 'Pending' || book.status === 'PENDING'
+                                  ? 'bg-orange-100 text-orange-700'
+                                  : book.status === 'Approved' || book.status === 'APPROVED'
+                                    ? 'bg-green-100 text-green-700'
+                                    : book.status === 'Rejected' || book.status === 'REJECTED'
+                                      ? 'bg-red-100 text-red-700'
+                                      : 'bg-gray-100 text-gray-700'
+                                }`}>
+                                {book.status || 'Pending'}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500" style={{ ...FONTS.smalltext }}>
+                            <span className="flex items-center gap-1">
+                              <img src={location} alt="" className="w-4 h-4" />
+                              {book.rack || 'Unknown Location'}
+                            </span>
+                            <span>•</span>
+                            <span>Requested: {book.requestedAgo || 'Unknown'}</span>
+                            {book.requestId && (
+                              <>
+                                <span>•</span>
+                                <span>Req ID: {book.requestId}</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => {
+                            setSelectedRequest({
+                              _id: book._id,
+                              requestId: book.requestId,
+                              requestDate: book.rawRequestDate,
+                              status: 'Pending',
+                              book: {
+                                _id: book._id,
+                                title: book.title,
+                                author: book.author,
+                                category: book.category,
+                                location: book.rack,
+                                status: book.bookStatus
+                              },
+                              member: {
+                                _id: user._id,
+                                memberId: user.memberId,
+                                name: user.name,
+                                email: user.email,
+                                phone: user.phone,
+                                address: user.address,
+                                memberSince: user.rawMemberSince
+                              },
+                              currentlyBorrowed: user.currentlyBorrowed,
+                              totalHistory: user.totalBorrowingHistory
+                            });
+                            setshowPendingbook(true);
+                          }}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-300 bg-white hover:bg-gray-50">
+                          <img src={view} alt="" className="h-4 w-4 text-gray-600" />
+                        </button>
+                        <button
+                          onClick={() => {
+                            // Build the request object for approve modal
+                            const requestData = {
+                              _id: book._id,
+                              requestId: book.requestId,
+                              book: {
+                                _id: book._id,
+                                title: book.title,
+                                author: book.author,
+                                category: book.category,
+                              },
+                              member: {
+                                _id: user._id,
+                                name: user.name,
+                                email: user.email,
+                              }
+                            };
+                            setSelectedApproveRequest(requestData);
+                            setApproveBookRequest(true);
+                          }}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#00A63E] hover:bg-green-600">
+                          <img src={accept} alt="" className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => {
+                            const requestData = {
+                              _id: book._id,
+                              requestId: book.requestId,
+                              book: {
+                                _id: book._id,
+                                title: book.title,
+                                author: book.author,
+                                category: book.category,
+                              },
+                              member: {
+                                _id: user._id,
+                                name: user.name,
+                                email: user.email,
+                              }
+                            };
+                            setSelectedRejectRequest(requestData);
+                            setDeclineRentalRequest(true);
+                          }}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D4183D] hover:bg-red-600">
+                          <img src={reject} alt="" className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="flex gap-2 sm:ml-auto border-t mt-4 justify-end pt-4  border-[#E9D4FF]" style={{ ...FONTS.navbar }}>
               </div>
             </div>
-              <div className="flex gap-2 sm:ml-auto border-t mt-4 justify-end pt-4  border-[#E9D4FF]" style={{...FONTS.navbar}}>
-              </div>
-          </div>
-        )})}
+          )
+        })}
       </div>
-      
-  {showEditmember && selectedMember && (
-  < Editmember
-    onClose={() => setEditmember(false)}
-    member={selectedMember}
-  />
-)}     
-{viewMember && (
+
+      {showEditmember && selectedMember && (
+        < Editmember
+          onClose={() => setEditmember(false)}
+          member={selectedMember}
+        />
+      )}
+      {viewMember && (
         <ViewMemberModal
           member={viewMember}
           onClose={() => setViewMember(null)}
@@ -378,7 +374,7 @@ export const Pending = () => {
           onClose={() => {
             setshowPendingbook(false);
             setSelectedRequest(null);
-          }}/>
+          }} />
       )}
       {showApproveBookRequest && selectedApproveRequest && (
         <ApproveBookRequest
@@ -386,15 +382,15 @@ export const Pending = () => {
           onClose={() => {
             setApproveBookRequest(false);
             setSelectedApproveRequest(null);
-          }}/>
+          }} />
       )}
-      {showDeclineRentalRequest && selectedRejectRequest &&(
+      {showDeclineRentalRequest && selectedRejectRequest && (
         <DeclineRentalRequest
           request={selectedRejectRequest}
-          onClose={()=>{
+          onClose={() => {
             setDeclineRentalRequest(false);
             setSelectedRejectRequest(null);
-          }}/>
+          }} />
       )}
     </div>
   );

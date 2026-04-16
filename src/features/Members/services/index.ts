@@ -2,10 +2,10 @@ import Client from '../../../api';
 
 const api = new Client();
 
-export const getAllMembers = async () => {
+export const getAllMembers = async (params?: any) => {
   try {
-    const response = await api.admin.members.getAll();
-    return response.data?.data || response.data || [];
+    const response = await api.admin.members.getAll(params);
+    return response.data;
   } catch (error) {
     console.error('Error fetching members:', error);
     throw error;

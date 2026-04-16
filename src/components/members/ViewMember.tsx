@@ -4,7 +4,6 @@ import phone from "../../assets/phone.png";
 import date from "../../assets/dateblue.png";
 import book from "../../assets/open book.png";
 import user from "../../assets/userblue.png"
-import deletered from "../../assets/overdue.png"
 import type { Member } from "../../types/Types";
 
 type ViewMemberModalProps = {
@@ -166,14 +165,14 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
               </div>
 
               <div className="flex flex-col gap-3">
-                {books.map((book) => {
+                {books.map((book, index) => {
                   const overdueDays = daysBetween(book.dueDate);
                   const isOverdue = overdueDays > 0;
                   const bookFine = fineFor(book, finePerDay);
 
                   return (
                     <div
-                      key={book.id}
+                      key={book._id || book.id || index}
                       className={`rounded-xl border px-4 py-3 ${
                         isOverdue
                           ? "bg-red-50 border-red-200"

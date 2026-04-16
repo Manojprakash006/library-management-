@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
-import { fetchMembers, removeMember } from "../../store/slices/membersSlice";
+import { fetchMembers, removeMember, setPagination } from "../../store/slices/membersSlice";
 import ViewMemberModal from "../../components/members/ViewMember";
 import type { Member } from "../../types/Types";
 // import { useState } from "react";
@@ -15,10 +15,11 @@ import DeleteMemberModal from "../../components/members/DeleteMember";
 import toast from "react-hot-toast";
 import Loader from "../../components/shared/Loader";
 import IssueBook from "../../components/IssueBook/IssueBook";
+import Pagination from "../../components/shared/Pagination";
 
 const Members = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { members, isLoading } = useSelector((state: RootState) => state.members);
+  const { members, isLoading, total, page, limit, totalPages } = useSelector((state: RootState) => state.members);
 
   const [search, setSearch] = useState("");
   const [viewMember, setViewMember] = useState<Member | null>(null);
@@ -27,9 +28,19 @@ const Members = () => {
   const [deleteModal, setDeleteModal] = useState<Member | null>(null);
   const [showIssueBook, setShowIssueBook] = useState(false);
 
+  const lastFetchRef = useRef<{page:number, limit:number}>({page: 0, limit: 0});
+
   useEffect(() => {
-    dispatch(fetchMembers());
-  }, [dispatch]);
+    const lastFetch = lastFetchRef.current;
+    if (lastFetch.page !== page || lastFetch.limit !== limit) {
+      dispatch(fetchMembers({ page, limit }));
+      lastFetchRef.current = { page, limit };
+    }
+  }, [dispatch, page, limit]);
+
+  const handlePageChange = (newPage: number) => {
+    dispatch(setPagination({ page: newPage, limit }));
+  };
 
   const handleDeleteMember = async (member: Member) => {
     try {
@@ -81,7 +92,7 @@ const Members = () => {
       {isLoading ? (
         <Loader text="Loading members..." />
       ) : (
-        <div className="bg-white rounded-xl overflow-x-auto">
+        <div className="bg-white rounded-xl overflow-x-auto border border-gray-100">
           <table className="min-w-full text-sm">
             <thead className="bg-gray-50 text-gray-500 uppercase text-xs">
               <tr>
@@ -96,7 +107,7 @@ const Members = () => {
             </thead>
             <tbody className="divide-y divide-gray-200">
               {filtered.map((member) => {
-                const activeCount = member.booksHeld || 0;
+                const activeCount = member.currentlyBorrowed ?? member.booksHeld ?? 0;
                 const joinedDate = member.membershipDate || member.createdAt;
 
                 return (   
@@ -146,8 +157,22 @@ const Members = () => {
                   </tr>
                 );
               })}
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
+                    No members found
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+            totalEntries={total}
+            limit={limit}
+          />
         </div>
       )}
       {viewMember && (

@@ -8,6 +8,10 @@ interface PaymentsState {
   isLoading: boolean;
   error: string | null;
   successMessage: string | null;
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 const initialState: PaymentsState = {
@@ -15,6 +19,10 @@ const initialState: PaymentsState = {
   isLoading: false,
   error: null,
   successMessage: null,
+  total: 0,
+  page: 1,
+  limit: 10,
+  totalPages: 0,
 };
 
 const paymentsSlice = createSlice({
@@ -30,6 +38,10 @@ const paymentsSlice = createSlice({
     clearFines: (state) => {
       state.fines = [];
     },
+    setPagination: (state, action) => {
+      state.page = action.payload.page;
+      state.limit = action.payload.limit;
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -39,9 +51,13 @@ const paymentsSlice = createSlice({
         state.error = null;
         state.successMessage = null;
       })
-      .addCase(fetchAllSystemFines.fulfilled, (state, action: PayloadAction<Fine[]>) => {
+      .addCase(fetchAllSystemFines.fulfilled, (state, action: PayloadAction<any>) => {
         state.isLoading = false;
-        state.fines = action.payload;
+        state.fines = action.payload.data || [];
+        state.total = action.payload.total || 0;
+        state.page = action.payload.page || 1;
+        state.limit = action.payload.limit || 10;
+        state.totalPages = action.payload.totalPages || 0;
       })
       .addCase(fetchAllSystemFines.rejected, (state, action) => {
         state.isLoading = false;
@@ -53,9 +69,13 @@ const paymentsSlice = createSlice({
         state.error = null;
         state.successMessage = null;
       })
-      .addCase(fetchMemberFines.fulfilled, (state, action: PayloadAction<Fine[]>) => {
+      .addCase(fetchMemberFines.fulfilled, (state, action: PayloadAction<any>) => {
         state.isLoading = false;
-        state.fines = action.payload;
+        state.fines = action.payload.data || [];
+        state.total = action.payload.total || 0;
+        state.page = action.payload.page || 1;
+        state.limit = action.payload.limit || 10;
+        state.totalPages = action.payload.totalPages || 0;
       })
       .addCase(fetchMemberFines.rejected, (state, action) => {
         state.isLoading = false;
@@ -96,6 +116,6 @@ const paymentsSlice = createSlice({
   },
 });
 
-export const { clearPaymentsError, clearSuccessMessage, clearFines } = paymentsSlice.actions;
+export const { clearPaymentsError, clearSuccessMessage, clearFines, setPagination } = paymentsSlice.actions;
 export { fetchMemberFines, fetchAllSystemFines, createManualFine, payMemberFine };
 export default paymentsSlice.reducer;

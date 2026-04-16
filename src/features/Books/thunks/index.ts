@@ -11,9 +11,9 @@ import {
 
 export const fetchBooks = createAsyncThunk(
   'books/fetchBooks',
-  async (_, { rejectWithValue }) => {
+  async (params: any, { rejectWithValue }) => {
     try {
-      const data = await getAllBooks();
+      const data = await getAllBooks(params);
       return data;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch books');
@@ -35,9 +35,9 @@ export const fetchBookById = createAsyncThunk(
 
 export const searchBooksThunk = createAsyncThunk(
   'books/searchBooks',
-  async (query: string, { rejectWithValue }) => {
+  async ({ query, params }: { query: string; params?: any }, { rejectWithValue }) => {
     try {
-      const data = await searchBooks(query);
+      const data = await searchBooks(query, params);
       return data;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to search books');
@@ -47,9 +47,9 @@ export const searchBooksThunk = createAsyncThunk(
 
 export const fetchBooksByCategory = createAsyncThunk(
   'books/fetchBooksByCategory',
-  async (category: string, { rejectWithValue }) => {
+  async ({ category, params }: { category: string; params?: any }, { rejectWithValue }) => {
     try {
-      const data = await getBooksByCategory(category);
+      const data = await getBooksByCategory(category, params);
       return data;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch books by category');

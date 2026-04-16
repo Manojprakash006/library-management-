@@ -14,9 +14,6 @@ const RecentIssues = () => {
   const { recentBooks } = useSelector((state: RootState) => state.dashboard);
   const hasFetched = useRef(false);
 
-  useEffect(() => {
-    console.log('RecentIssues - recentBooks from Redux:', recentBooks);
-  }, [recentBooks]);
 
   useEffect(() => {
     if (!hasFetched.current) {
@@ -47,9 +44,9 @@ const RecentIssues = () => {
 
         <div className="space-y-4 h-[300px] overflow-y-scroll pr-1">
           {recentIssues.length === 0 && <p className="text-gray-500 text-center py-4">No recent issues found</p>}
-          {recentIssues.slice(0, 5).map((issue) => (
+          {recentIssues.slice(0, 5).map((issue, index) => (
             <div
-              key={issue.book.bookId || issue.book._id}
+              key={issue._id || issue.id || `${issue.book.bookId || issue.book._id}-${index}`}
               className="flex flex-col gap-3 rounded-lg border-[#0000001A] bg-[#F9FAFB] border p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>

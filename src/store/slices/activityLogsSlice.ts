@@ -17,12 +17,20 @@ interface ActivityLogsState {
   logs: ActivityLog[];
   isLoading: boolean;
   error: string | null;
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 const initialState: ActivityLogsState = {
   logs: [],
   isLoading: false,
   error: null,
+  total: 0,
+  page: 1,
+  limit: 10,
+  totalPages: 0,
 };
 
 const activityLogsSlice = createSlice({
@@ -32,6 +40,10 @@ const activityLogsSlice = createSlice({
     clearActivityLogsError: (state) => {
       state.error = null;
     },
+    setPagination: (state, action) => {
+      state.page = action.payload.page;
+      state.limit = action.payload.limit;
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -41,7 +53,15 @@ const activityLogsSlice = createSlice({
       })
       .addCase(fetchActivityLogs.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.logs = action.payload;
+        if (action.payload && action.payload.data) {
+          state.logs = action.payload.data;
+          state.total = action.payload.total || 0;
+          state.page = action.payload.page || 1;
+          state.limit = action.payload.limit || 10;
+          state.totalPages = action.payload.totalPages || 0;
+        } else {
+          state.logs = Array.isArray(action.payload) ? action.payload : [];
+        }
       })
       .addCase(fetchActivityLogs.rejected, (state, action) => {
         state.isLoading = false;
@@ -50,5 +70,5 @@ const activityLogsSlice = createSlice({
   },
 });
 
-export const { clearActivityLogsError } = activityLogsSlice.actions;
+export const { clearActivityLogsError, setPagination } = activityLogsSlice.actions;
 export default activityLogsSlice.reducer;

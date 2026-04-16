@@ -1,19 +1,24 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { Search, ChevronDown, User, Receipt, Plus, X } from 'lucide-react';
 import { FONTS } from '../../uiconstants/constants';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../../store/store';
-import { fetchMemberFines, fetchAllSystemFines, createManualFine, payMemberFine, clearPaymentsError, clearSuccessMessage, clearFines } from '../../store/slices/paymentsSlice';
+import { fetchMemberFines, fetchAllSystemFines, createManualFine, payMemberFine, clearPaymentsError, clearSuccessMessage, clearFines, setPagination } from '../../store/slices/paymentsSlice';
 import { fetchAllIssues } from '../../store/slices/issuedBooksSlice';
+import { fetchBooks } from '../../store/slices/booksSlice';
+import { fetchMembers } from '../../store/slices/membersSlice';
 import type { Fine } from '../../features/Payments/services';
 import Client from '../../api';
+import Pagination from '../../components/shared/Pagination';
 
 export const FinePayments = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { fines, isLoading, error, successMessage } = useSelector(
+  const { fines, isLoading, error, successMessage, total, page, limit, totalPages } = useSelector(
     (state: RootState) => state.payments
   );
   const { issues } = useSelector((state: RootState) => state.issuedBooks);
+  const { books } = useSelector((state: RootState) => state.books);
+  const { members } = useSelector((state: RootState) => state.members);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState<'Member ID' | 'Email'>('Member ID');
@@ -30,24 +35,20 @@ export const FinePayments = () => {
   const [createAmount, setCreateAmount] = useState('');
   const [createReason, setCreateReason] = useState('');
 
+  // Payment Form
+  const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'UPI' | 'CARD'>('CASH');
+  const [referenceId, setReferenceId] = useState('');
+
   // Fetch book price when bookId changes
   useEffect(() => {
     const fetchBookPrice = async () => {
-      if (createBookId.trim().length >= 20) { // Typical length for MongoDB IDs
+      if (createBookId.trim().length >= 20) {
         try {
           const api = new Client();
-          console.log('Fetching price for book:', createBookId);
           const response = await api.admin.books.getById(createBookId.trim());
           const bookData = response.data?.data || response.data;
           const price = bookData?.price;
-
-          if (price) {
-            console.log('Book price found:', price);
-            setBookPrice(Number(price));
-          } else {
-            console.log('Book price not found in response:', bookData);
-            setBookPrice(null);
-          }
+          setBookPrice(price ? Number(price) : null);
         } catch (err) {
           console.error('Error fetching book price:', err);
           setBookPrice(null);
@@ -70,9 +71,81 @@ export const FinePayments = () => {
     }
   }, [createReason, bookPrice]);
 
-  // Payment Form
-  const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'UPI' | 'CARD'>('CASH');
-  const [referenceId, setReferenceId] = useState('');
+  const lastFetchRef = useRef<{page:number, limit:number, query:string}>({page: 0, limit: 0, query: ""});
+
+  useEffect(() => {
+    const currentQuery = searchQuery.trim();
+    const currentFetch = lastFetchRef.current;
+    
+    if (currentFetch.page !== page || currentFetch.limit !== limit || currentFetch.query !== currentQuery) {
+      if (currentQuery) {
+        dispatch(fetchMemberFines({ memberId: currentQuery, params: { page, limit } }));
+      } else {
+        dispatch(fetchAllSystemFines({ page, limit }));
+      }
+      lastFetchRef.current = {page, limit, query: currentQuery};
+    }
+
+    if (!issues || issues.length === 0) {
+      dispatch(fetchAllIssues({ pageNum: 1, limitNum: 100 })); // Fetch a larger set for lookup
+    }
+    if (!books || books.length === 0) {
+      dispatch(fetchBooks());
+    }
+    if (!members || members.length === 0) {
+      dispatch(fetchMembers());
+    }
+
+    return () => {
+      dispatch(clearFines());
+    };
+  }, [dispatch, page, limit]);
+
+  const booksMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    books.forEach((b: any) => {
+      map[b._id || b.id] = b.title;
+    });
+    return map;
+  }, [books]);
+
+  const membersMap = useMemo(() => {
+    const map: Record<string, { name: string; memberId: string }> = {};
+    members.forEach((m: any) => {
+      map[m._id || m.id] = { name: m.fullName || m.name, memberId: m.memberId };
+    });
+    return map;
+  }, [members]);
+
+  const handlePageChange = (newPage: number) => {
+    dispatch(setPagination({ page: newPage, limit }));
+  };
+
+  const handleSearch = () => {
+    dispatch(setPagination({ page: 1, limit }));
+    if (!searchQuery.trim()) {
+      dispatch(fetchAllSystemFines({ page: 1, limit }));
+      setSelectedMemberId(null);
+      return;
+    }
+    dispatch(fetchMemberFines({ memberId: searchQuery.trim(), params: { page: 1, limit } }));
+    setSelectedMemberId(null);
+  };
+
+  const handleClearSearch = () => {
+    setSearchQuery('');
+    setSelectedMemberId(null);
+    dispatch(setPagination({ page: 1, limit }));
+    dispatch(fetchAllSystemFines({ page: 1, limit }));
+  };
+
+  // Books recently linked to the member
+  const memberRecentBooks = issues.filter(issue => {
+    const issueMemberId = (issue.memberId || issue.member?._id || '').toString();
+    const targetMemberId = (createMemberId || '').toString();
+    const status = (issue.status || '').toLowerCase();
+    return issueMemberId === targetMemberId && ['issued', 'overdue', 'returned'].includes(status);
+  });
 
   const pendingFines = fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID');
   const paidFines = fines.filter((f: Fine) => f.status === 'paid' || f.status === 'PAID');
@@ -88,73 +161,28 @@ export const FinePayments = () => {
 
   const totalPendingAmount = selectedMemberFines.reduce((sum: number, f: Fine) => sum + f.amount, 0);
 
-  useEffect(() => {
-    console.log('Automatically fetching all system fines and issues on mount');
-    dispatch(fetchAllSystemFines());
-    dispatch(fetchAllIssues());
-
-    return () => {
-      dispatch(clearFines());
-    };
-  }, [dispatch]);
-
-  // Books recently linked to the member (including returned ones for damage fines)
-  const memberRecentBooks = issues.filter(issue => {
-    const issueMemberId = (issue.memberId || issue.member?._id || '').toString();
-    const targetMemberId = (createMemberId || '').toString();
-    const status = (issue.status || '').toLowerCase();
-
-    const matchesMember = issueMemberId === targetMemberId;
-    const matchesStatus = ['issued', 'overdue', 'returned'].includes(status);
-
-    return matchesMember && matchesStatus;
-  });
-
-  useEffect(() => {
-    if (showCreateModal) {
-      console.log('Create Fine Modal Opened for Member:', createMemberId);
-      console.log('Total Issues in Store:', issues.length);
-      console.log('Filtered Member Issues:', memberRecentBooks);
-    }
-  }, [showCreateModal, createMemberId, issues.length, memberRecentBooks]);
-
-  const handleSearch = () => {
-    console.log('handleSearch called with query:', searchQuery);
-    if (!searchQuery.trim()) {
-      console.log('Empty query, clearing fines');
-      dispatch(clearFines());
-      setSelectedMemberId(null);
-      return;
-    }
-    console.log('Dispatching fetchMemberFines for:', searchQuery.trim());
-    dispatch(fetchMemberFines(searchQuery.trim()));
-    setSelectedMemberId(null);
-  };
-
-  const handleClearSearch = () => {
-    setSearchQuery('');
-    setSelectedMemberId(null);
-    dispatch(clearFines());
-  };
-
   const handleRowClick = (memberId: string) => {
     setSelectedMemberId(memberId);
   };
 
   const handleCreateFine = () => {
-    if (!createMemberId || !createAmount || !createReason) {
-      alert('Please fill all fields');
+    if (!createMemberId || !createAmount || !createReason || !createIssueId) {
+      alert('Please fill all fields and select a valid book issue');
       return;
     }
     dispatch(
       createManualFine({
         memberId: createMemberId,
+        bookId: createBookId,
+        issueId: createIssueId,
         amount: parseFloat(createAmount),
         reason: createReason,
       })
     );
     setShowCreateModal(false);
     setCreateMemberId('');
+    setCreateBookId('');
+    setCreateIssueId('');
     setCreateAmount('');
     setCreateReason('');
   };
@@ -270,26 +298,24 @@ export const FinePayments = () => {
       )}
 
       {/* Summary Cards */}
-      {fines.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
-            <p className="text-sm text-gray-500">Total Fines</p>
-            <p className="text-2xl font-bold text-gray-800">{fines.length}</p>
-          </div>
-          <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
-            <p className="text-sm text-gray-500">Pending Fines</p>
-            <p className="text-2xl font-bold text-orange-600">
-              {fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID').length}
-            </p>
-          </div>
-          <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
-            <p className="text-sm text-gray-500">Total Amount</p>
-            <p className="text-2xl font-bold text-red-600">
-              ₹{fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID').reduce((sum: number, f: Fine) => sum + f.amount, 0).toFixed(2)}
-            </p>
-          </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
+          <p className="text-sm text-gray-500">Total Fines</p>
+          <p className="text-2xl font-bold text-gray-800">{total}</p>
         </div>
-      )}
+        <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
+          <p className="text-sm text-gray-500">Pending Fines</p>
+          <p className="text-2xl font-bold text-orange-600">
+            {fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID').length}
+          </p>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
+          <p className="text-sm text-gray-500">Total Amount</p>
+          <p className="text-2xl font-bold text-red-600">
+            ₹{fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID').reduce((sum: number, f: Fine) => sum + f.amount, 0).toFixed(2)}
+          </p>
+        </div>
+      </div>
 
       {/* Two Panel Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -323,40 +349,52 @@ export const FinePayments = () => {
           <div className="overflow-x-auto w-full max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
             <table className="w-full text-left border-collapse">
               <thead className="sticky top-0 bg-white z-10 shadow-sm">
-                <tr className="border-b border-gray-100">
-                  <th className="pb-3 text-sm font-medium text-gray-500">Fine ID</th>
-                  <th className="pb-3 text-sm font-medium text-gray-500">Member ID</th>
-                  <th className="pb-3 text-sm font-medium text-gray-500">Book ID</th>
-                  <th className="pb-3 text-sm font-medium text-gray-500">Reason</th>
-                  <th className="pb-3 text-sm font-medium text-gray-500 text-right">Amount</th>
-                  <th className="pb-3 text-sm font-medium text-gray-500">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {isLoading ? (
-                  <tr>
-                    <td colSpan={5} className="py-12 text-center text-sm text-gray-400">
-                      <div className="animate-pulse flex justify-center">
-                        <div className="h-8 w-8 bg-gray-200 rounded-full"></div>
-                      </div>
-                      <p className="mt-4">Loading...</p>
-                    </td>
+                  <tr className="border-b border-gray-100">
+                    <th className="pb-3 text-sm font-medium text-gray-500">Fine ID</th>
+                    <th className="pb-3 text-sm font-medium text-gray-500">Member</th>
+                    <th className="pb-3 text-sm font-medium text-gray-500">Book</th>
+                    <th className="pb-3 text-sm font-medium text-gray-500">Reason</th>
+                    <th className="pb-3 text-sm font-medium text-gray-500 text-right">Amount</th>
+                    <th className="pb-3 text-sm font-medium text-gray-500 pl-4">Status</th>
                   </tr>
-                ) : displayedFines.length > 0 ? (
-                  displayedFines.map((fine: Fine) => {
-                    const status = getStatusDisplay(fine.status);
-                    return (
-                      <tr
-                        key={fine._id || fine.id}
-                        onClick={() => handleRowClick(fine.memberId)}
-                        className={`border-b border-gray-50 hover:bg-blue-50/50 cursor-pointer transition ${selectedMemberId === fine.memberId ? 'bg-blue-50' : ''}`}
-                      >
-                        <td className="py-4 text-sm text-gray-800 font-medium">{fine._id || fine.id}</td>
-                        <td className="py-4 text-sm text-blue-600 font-medium">{fine.memberId}</td>
-                        <td className="py-4 text-sm text-gray-600">{fine.bookId || '-'}</td>
-                        <td className="py-4 text-sm text-gray-600">{fine.reason}</td>
-                        <td className="py-4 text-sm text-gray-800 font-medium text-right">₹{fine.amount.toFixed(2)}</td>
-                        <td className="py-4">
+                </thead>
+                <tbody>
+                  {isLoading ? (
+                    <tr>
+                      <td colSpan={6} className="py-12 text-center text-sm text-gray-400">
+                        <div className="animate-pulse flex justify-center">
+                          <div className="h-8 w-8 bg-gray-200 rounded-full"></div>
+                        </div>
+                        <p className="mt-4">Loading...</p>
+                      </td>
+                    </tr>
+                  ) : displayedFines.length > 0 ? (
+                    displayedFines.map((fine: Fine) => {
+                      const status = getStatusDisplay(fine.status);
+                      const member = membersMap[fine.memberId] || { name: 'Unknown', memberId: fine.memberId };
+                      const bookTitle = booksMap[fine.bookId || ''] || fine.bookId || 'Manual Fine';
+
+                      return (
+                        <tr
+                          key={fine._id || fine.id}
+                          onClick={() => handleRowClick(fine.memberId)}
+                          className={`border-b border-gray-50 hover:bg-blue-50/50 cursor-pointer transition ${selectedMemberId === fine.memberId ? 'bg-blue-50' : ''}`}
+                        >
+                          <td className="py-4 text-sm text-gray-800 font-medium">{fine.fineId || (fine._id || fine.id).slice(-6).toUpperCase()}</td>
+                          <td className="py-4">
+                            <div className="flex flex-col">
+                              <span className="text-sm text-blue-600 font-semibold">{member.memberId}</span>
+                              <span className="text-xs text-gray-500">{member.name}</span>
+                            </div>
+                          </td>
+                          <td className="py-4">
+                            <span className="text-sm text-gray-700 block max-w-[150px] truncate" title={bookTitle}>
+                              {bookTitle}
+                            </span>
+                          </td>
+                          <td className="py-4 text-sm text-gray-600">{fine.reason}</td>
+                          <td className="py-4 text-sm text-gray-800 font-medium text-right">₹{fine.amount.toFixed(2)}</td>
+                          <td className="py-4 pl-4">
                           <span className={`px-2 py-1 rounded-full text-xs font-medium ${status.className}`}>
                             {status.text}
                           </span>
@@ -374,6 +412,15 @@ export const FinePayments = () => {
               </tbody>
             </table>
           </div>
+          {!isLoading && !error && (
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+              totalEntries={total}
+              limit={limit}
+            />
+          )}
         </div>
 
         {/* Right Panel: Member Details & Payment Form */}
@@ -539,7 +586,11 @@ export const FinePayments = () => {
                         setCreateBookId(bookId);
                         // Find the issueId for this book
                         const issue = memberRecentBooks.find(i => (i.bookId || i.book?._id) === bookId);
-                        if (issue) setCreateIssueId(issue._id);
+                        if (issue) {
+                          setCreateIssueId(issue._id || issue.issueId);
+                        } else {
+                          setCreateIssueId('');
+                        }
                       }}
                       className="w-full appearance-none border border-gray-200 rounded-lg p-2.5 text-sm text-gray-800 bg-white outline-none focus:border-blue-500 cursor-pointer shadow-sm"
                     >

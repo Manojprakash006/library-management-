@@ -103,10 +103,9 @@ const DeclineRentalRequest: React.FC<Props> = ({ onClose, request = {} }) => {
                   key={index}
                   onClick={() => setSelectedReason(reason)}
                   className={`w-full text-left px-3 py-2 border rounded-lg text-sm 
-                  ${
-                    selectedReason === reason
+                  ${selectedReason === reason
                       ? "border-red-200 bg-red-50"
-                      : "border-gray-200 hover:bg-gray-50" }`}>
+                      : "border-gray-200 hover:bg-gray-50"}`}>
                   {reason}
                 </button>
               ))}
@@ -138,7 +137,7 @@ const DeclineRentalRequest: React.FC<Props> = ({ onClose, request = {} }) => {
               onClick={handleReject}
               disabled={isLoading}
               className="w-1/2 bg-red-600 text-white rounded-lg py-2 text-sm flex items-center justify-center gap-2 hover:bg-red-700 disabled:bg-red-400 disabled:cursor-not-allowed" >
-              <img src={reject} alt="" className="h-4 w-4"/>
+              <img src={reject} alt="" className="h-4 w-4" />
               {isLoading ? "Processing..." : "Send Decline Email"}
             </button>
           </div>
