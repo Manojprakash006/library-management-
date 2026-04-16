@@ -126,6 +126,11 @@ class Client {
       markAllRead: () => httpClient.post(API_END_POINTS.memberNotifications.markAllRead, {}),
     },
 
+    reviews: {
+      getReviewsByBookId: (id: string, params?: any) => httpClient.get(API_END_POINTS.Reviews.getById.replace(":id", id), params),
+      deleteReview: (id: string) => httpClient.delete(API_END_POINTS.Reviews.delete.replace(":id", id)),
+    },
+
     payment: {
       getMemberFines: (memberId: string, params?: any) => httpClient.get(API_END_POINTS.payment.getall.replace(":memberId", memberId), params),
       getAllFines: (params?: any) => httpClient.get(API_END_POINTS.payment.getAll, params),

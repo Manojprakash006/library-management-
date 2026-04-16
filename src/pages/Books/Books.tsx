@@ -13,6 +13,8 @@ import DeleteBookModal from "../../components/books/DeleteModal";
 import Loader from "../../components/shared/Loader";
 import IssueBook from "../../components/IssueBook/IssueBook";
 import Pagination from "../../components/shared/Pagination";
+import  { FaStar } from "react-icons/fa";
+import ReviewsModal from "../../components/books/ReviewsModal";
 
 // ... (Book type remains same)
 
@@ -27,6 +29,7 @@ export default function Books() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showViewModal, setShowViewModal] = useState(false);
   const [showIssueBook, setShowIssueBook] = useState(false);
+  const [showReviewsModal, setShowReviewsModal] = useState(false);
 
   const lastFetchRef = useRef<{page:number, limit:number}>({page: 0, limit: 0});
 
@@ -100,6 +103,7 @@ export default function Books() {
                   <th className="px-4 py-3">Category</th>
                   <th className="px-4 py-3">Rack/Shelf</th>
                   <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-center">Reviews</th>
                   <th className="px-4 py-3">Actions</th>
                 </tr>
               </thead>
@@ -149,6 +153,18 @@ export default function Books() {
                       </span>
                     </td>
 
+                    <td className="px-4 py-3 text-center">
+                      <button
+                        className="inline-flex flex-nowrap whitespace-nowrap bg-[#F4F4FD] text-[#4F39F6] border border-[#E1E1FC] px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-[#EBEBFC] transition-colors"
+                        onClick={() => {
+                          setSelectedBook(book);
+                          setShowReviewsModal(true);
+                        }}
+                      >
+                        View Reviews
+                      </button>
+                    </td>
+
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <img
@@ -184,7 +200,7 @@ export default function Books() {
                 ))}
                 {filteredBooks.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-gray-500">
+                    <td colSpan={8} className="px-4 py-8 text-center text-gray-500">
                       No books found
                     </td>
                   </tr>
@@ -234,6 +250,16 @@ export default function Books() {
 
       {showIssueBook && (
         <IssueBook onClose={() => setShowIssueBook(false)} />
+      )}
+
+      {showReviewsModal && selectedBook && (
+        <ReviewsModal 
+          book={selectedBook}
+          onClose={() => {
+            setShowReviewsModal(false);
+            setSelectedBook(null);
+          }}
+        />
       )}
     </div>
   );

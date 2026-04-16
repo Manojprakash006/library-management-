@@ -24,40 +24,26 @@ import profileReducer from './slices/profileSlice';
 
 import notificationsReducer from './slices/notificationsSlice';
 import paymentsReducer from './slices/paymentsSlice';
-
-
+import reviewsReducer from './slices/reviewsSlice';
 
 export const store = configureStore({
-
   reducer: {
-
     auth: authReducer,
-
     dashboard: dashboardReducer,
-
     books: booksReducer,
-
     members: membersReducer,
-
     staff: staffReducer,
-
     issuedBooks: issuedBooksReducer,
-
     requests: requestsReducer,
-
     racks: racksReducer,
-
     reports: reportsReducer,
-
     activityLogs: activityLogsReducer,
-
     profile: profileReducer,
-
     notifications: notificationsReducer,
     payments: paymentsReducer,
+    reviews: reviewsReducer,
   },
 });
-
 
 
 export type RootState = ReturnType<typeof store.getState>;
