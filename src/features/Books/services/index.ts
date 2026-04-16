@@ -2,10 +2,10 @@ import Client from '../../../api';
 
 const api = new Client();
 
-export const getAllBooks = async () => {
+export const getAllBooks = async (params?: any) => {
   try {
-    const response = await api.admin.books.getAll();
-    return response.data?.data || response.data || [];
+    const response = await api.admin.books.getAll(params);
+    return response.data;
   } catch (error) {
     console.error('Error fetching books:', error);
     throw error;
@@ -22,20 +22,20 @@ export const getBookById = async (id: string) => {
   }
 };
 
-export const searchBooks = async (query: string) => {
+export const searchBooks = async (query: string, params?: any) => {
   try {
-    const response = await api.admin.books.search(query);
-    return response.data?.data || response.data || [];
+    const response = await api.admin.books.search(query, params);
+    return response.data;
   } catch (error) {
     console.error('Error searching books:', error);
     throw error;
   }
 };
 
-export const getBooksByCategory = async (category: string) => {
+export const getBooksByCategory = async (category: string, params?: any) => {
   try {
-    const response = await api.admin.books.getByCategory(category);
-    return response.data?.data || response.data || [];
+    const response = await api.admin.books.getByCategory(category, params);
+    return response.data;
   } catch (error) {
     console.error('Error fetching books by category:', error);
     throw error;

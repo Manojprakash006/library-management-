@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FONTS } from "../../uiconstants/constants";
 import location from "../../assets/locationblack.png";
@@ -14,10 +14,26 @@ const RackWiseBookManagement = () => {
   const [showrackdetails, setrackdetails] = useState(false);
   const [selectedRack, setSelectedRack] = useState<any>(null);
   const [showIssueBook, setShowIssueBook] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const hasFetched = useRef(false);
+
+  const filteredRacks = racks?.filter((rack: any) => {
+    if (!searchTerm) return true;
+    const term = searchTerm.toLowerCase();
+    const rackNum = (rack.rackNumber || rack.rack || "").toLowerCase();
+    const loc = (rack.location || "").toLowerCase();
+    return rackNum.includes(term) || loc.includes(term);
+  }) || [];
 
   useEffect(() => {
-    dispatch(fetchRacks());
-  }, [dispatch]);
+    if (!hasFetched.current) {
+      if (!racks || racks.length === 0) {
+        dispatch(fetchRacks());
+      }
+      hasFetched.current = true;
+    }
+  }, [dispatch, racks?.length]);
 
   return (
     <div className="p-6 bg-white">
@@ -26,12 +42,21 @@ const RackWiseBookManagement = () => {
           Rack-Wise Book Management
         </h2>
 
-        <button 
-          className="bg-black text-white px-4 py-2 rounded-lg text-sm"
-          onClick={() => setShowIssueBook(true)}
-        >
-          + Issue Book
-        </button>
+        <div className="flex gap-4 items-center">
+          <input
+            type="text"
+            placeholder="Search racks by number or location..."
+            className="border border-gray-300 bg-gray-50 rounded-lg px-4 py-2 text-sm outline-none focus:border-black w-full md:w-64"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <button 
+            className="bg-black text-white px-4 py-2 rounded-lg text-sm whitespace-nowrap"
+            onClick={() => setShowIssueBook(true)}
+          >
+            + Issue Book
+          </button>
+        </div>
       </div>
 
       {isLoading && (
@@ -46,7 +71,7 @@ const RackWiseBookManagement = () => {
 
       {!isLoading && !error && (
         <div className="grid grid-cols-1 md:grid-cols-3 py-5 gap-6">
-          {racks.map((rack: any, index: number) => (
+          {filteredRacks.map((rack: any, index: number) => (
             <div
               key={rack._id || index}
               onClick={() => {
@@ -112,9 +137,9 @@ const RackWiseBookManagement = () => {
               </div>
             </div>
           ))}
-          {racks.length === 0 && (
+          {filteredRacks.length === 0 && (
             <div className="col-span-3 text-center py-8">
-              <p className="text-gray-500">No racks found</p>
+              <p className="text-gray-500">No racks found matching your search</p>
             </div>
           )}
         </div>

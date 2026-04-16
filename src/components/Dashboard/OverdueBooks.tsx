@@ -14,9 +14,6 @@ const OverdueBooks = () => {
   const { overdueBooks } = useSelector((state: RootState) => state.dashboard);
   const hasFetched = useRef(false);
 
-  useEffect(() => {
-    console.log('OverdueBooks - overdueBooks from Redux:', overdueBooks);
-  }, [overdueBooks]);
 
   useEffect(() => {
     if (!hasFetched.current) {
@@ -49,7 +46,6 @@ const OverdueBooks = () => {
             <p className="text-gray-500 text-center py-4">No overdue books found</p>
           )}
           {overdueBooksList.slice(0, 5).map((issue, index) => {
-            console.log(`Overdue issue ${index}:`, issue);
             return (
               <div
                 key={issue._id || index}

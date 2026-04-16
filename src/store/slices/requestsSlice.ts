@@ -32,6 +32,10 @@ interface RequestsState {
   pendingCount: number;
   isLoading: boolean;
   error: string | null;
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 const initialState: RequestsState = {
@@ -40,6 +44,10 @@ const initialState: RequestsState = {
   pendingCount: 0,
   isLoading: false,
   error: null,
+  total: 0,
+  page: 1,
+  limit: 10,
+  totalPages: 0,
 };
 
 const requestsSlice = createSlice({
@@ -52,6 +60,10 @@ const requestsSlice = createSlice({
     clearSelectedRequest: (state) => {
       state.selectedRequest = null;
     },
+    setPagination: (state, action) => {
+      state.page = action.payload.page;
+      state.limit = action.payload.limit;
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -62,7 +74,11 @@ const requestsSlice = createSlice({
       })
       .addCase(fetchAllRequests.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.requests = action.payload || [];
+        state.requests = action.payload.data || [];
+        state.total = action.payload.total || 0;
+        state.page = action.payload.page || 1;
+        state.limit = action.payload.limit || 10;
+        state.totalPages = action.payload.totalPages || 0;
       })
       .addCase(fetchAllRequests.rejected, (state, action) => {
         state.isLoading = false;
@@ -182,5 +198,5 @@ export {
   rejectBookRequest,
 } from '../../features/Requests/thunks';
 
-export const { clearRequestsError, clearSelectedRequest } = requestsSlice.actions;
+export const { clearRequestsError, clearSelectedRequest, setPagination } = requestsSlice.actions;
 export default requestsSlice.reducer;

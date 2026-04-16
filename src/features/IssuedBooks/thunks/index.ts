@@ -14,9 +14,9 @@ import {
 
 export const fetchAllIssues = createAsyncThunk(
   'issuedBooks/fetchAllIssues',
-  async (_, { rejectWithValue }) => {
+  async (params: any, { rejectWithValue }) => {
     try {
-      const data = await getAllIssues();
+      const data = await getAllIssues(params);
       return data;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch issues');
@@ -50,9 +50,9 @@ export const fetchRecentIssues = createAsyncThunk(
 
 export const fetchOverdueIssues = createAsyncThunk(
   'issuedBooks/fetchOverdueIssues',
-  async (_, { rejectWithValue }) => {
+  async (params: any, { rejectWithValue }) => {
     try {
-      const data = await getOverdueIssues();
+      const data = await getOverdueIssues(params);
       return data;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch overdue issues');

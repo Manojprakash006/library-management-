@@ -1,0 +1,670 @@
+import { useState, useEffect, useRef, useMemo } from 'react';
+import { Search, ChevronDown, User, Receipt, Plus, X } from 'lucide-react';
+import { FONTS } from '../../uiconstants/constants';
+import { useDispatch, useSelector } from 'react-redux';
+import type { AppDispatch, RootState } from '../../store/store';
+import { fetchMemberFines, fetchAllSystemFines, createManualFine, payMemberFine, clearPaymentsError, clearSuccessMessage, clearFines, setPagination } from '../../store/slices/paymentsSlice';
+import { fetchAllIssues } from '../../store/slices/issuedBooksSlice';
+import { fetchBooks } from '../../store/slices/booksSlice';
+import { fetchMembers } from '../../store/slices/membersSlice';
+import type { Fine } from '../../features/Payments/services';
+import Client from '../../api';
+import Pagination from '../../components/shared/Pagination';
+
+export const FinePayments = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { fines, isLoading, error, successMessage, total, page, limit, totalPages } = useSelector(
+    (state: RootState) => state.payments
+  );
+  const { issues } = useSelector((state: RootState) => state.issuedBooks);
+  const { books } = useSelector((state: RootState) => state.books);
+  const { members } = useSelector((state: RootState) => state.members);
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchType, setSearchType] = useState<'Member ID' | 'Email'>('Member ID');
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'pending' | 'paid'>('pending');
+
+  // Create Fine Modal
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [createMemberId, setCreateMemberId] = useState('');
+  const [createBookId, setCreateBookId] = useState('');
+  const [createIssueId, setCreateIssueId] = useState('');
+  const [bookPrice, setBookPrice] = useState<number | null>(null);
+  const [createAmount, setCreateAmount] = useState('');
+  const [createReason, setCreateReason] = useState('');
+
+  // Payment Form
+  const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'UPI' | 'CARD'>('CASH');
+  const [referenceId, setReferenceId] = useState('');
+
+  // Fetch book price when bookId changes
+  useEffect(() => {
+    const fetchBookPrice = async () => {
+      if (createBookId.trim().length >= 20) {
+        try {
+          const api = new Client();
+          const response = await api.admin.books.getById(createBookId.trim());
+          const bookData = response.data?.data || response.data;
+          const price = bookData?.price;
+          setBookPrice(price ? Number(price) : null);
+        } catch (err) {
+          console.error('Error fetching book price:', err);
+          setBookPrice(null);
+        }
+      } else {
+        setBookPrice(null);
+      }
+    };
+    fetchBookPrice();
+  }, [createBookId]);
+
+  // Auto-calculate amount based on reason and book price
+  useEffect(() => {
+    if (bookPrice !== null) {
+      if (createReason === 'LOST') {
+        setCreateAmount(bookPrice.toString());
+      } else if (createReason === 'DAMAGE') {
+        setCreateAmount((bookPrice / 2).toString());
+      }
+    }
+  }, [createReason, bookPrice]);
+
+  const lastFetchRef = useRef<{page:number, limit:number, query:string}>({page: 0, limit: 0, query: ""});
+
+  useEffect(() => {
+    const currentQuery = searchQuery.trim();
+    const currentFetch = lastFetchRef.current;
+    
+    if (currentFetch.page !== page || currentFetch.limit !== limit || currentFetch.query !== currentQuery) {
+      if (currentQuery) {
+        dispatch(fetchMemberFines({ memberId: currentQuery, params: { page, limit } }));
+      } else {
+        dispatch(fetchAllSystemFines({ page, limit }));
+      }
+      lastFetchRef.current = {page, limit, query: currentQuery};
+    }
+
+    if (!issues || issues.length === 0) {
+      dispatch(fetchAllIssues({ pageNum: 1, limitNum: 100 })); // Fetch a larger set for lookup
+    }
+    if (!books || books.length === 0) {
+      dispatch(fetchBooks());
+    }
+    if (!members || members.length === 0) {
+      dispatch(fetchMembers());
+    }
+
+    return () => {
+      dispatch(clearFines());
+    };
+  }, [dispatch, page, limit]);
+
+  const booksMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    books.forEach((b: any) => {
+      map[b._id || b.id] = b.title;
+    });
+    return map;
+  }, [books]);
+
+  const membersMap = useMemo(() => {
+    const map: Record<string, { name: string; memberId: string }> = {};
+    members.forEach((m: any) => {
+      map[m._id || m.id] = { name: m.fullName || m.name, memberId: m.memberId };
+    });
+    return map;
+  }, [members]);
+
+  const handlePageChange = (newPage: number) => {
+    dispatch(setPagination({ page: newPage, limit }));
+  };
+
+  const handleSearch = () => {
+    dispatch(setPagination({ page: 1, limit }));
+    if (!searchQuery.trim()) {
+      dispatch(fetchAllSystemFines({ page: 1, limit }));
+      setSelectedMemberId(null);
+      return;
+    }
+    dispatch(fetchMemberFines({ memberId: searchQuery.trim(), params: { page: 1, limit } }));
+    setSelectedMemberId(null);
+  };
+
+  const handleClearSearch = () => {
+    setSearchQuery('');
+    setSelectedMemberId(null);
+    dispatch(setPagination({ page: 1, limit }));
+    dispatch(fetchAllSystemFines({ page: 1, limit }));
+  };
+
+  // Books recently linked to the member
+  const memberRecentBooks = issues.filter(issue => {
+    const issueMemberId = (issue.memberId || issue.member?._id || '').toString();
+    const targetMemberId = (createMemberId || '').toString();
+    const status = (issue.status || '').toLowerCase();
+    return issueMemberId === targetMemberId && ['issued', 'overdue', 'returned'].includes(status);
+  });
+
+  const pendingFines = fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID');
+  const paidFines = fines.filter((f: Fine) => f.status === 'paid' || f.status === 'PAID');
+  const displayedFines = activeTab === 'pending' ? pendingFines : paidFines;
+
+  const selectedMemberFines = selectedMemberId
+    ? pendingFines.filter((f: Fine) => f.memberId === selectedMemberId)
+    : [];
+
+  const selectedMemberPaidFines = selectedMemberId
+    ? paidFines.filter((f: Fine) => f.memberId === selectedMemberId)
+    : [];
+
+  const totalPendingAmount = selectedMemberFines.reduce((sum: number, f: Fine) => sum + f.amount, 0);
+
+  const handleRowClick = (memberId: string) => {
+    setSelectedMemberId(memberId);
+  };
+
+  const handleCreateFine = () => {
+    if (!createMemberId || !createAmount || !createReason || !createIssueId) {
+      alert('Please fill all fields and select a valid book issue');
+      return;
+    }
+    dispatch(
+      createManualFine({
+        memberId: createMemberId,
+        bookId: createBookId,
+        issueId: createIssueId,
+        amount: parseFloat(createAmount),
+        reason: createReason,
+      })
+    );
+    setShowCreateModal(false);
+    setCreateMemberId('');
+    setCreateBookId('');
+    setCreateIssueId('');
+    setCreateAmount('');
+    setCreateReason('');
+  };
+
+  const handleProcessPayment = () => {
+    if (!selectedMemberId || selectedMemberFines.length === 0) return;
+
+    if ((paymentMethod === 'UPI' || paymentMethod === 'CARD') && !referenceId.trim()) {
+      alert('Reference/Transaction ID is required for UPI/CARD payments.');
+      return;
+    }
+
+    // Pay all pending fines for selected member
+    selectedMemberFines.forEach((fine: Fine) => {
+      dispatch(
+        payMemberFine({
+          fineId: fine._id || fine.id || '',
+          data: { paymentMethod, referenceId: referenceId || undefined },
+        })
+      );
+    });
+
+    setReferenceId('');
+    setPaymentMethod('CASH');
+  };
+
+  const getStatusDisplay = (status: string) => {
+    if (status === 'pending' || status === 'UNPAID') return { text: 'Unpaid', className: 'bg-orange-100 text-orange-700' };
+    if (status === 'paid' || status === 'PAID') return { text: 'Paid', className: 'bg-green-100 text-green-700' };
+    return { text: status, className: 'bg-gray-100 text-gray-700' };
+  };
+
+  // Get display member info - API only returns memberId, not name/email/phone
+  const displayMember = selectedMemberId && fines.length > 0
+    ? {
+      memberId: selectedMemberId,
+      name: fines.find((f: Fine) => f.memberId === selectedMemberId)?.memberName || `Member ${selectedMemberId.substring(0, 8)}...`,
+      email: fines.find((f: Fine) => f.memberId === selectedMemberId)?.memberEmail || '',
+      phone: fines.find((f: Fine) => f.memberId === selectedMemberId)?.memberPhone || '',
+    }
+    : null;
+
+  return (
+    <div className="p-6 min-h-screen">
+      {/* Top Search Bar */}
+      <div className="bg-white rounded-xl shadow-sm p-2 px-4 mb-6 flex items-center justify-between border border-[#0000001A]">
+        <div className="flex items-center flex-1 gap-3">
+          <div className="relative">
+            <div
+              className="flex items-center gap-2 text-gray-500 cursor-pointer py-1"
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+            >
+              <Search size={18} />
+              <span className="text-sm font-medium whitespace-nowrap">{searchType}</span>
+              <ChevronDown size={14} />
+            </div>
+
+            {isDropdownOpen && (
+              <div className="absolute top-full left-0 mt-3 bg-white border border-gray-100 shadow-xl rounded-lg outline-none overflow-hidden z-10 w-36">
+                <div
+                  className="px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 cursor-pointer"
+                  onClick={() => { setSearchType('Member ID'); setIsDropdownOpen(false); }}
+                >
+                  Member ID
+                </div>
+                <div
+                  className="px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 cursor-pointer"
+                  onClick={() => { setSearchType('Email'); setIsDropdownOpen(false); }}
+                >
+                  Email
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="h-5 w-[1px] bg-gray-300 mx-2"></div>
+
+          <input
+            type="text"
+            placeholder={`Enter ${searchType}...`}
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              if (e.target.value === '') handleClearSearch();
+            }}
+            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+            className="flex-1 bg-transparent border-none outline-none text-sm text-gray-800 placeholder-gray-400"
+          />
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleSearch}
+            disabled={isLoading}
+            className="bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition disabled:opacity-50"
+          >
+            {isLoading ? 'Loading...' : 'Search'}
+          </button>
+        </div>
+      </div>
+
+      {/* Messages */}
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6 flex justify-between items-center">
+          <span className="text-red-600 text-sm">{error}</span>
+          <button onClick={() => dispatch(clearPaymentsError())} className="text-red-600 text-xs underline">Dismiss</button>
+        </div>
+      )}
+      {successMessage && (
+        <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6 flex justify-between items-center">
+          <span className="text-green-600 text-sm">{successMessage}</span>
+          <button onClick={() => dispatch(clearSuccessMessage())} className="text-green-600 text-xs underline">Dismiss</button>
+        </div>
+      )}
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
+          <p className="text-sm text-gray-500">Total Fines</p>
+          <p className="text-2xl font-bold text-gray-800">{total}</p>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
+          <p className="text-sm text-gray-500">Pending Fines</p>
+          <p className="text-2xl font-bold text-orange-600">
+            {fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID').length}
+          </p>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
+          <p className="text-sm text-gray-500">Total Amount</p>
+          <p className="text-2xl font-bold text-red-600">
+            ₹{fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID').reduce((sum: number, f: Fine) => sum + f.amount, 0).toFixed(2)}
+          </p>
+        </div>
+      </div>
+
+      {/* Two Panel Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Panel: Fines Directory */}
+        <div className="bg-white rounded-xl shadow-sm p-6 border border-[#0000001A] lg:col-span-2">
+          <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+            <div>
+              <h2 className="font-semibold text-gray-800 text-lg mb-1" style={{ ...FONTS.Boldtext }}>
+                {activeTab === 'pending' ? 'Pending Fines Directory' : 'Paid Fines History'}
+              </h2>
+              <p className="text-sm text-gray-500">
+                {activeTab === 'pending' ? 'Click any row to process payment' : 'View record of completed payments'}
+              </p>
+            </div>
+            <div className="flex bg-gray-100 p-1 rounded-lg">
+              <button
+                onClick={() => setActiveTab('pending')}
+                className={`px-4 py-1.5 text-xs font-medium rounded-md transition ${activeTab === 'pending' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+              >
+                Pending ({pendingFines.length})
+              </button>
+              <button
+                onClick={() => setActiveTab('paid')}
+                className={`px-4 py-1.5 text-xs font-medium rounded-md transition ${activeTab === 'paid' ? 'bg-white text-green-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+              >
+                Paid ({paidFines.length})
+              </button>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto w-full max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+            <table className="w-full text-left border-collapse">
+              <thead className="sticky top-0 bg-white z-10 shadow-sm">
+                  <tr className="border-b border-gray-100">
+                    <th className="pb-3 text-sm font-medium text-gray-500">Fine ID</th>
+                    <th className="pb-3 text-sm font-medium text-gray-500">Member</th>
+                    <th className="pb-3 text-sm font-medium text-gray-500">Book</th>
+                    <th className="pb-3 text-sm font-medium text-gray-500">Reason</th>
+                    <th className="pb-3 text-sm font-medium text-gray-500 text-right">Amount</th>
+                    <th className="pb-3 text-sm font-medium text-gray-500 pl-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {isLoading ? (
+                    <tr>
+                      <td colSpan={6} className="py-12 text-center text-sm text-gray-400">
+                        <div className="animate-pulse flex justify-center">
+                          <div className="h-8 w-8 bg-gray-200 rounded-full"></div>
+                        </div>
+                        <p className="mt-4">Loading...</p>
+                      </td>
+                    </tr>
+                  ) : displayedFines.length > 0 ? (
+                    displayedFines.map((fine: Fine) => {
+                      const status = getStatusDisplay(fine.status);
+                      const member = membersMap[fine.memberId] || { name: 'Unknown', memberId: fine.memberId };
+                      const bookTitle = booksMap[fine.bookId || ''] || fine.bookId || 'Manual Fine';
+
+                      return (
+                        <tr
+                          key={fine._id || fine.id}
+                          onClick={() => handleRowClick(fine.memberId)}
+                          className={`border-b border-gray-50 hover:bg-blue-50/50 cursor-pointer transition ${selectedMemberId === fine.memberId ? 'bg-blue-50' : ''}`}
+                        >
+                          <td className="py-4 text-sm text-gray-800 font-medium">{fine.fineId || (fine._id || fine.id).slice(-6).toUpperCase()}</td>
+                          <td className="py-4">
+                            <div className="flex flex-col">
+                              <span className="text-sm text-blue-600 font-semibold">{member.memberId}</span>
+                              <span className="text-xs text-gray-500">{member.name}</span>
+                            </div>
+                          </td>
+                          <td className="py-4">
+                            <span className="text-sm text-gray-700 block max-w-[150px] truncate" title={bookTitle}>
+                              {bookTitle}
+                            </span>
+                          </td>
+                          <td className="py-4 text-sm text-gray-600">{fine.reason}</td>
+                          <td className="py-4 text-sm text-gray-800 font-medium text-right">₹{fine.amount.toFixed(2)}</td>
+                          <td className="py-4 pl-4">
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${status.className}`}>
+                            {status.text}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan={5} className="py-12 text-center text-sm text-gray-400 bg-gray-50/50 rounded-lg">
+                      {searchQuery ? 'No fines found.' : 'Search for a member to view fines.'}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          {!isLoading && !error && (
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+              totalEntries={total}
+              limit={limit}
+            />
+          )}
+        </div>
+
+        {/* Right Panel: Member Details & Payment Form */}
+        <div className="flex flex-col">
+          <div className="bg-white rounded-xl shadow-sm p-6 border border-[#0000001A] h-full flex flex-col">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="font-semibold text-gray-800 text-lg" style={{ ...FONTS.Boldtext }}>Payment Panel</h2>
+              <button
+                onClick={() => {
+                  setCreateMemberId(selectedMemberId || '');
+                  setShowCreateModal(true);
+                }}
+                className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition flex items-center gap-2"
+              >
+                <Plus size={16} />
+                Create Fine
+              </button>
+            </div>
+
+            {!displayMember ? (
+              <div className="flex-1 flex flex-col items-center justify-center text-center py-12 px-4 opacity-70">
+                <Receipt size={48} className="text-gray-300 mb-4" />
+                <h3 className="text-gray-600 font-medium mb-1">No Member Selected</h3>
+                <p className="text-sm text-gray-400">Click on any row in the fines directory to view details and process payment.</p>
+              </div>
+            ) : (
+              <div className="animate-in fade-in duration-300">
+                <div className={`mb-6 border rounded-xl p-4 ${activeTab === 'pending' ? 'bg-blue-50 border-blue-100' : 'bg-green-50 border-green-100'}`}>
+                  <div className={`flex items-center gap-2 font-medium text-base mb-1 ${activeTab === 'pending' ? 'text-blue-900' : 'text-green-900'}`}>
+                    <User size={18} className={activeTab === 'pending' ? 'text-blue-600' : 'text-green-600'} />
+                    {displayMember.name} <span className="opacity-60 font-normal">({displayMember.memberId})</span>
+                  </div>
+                  {displayMember.email && (
+                    <div className={`text-xs ml-6 ${activeTab === 'pending' ? 'text-blue-700/80' : 'text-green-700/80'}`}>
+                      {displayMember.email} {displayMember.phone && `• ${displayMember.phone}`}
+                    </div>
+                  )}
+                </div>
+
+                {activeTab === 'pending' ? (
+                  <>
+                    <h3 className="text-sm font-medium text-gray-500 mb-1">Pending Fines ({selectedMemberFines.length})</h3>
+                    <div className="text-3xl font-bold text-red-500 mb-6 tracking-tight">
+                      ₹{totalPendingAmount.toFixed(2)}
+                    </div>
+
+                    {selectedMemberFines.length > 0 ? (
+                      <div className="border border-[#0000001A] rounded-xl p-5 bg-gray-50/50">
+                        <h4 className="font-semibold text-gray-800 mb-5" style={{ ...FONTS.Boldtext }}>Payment Form</h4>
+
+                        <div className="grid grid-cols-2 gap-4 mb-5">
+                          <div>
+                            <label className="block text-xs font-medium text-gray-500 mb-1.5">Payment Method</label>
+                            <div className="relative">
+                              <select
+                                value={paymentMethod}
+                                onChange={(e) => setPaymentMethod(e.target.value as 'CASH' | 'UPI' | 'CARD')}
+                                className="w-full appearance-none border border-gray-200 rounded-lg p-2.5 text-sm text-gray-800 bg-white outline-none focus:border-blue-500 cursor-pointer shadow-sm"
+                              >
+                                <option value="CASH">CASH</option>
+                                <option value="UPI">UPI</option>
+                                <option value="CARD">CARD</option>
+                              </select>
+                              <ChevronDown size={14} className="absolute right-3 top-3.5 text-gray-500 pointer-events-none" />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-medium text-gray-500 mb-1.5">Reference ID</label>
+                            <input
+                              type="text"
+                              placeholder={paymentMethod === 'CASH' ? 'Optional' : 'Required'}
+                              value={referenceId}
+                              onChange={(e) => setReferenceId(e.target.value)}
+                              className="w-full border border-gray-200 rounded-lg p-2.5 text-sm outline-none focus:border-blue-500 bg-white placeholder-gray-400 shadow-sm"
+                            />
+                            {paymentMethod !== 'CASH' && (
+                              <p className="text-[10px] text-red-500 mt-1">Required for UPI/CARD</p>
+                            )}
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={handleProcessPayment}
+                          disabled={isLoading || totalPendingAmount === 0}
+                          className="w-full py-2.5 rounded-lg text-white text-sm font-medium transition hover:shadow-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center bg-blue-600 shadow-sm"
+                        >
+                          {isLoading ? 'Processing...' : `Pay ₹${totalPendingAmount.toFixed(2)}`}
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="bg-green-50 border border-green-100 rounded-xl p-4 text-center">
+                        <p className="text-green-700 text-sm font-medium">No pending fines for this member!</p>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <h3 className="text-sm font-medium text-gray-500 mb-3">Payment History ({selectedMemberPaidFines.length})</h3>
+                    <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
+                      {selectedMemberPaidFines.length > 0 ? (
+                        selectedMemberPaidFines.map((fine: Fine) => (
+                          <div key={fine._id || fine.id} className="border border-[#0000001A] rounded-xl p-4 bg-white shadow-sm">
+                            <div className="flex justify-between items-start mb-2">
+                              <div>
+                                <p className="font-semibold text-gray-800 text-sm">{fine.reason}</p>
+                                <p className="text-[10px] text-gray-400 font-mono">{fine._id || fine.id}</p>
+                              </div>
+                              <span className="text-green-600 font-bold">₹{fine.amount.toFixed(2)}</span>
+                            </div>
+                            <div className="flex justify-between items-center text-[10px]">
+                              <span className="text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
+                                {fine.paymentMethod || 'SUCCESS'}
+                              </span>
+                              <span className="text-gray-400">
+                                {fine.referenceId ? `Ref: ${fine.referenceId}` : ''}
+                              </span>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-center py-8 text-gray-400 text-sm italic">No payment history found</p>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+          </div>
+        </div>
+      </div>
+
+      {/* Create Fine Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-semibold text-gray-800">Create Manual Fine</h3>
+              <button onClick={() => setShowCreateModal(false)} className="text-gray-400 hover:text-gray-600">
+                <X size={20} />
+              </button>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-gray-500 mb-1.5">Member ID</label>
+                <input
+                  type="text"
+                  value={createMemberId}
+                  onChange={(e) => setCreateMemberId(e.target.value)}
+                  placeholder="Enter Member ID"
+                  className="w-full border border-gray-200 rounded-lg p-2.5 text-sm outline-none focus:border-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-500 mb-1.5">Book ID (for auto-fetch price)</label>
+                {memberRecentBooks.length > 0 ? (
+                  <div className="relative">
+                    <select
+                      value={createBookId}
+                      onChange={(e) => {
+                        const bookId = e.target.value;
+                        setCreateBookId(bookId);
+                        // Find the issueId for this book
+                        const issue = memberRecentBooks.find(i => (i.bookId || i.book?._id) === bookId);
+                        if (issue) {
+                          setCreateIssueId(issue._id || issue.issueId);
+                        } else {
+                          setCreateIssueId('');
+                        }
+                      }}
+                      className="w-full appearance-none border border-gray-200 rounded-lg p-2.5 text-sm text-gray-800 bg-white outline-none focus:border-blue-500 cursor-pointer shadow-sm"
+                    >
+                      <option value="">Select Recently Issued/Returned Book</option>
+                      {memberRecentBooks.map((issue: any) => (
+                        <option key={issue._id} value={issue.bookId || issue.book?._id}>
+                          {issue.book?.title || 'Unknown Book'} ({issue.bookId || issue.book?._id}) - {issue.status.toUpperCase()}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown size={14} className="absolute right-3 top-3.5 text-gray-500 pointer-events-none" />
+                  </div>
+                ) : (
+                  <input
+                    type="text"
+                    value={createBookId}
+                    onChange={(e) => setCreateBookId(e.target.value)}
+                    placeholder="Enter Book ID manually"
+                    className="w-full border border-gray-200 rounded-lg p-2.5 text-sm outline-none focus:border-blue-500 shadow-sm"
+                  />
+                )}
+                {bookPrice !== null && (
+                  <p className="text-[10px] text-blue-600 mt-1">Book Price: ₹{bookPrice.toFixed(2)} detected</p>
+                )}
+                {createMemberId && memberRecentBooks.length === 0 && (
+                  <p className="text-[10px] text-orange-500 mt-1">No recent issues or returns found for this member.</p>
+                )}
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-500 mb-1.5">Amount (₹)</label>
+                <input
+                  type="number"
+                  value={createAmount}
+                  onChange={(e) => setCreateAmount(e.target.value)}
+                  placeholder="Enter Amount"
+                  className="w-full border border-gray-200 rounded-lg p-2.5 text-sm outline-none focus:border-blue-500 shadow-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-500 mb-1.5">Reason</label>
+                <div className="relative">
+                  <select
+                    value={createReason}
+                    onChange={(e) => setCreateReason(e.target.value)}
+                    className="w-full appearance-none border border-gray-200 rounded-lg p-2.5 text-sm text-gray-800 bg-white outline-none focus:border-blue-500 cursor-pointer shadow-sm"
+                  >
+                    <option value="">Select Reason</option>
+                    <option value="LOST">LOST</option>
+                    <option value="DAMAGE">DAMAGE</option>
+                  </select>
+                  <ChevronDown size={14} className="absolute right-3 top-3.5 text-gray-500 pointer-events-none" />
+                </div>
+              </div>
+              <div className="flex gap-3 pt-2">
+                <button
+                  onClick={() => setShowCreateModal(false)}
+                  className="flex-1 py-2.5 rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleCreateFine}
+                  disabled={isLoading}
+                  className="flex-1 py-2.5 rounded-lg bg-green-600 text-white text-sm font-medium hover:bg-green-700 disabled:opacity-50"
+                >
+                  {isLoading ? 'Creating...' : 'Create Fine'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default FinePayments;

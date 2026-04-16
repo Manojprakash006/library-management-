@@ -2,10 +2,10 @@ import Client from '../../../api';
 
 const api = new Client();
 
-export const getAllStaff = async () => {
+export const getAllStaff = async (params?: any) => {
   try {
-    const response = await api.admin.staff.getAll();
-    return response.data?.data || response.data || [];
+    const response = await api.admin.staff.getAll(params);
+    return response.data;
   } catch (error) {
     console.error('Error fetching staff:', error);
     throw error;

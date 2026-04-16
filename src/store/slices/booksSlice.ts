@@ -37,6 +37,10 @@ interface BooksState {
   isLoading: boolean;
   error: string | null;
   searchQuery: string;
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 const initialState: BooksState = {
@@ -45,6 +49,10 @@ const initialState: BooksState = {
   isLoading: false,
   error: null,
   searchQuery: '',
+  total: 0,
+  page: 1,
+  limit: 10,
+  totalPages: 0,
 };
 
 const booksSlice = createSlice({
@@ -60,6 +68,10 @@ const booksSlice = createSlice({
     setSearchQuery: (state, action) => {
       state.searchQuery = action.payload;
     },
+    setPagination: (state, action) => {
+      state.page = action.payload.page;
+      state.limit = action.payload.limit;
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -70,7 +82,11 @@ const booksSlice = createSlice({
       })
       .addCase(fetchBooks.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.books = action.payload;
+        state.books = action.payload.data || [];
+        state.total = action.payload.total || 0;
+        state.page = action.payload.page || 1;
+        state.limit = action.payload.limit || 10;
+        state.totalPages = action.payload.totalPages || 0;
       })
       .addCase(fetchBooks.rejected, (state, action) => {
         state.isLoading = false;
@@ -96,7 +112,11 @@ const booksSlice = createSlice({
       })
       .addCase(searchBooksThunk.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.books = action.payload;
+        state.books = action.payload.data || [];
+        state.total = action.payload.total || 0;
+        state.page = action.payload.page || 1;
+        state.limit = action.payload.limit || 10;
+        state.totalPages = action.payload.totalPages || 0;
       })
       .addCase(searchBooksThunk.rejected, (state, action) => {
         state.isLoading = false;
@@ -109,7 +129,11 @@ const booksSlice = createSlice({
       })
       .addCase(fetchBooksByCategory.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.books = action.payload;
+        state.books = action.payload.data || [];
+        state.total = action.payload.total || 0;
+        state.page = action.payload.page || 1;
+        state.limit = action.payload.limit || 10;
+        state.totalPages = action.payload.totalPages || 0;
       })
       .addCase(fetchBooksByCategory.rejected, (state, action) => {
         state.isLoading = false;
@@ -170,5 +194,5 @@ export {
   removeBook,
 } from '../../features/Books/thunks';
 
-export const { clearBooksError, clearSelectedBook, setSearchQuery } = booksSlice.actions;
+export const { clearBooksError, clearSelectedBook, setSearchQuery, setPagination } = booksSlice.actions;
 export default booksSlice.reducer;

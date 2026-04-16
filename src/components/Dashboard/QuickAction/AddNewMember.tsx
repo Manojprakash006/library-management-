@@ -27,7 +27,7 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
 
   const handleSubmit = async () => {
     if (!formData.fullName || !formData.email || !formData.phoneNumber) {
-      alert("Please fill in required fields: Full Name, Email, Phone Number");
+      toast.error("Please fill in required fields: Full Name, Email, Phone Number");
       return;
     }
 

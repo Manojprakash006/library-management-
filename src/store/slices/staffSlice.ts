@@ -18,6 +18,10 @@ interface StaffState {
   } | null;
   isLoading: boolean;
   error: string | null;
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 const initialState: StaffState = {
@@ -26,6 +30,10 @@ const initialState: StaffState = {
   stats: null,
   isLoading: false,
   error: null,
+  total: 0,
+  page: 1,
+  limit: 10,
+  totalPages: 0,
 };
 
 const staffSlice = createSlice({
@@ -38,6 +46,10 @@ const staffSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
+    setPagination: (state, action) => {
+      state.page = action.payload.page;
+      state.limit = action.payload.limit;
+    }
   },
   extraReducers: (builder) => {
     // Fetch Staff
@@ -45,9 +57,13 @@ const staffSlice = createSlice({
       state.isLoading = true;
       state.error = null;
     });
-    builder.addCase(fetchStaff.fulfilled, (state, action: PayloadAction<any[]>) => {
+    builder.addCase(fetchStaff.fulfilled, (state, action: PayloadAction<any>) => {
       state.isLoading = false;
-      state.staff = action.payload;
+      state.staff = action.payload.data || [];
+      state.total = action.payload.total || 0;
+      state.page = action.payload.page || 1;
+      state.limit = action.payload.limit || 10;
+      state.totalPages = action.payload.totalPages || 0;
     });
     builder.addCase(fetchStaff.rejected, (state, action) => {
       state.isLoading = false;
@@ -129,5 +145,5 @@ const staffSlice = createSlice({
   },
 });
 
-export const { clearSelectedStaff, clearError } = staffSlice.actions;
+export const { clearSelectedStaff, clearError, setPagination } = staffSlice.actions;
 export default staffSlice.reducer;

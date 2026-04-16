@@ -68,6 +68,7 @@ export const API_END_POINTS = {
     update: "/library/issues/issues/:id",
     return: "/library/issues/issues/:id/return",
     delete: "/library/issues/issues/:id",
+    getByMember: "/library/issues/issues/member/:memberId",
   },
 
   damageReports: {
@@ -119,4 +120,16 @@ export const API_END_POINTS = {
     markAsRead: "/library/members/notifications/:id/read",
     markAllRead: "/library/members/notifications/mark-all-read",
   },
+
+  Reviews: {
+    getById: "/library/books/books/:id/reviews",
+    delete: "/library/books/books/reviews/:id",
+  },
+
+  payment: {
+    lostdamage: "/library/payments/fines/create",
+    cashpayment: "/library/payments/fines/:id/pay",
+    getall: "/library/payments/fines/member/:memberId",
+    getAll: "/library/payments/fines",
+  }
 };

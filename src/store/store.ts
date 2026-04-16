@@ -1,16 +1,30 @@
 import { configureStore } from '@reduxjs/toolkit';
+
 import authReducer from './slices/authSlice';
+
 import dashboardReducer from './slices/dashboardSlice';
+
 import booksReducer from './slices/booksSlice';
+
 import membersReducer from './slices/membersSlice';
+
 import staffReducer from './slices/staffSlice';
+
 import issuedBooksReducer from './slices/issuedBooksSlice';
+
 import requestsReducer from './slices/requestsSlice';
+
 import racksReducer from './slices/racksSlice';
+
 import reportsReducer from './slices/reportsSlice';
+
 import activityLogsReducer from './slices/activityLogsSlice';
+
 import profileReducer from './slices/profileSlice';
+
 import notificationsReducer from './slices/notificationsSlice';
+import paymentsReducer from './slices/paymentsSlice';
+import reviewsReducer from './slices/reviewsSlice';
 
 export const store = configureStore({
   reducer: {
@@ -26,8 +40,11 @@ export const store = configureStore({
     activityLogs: activityLogsReducer,
     profile: profileReducer,
     notifications: notificationsReducer,
+    payments: paymentsReducer,
+    reviews: reviewsReducer,
   },
 });
+
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

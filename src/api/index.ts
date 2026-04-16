@@ -21,7 +21,7 @@ class Client {
 
     staff: {
       login: (data: any) => httpClient.post(API_END_POINTS.staff.login, data),
-      getAll: () => httpClient.get(API_END_POINTS.staff.getAll),
+      getAll: (params?: any) => httpClient.get(API_END_POINTS.staff.getAll, params),
       getById: (id: string) => httpClient.get(API_END_POINTS.staff.getById.replace(":id", id)),
       create: (data: any) => httpClient.post(API_END_POINTS.staff.create, data),
       update: (id: string, data: any) => httpClient.update(API_END_POINTS.staff.update.replace(":id", id), data),
@@ -30,7 +30,7 @@ class Client {
     },
 
     members: {
-      getAll: () => httpClient.get(API_END_POINTS.members.getAll),
+      getAll: (params?: any) => httpClient.get(API_END_POINTS.members.getAll, params),
       getById: (id: string) => httpClient.get(API_END_POINTS.members.getById.replace(":id", id)),
       create: (data: any) => httpClient.post(API_END_POINTS.members.create, data),
       update: (id: string, data: any) => httpClient.update(API_END_POINTS.members.update.replace(":id", id), data),
@@ -38,10 +38,10 @@ class Client {
     },
 
     books: {
-      getAll: () => httpClient.get(API_END_POINTS.books.getAll),
+      getAll: (params?: any) => httpClient.get(API_END_POINTS.books.getAll, params),
       getById: (id: string) => httpClient.get(API_END_POINTS.books.getById.replace(":id", id)),
-      search: (query: string) => httpClient.get(`${API_END_POINTS.books.search}?q=${query}`),
-      getByCategory: (category: string) => httpClient.get(API_END_POINTS.books.getByCategory.replace(":category", category)),
+      search: (query: string, params?: any) => httpClient.get(`${API_END_POINTS.books.search}?q=${query}`, params),
+      getByCategory: (category: string, params?: any) => httpClient.get(API_END_POINTS.books.getByCategory.replace(":category", category), params),
       create: (data: any) => httpClient.post(API_END_POINTS.books.create, data),
       update: (id: string, data: any) => httpClient.update(API_END_POINTS.books.update.replace(":id", id), data),
       delete: (id: string) => httpClient.delete(API_END_POINTS.books.delete.replace(":id", id)),
@@ -50,7 +50,7 @@ class Client {
     },
 
     bookRequests: {
-      getAll: () => httpClient.get(API_END_POINTS.bookRequests.getAll),
+      getAll: (params?: any) => httpClient.get(API_END_POINTS.bookRequests.getAll, params),
       getById: (id: string) => httpClient.get(API_END_POINTS.bookRequests.getById.replace(":id", id)),
       getPending: () => httpClient.get(API_END_POINTS.bookRequests.getPending),
       create: (data: any) => httpClient.post(API_END_POINTS.bookRequests.create, data),
@@ -61,26 +61,27 @@ class Client {
     },
 
     issueBooks: {
-      getAll: () => httpClient.get(API_END_POINTS.issueBooks.getAll),
+      getAll: (params?: any) => httpClient.get(API_END_POINTS.issueBooks.getAll, params),
       getById: (id: string) => httpClient.get(API_END_POINTS.issueBooks.getById.replace(":id", id)),
       getRecent: () => httpClient.get(API_END_POINTS.issueBooks.get),
-      getOverdue: () => httpClient.get(API_END_POINTS.issueBooks.getOverdue),
+      getOverdue: (params?: any) => httpClient.get(API_END_POINTS.issueBooks.getOverdue, params),
       getAllOverdue: () => httpClient.get(API_END_POINTS.issueBooks.getAllOverdue),
       getByDateCount: () => httpClient.get(API_END_POINTS.issueBooks.getbydatecount),
       create: (data: any) => httpClient.post(API_END_POINTS.issueBooks.create, data),
       update: (id: string, data: any) => httpClient.update(API_END_POINTS.issueBooks.update.replace(":id", id), data),
       return: (id: string) => httpClient.update(API_END_POINTS.issueBooks.return.replace(":id", id), {}),
       delete: (id: string) => httpClient.delete(API_END_POINTS.issueBooks.delete.replace(":id", id)),
+      getByMember: (memberId: string, params?: any) => httpClient.get(API_END_POINTS.issueBooks.getByMember.replace(":memberId", memberId), params),
     },
 
     damageReports: {
-      getAll: () => httpClient.get(API_END_POINTS.damageReports.getAll),
+      getAll: (params?: any) => httpClient.get(API_END_POINTS.damageReports.getAll, params),
       approve: (reportId: string) => httpClient.update(API_END_POINTS.damageReports.approve.replace(":reportId", reportId), {}),
       reject: (reportId: string) => httpClient.update(API_END_POINTS.damageReports.reject.replace(":reportId", reportId), {}),
     },
 
     renewals: {
-      getAll: () => httpClient.get(API_END_POINTS.renewals.getAll),
+      getAll: (params?: any) => httpClient.get(API_END_POINTS.renewals.getAll, params),
       getById: (id: string) => httpClient.get(API_END_POINTS.renewals.getById.replace(":id", id)),
       create: (data: any) => httpClient.post(API_END_POINTS.renewals.create, data),
       approve: (id: string) => httpClient.update(API_END_POINTS.renewals.approve.replace(":id", id), {}),
@@ -89,22 +90,22 @@ class Client {
     },
 
     reports: {
-      getAll: () => httpClient.get(API_END_POINTS.reports.getAll),
-      dailyIssueReturn: () => httpClient.get(API_END_POINTS.reports.dailyIssueReturn),
-      overdue: () => httpClient.get(API_END_POINTS.reports.overdue),
-      rackInventory: () => httpClient.get(API_END_POINTS.reports.rackInventory),
-      rackInventoryByNumber: (rackNumber: string) => httpClient.get(API_END_POINTS.reports.rackInventoryByNumber.replace(":rackNumber", rackNumber)),
-      memberActivity: () => httpClient.get(API_END_POINTS.reports.memberActivity),
+      getAll: (params?: any) => httpClient.get(API_END_POINTS.reports.getAll, params),
+      dailyIssueReturn: (params?: any) => httpClient.get(API_END_POINTS.reports.dailyIssueReturn, params),
+      overdue: (params?: any) => httpClient.get(API_END_POINTS.reports.overdue, params),
+      rackInventory: (params?: any) => httpClient.get(API_END_POINTS.reports.rackInventory, params),
+      rackInventoryByNumber: (rackNumber: string, params?: any) => httpClient.get(API_END_POINTS.reports.rackInventoryByNumber.replace(":rackNumber", rackNumber), params),
+      memberActivity: (params?: any) => httpClient.get(API_END_POINTS.reports.memberActivity, params),
     },
 
     racks: {
-      getAll: () => httpClient.get(API_END_POINTS.racks.getAll),
+      getAll: (params?: any) => httpClient.get(API_END_POINTS.racks.getAll, params),
       getByNumber: (rackNumber: string) => httpClient.get(API_END_POINTS.racks.getByNumber.replace(":rackNumber", rackNumber)),
     },
 
     activities: {
       recent: () => httpClient.get(API_END_POINTS.activities.recent),
-      getLogs: () => httpClient.get(API_END_POINTS.activities.getLogs),
+      getLogs: (params?: any) => httpClient.get(API_END_POINTS.activities.getLogs, params),
       createLog: (data: any) => httpClient.post(API_END_POINTS.activities.createLog, data),
     },
 
@@ -119,13 +120,24 @@ class Client {
     },
 
     memberNotifications: {
-      getAll: () => httpClient.get(API_END_POINTS.memberNotifications.getAll),
+      getAll: (params?: any) => httpClient.get(API_END_POINTS.memberNotifications.getAll, params),
       getUnread: () => httpClient.get(API_END_POINTS.memberNotifications.getUnread),
       markAsRead: (id: string) => httpClient.post(API_END_POINTS.memberNotifications.markAsRead.replace(":id", id), {}),
       markAllRead: () => httpClient.post(API_END_POINTS.memberNotifications.markAllRead, {}),
     },
 
-    
+    reviews: {
+      getReviewsByBookId: (id: string, params?: any) => httpClient.get(API_END_POINTS.Reviews.getById.replace(":id", id), params),
+      deleteReview: (id: string) => httpClient.delete(API_END_POINTS.Reviews.delete.replace(":id", id)),
+    },
+
+    payment: {
+      getMemberFines: (memberId: string, params?: any) => httpClient.get(API_END_POINTS.payment.getall.replace(":memberId", memberId), params),
+      getAllFines: (params?: any) => httpClient.get(API_END_POINTS.payment.getAll, params),
+      createFine: (data: any) => httpClient.post(API_END_POINTS.payment.lostdamage, data),
+      payFine: (id: string, data: any) => httpClient.post(API_END_POINTS.payment.cashpayment.replace(":id", id), data),
+    },
+
   };
 }
 

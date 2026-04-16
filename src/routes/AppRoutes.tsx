@@ -13,6 +13,7 @@ import System from "../pages/System/System"
 import Login from "../pages/Profile/Login"
 import Profile from "../pages/Profile/Profile"
 import NotificationsPage from "../pages/Notifications/Notifications"
+import { FinePayments } from "../pages/Payments/FinePayments"
 import { useAuth } from "../contexts/AuthContext"
 import Loader from "../components/shared/Loader"
 
@@ -35,6 +36,7 @@ const AppRoutes = () => {
         <Route path="requests" element={<BooksRequest />} />
         <Route path="racks" element={<RackWiseManagement />} />
         <Route path="reports" element={<Reports />} />
+        <Route path="payments" element={<FinePayments />} />
         <Route path="system" element={<System />} />
         <Route path="profile" element={<Profile />} />
         <Route path="notifications" element={<NotificationsPage />} />

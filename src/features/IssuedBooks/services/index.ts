@@ -2,10 +2,10 @@ import Client from '../../../api';
 
 const api = new Client();
 
-export const getAllIssues = async () => {
+export const getAllIssues = async (params?: any) => {
   try {
-    const response = await api.admin.issueBooks.getAll();
-    return response.data?.data || response.data || [];
+    const response = await api.admin.issueBooks.getAll(params);
+    return response.data;
   } catch (error) {
     console.error('Error fetching issues:', error);
     throw error;
@@ -32,10 +32,10 @@ export const getRecentIssues = async () => {
   }
 };
 
-export const getOverdueIssues = async () => {
+export const getOverdueIssues = async (params?: any) => {
   try {
-    const response = await api.admin.issueBooks.getOverdue();
-    return response.data?.data || response.data || [];
+    const response = await api.admin.issueBooks.getOverdue(params);
+    return response.data;
   } catch (error) {
     console.error('Error fetching overdue issues:', error);
     throw error;
@@ -98,6 +98,16 @@ export const deleteIssue = async (id: string) => {
     return response.data;
   } catch (error) {
     console.error('Error deleting issue:', error);
+    throw error;
+  }
+};
+
+export const getIssuesByMember = async (memberId: string, params?: any) => {
+  try {
+    const response = await api.admin.issueBooks.getByMember(memberId, params);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching issues by member:', error);
     throw error;
   }
 };
