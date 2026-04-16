@@ -2,8 +2,7 @@ import React, { useEffect, useState, useRef, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
 import { fetchAllIssues, returnBookIssue, setPagination } from "../../store/slices/issuedBooksSlice";
-import { fetchBooks } from "../../store/slices/booksSlice";
-import { fetchMembers } from "../../store/slices/membersSlice";
+import { fetchBooks, fetchMembers, fetchStatCards } from "../../store/slices/dashboardSlice";
 import { COLORS, FONTS } from "../../uiconstants/constants";
 import toast from "react-hot-toast";
 import Loader from "../../components/shared/Loader";
@@ -15,8 +14,8 @@ import accept from "../../assets/accept.png";
 const IssuedBooks: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { issues, isLoading: issuesLoading, error: issuesError, total, page, limit, totalPages } = useSelector((state: RootState) => state.issuedBooks);
-  const { books } = useSelector((state: RootState) => state.books);
-  const { members } = useSelector((state: RootState) => state.members);
+  // Using dashboard slice for sync
+  const { books, members } = useSelector((state: RootState) => state.dashboard);
   const [issueModal, setIssueModal] = useState(false);
   const [returnModal, setReturnModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'active' | 'returned'>('active');
@@ -47,6 +46,15 @@ const IssuedBooks: React.FC = () => {
   const handleReturn = async (id: string) => {
     try {
       await dispatch(returnBookIssue(id)).unwrap();
+      
+      // CRITICAL: Refresh all related data to prevent stale state issues
+      await Promise.all([
+        dispatch(fetchAllIssues({ page, limit, status: activeTab })),
+        dispatch(fetchBooks()),
+        dispatch(fetchMembers()),
+        dispatch(fetchStatCards())
+      ]);
+
       toast.success("Book returned successfully!");
     } catch (error) {
       console.error("Failed to return book:", error);
