@@ -3,8 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { FONTS } from "../../uiconstants/constants";
 import type { AppDispatch, RootState } from "../../store/store";
 import { fetchAllIssues, returnBookIssue } from "../../store/slices/issuedBooksSlice";
-import { fetchBooks } from "../../store/slices/booksSlice";
-import { fetchMembers } from "../../store/slices/membersSlice";
+import { fetchBooks, fetchMembers, fetchStatCards } from "../../store/slices/dashboardSlice";
 import toast from "react-hot-toast";
 
 type ReturnBookProps = {
@@ -14,8 +13,8 @@ type ReturnBookProps = {
 const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { issues, isLoading } = useSelector((state: RootState) => state.issuedBooks);
-  const { books } = useSelector((state: RootState) => state.books);
-  const { members } = useSelector((state: RootState) => state.members);
+  // Using dashboard slice for books and members to keep everything in sync
+  const { books, members } = useSelector((state: RootState) => state.dashboard);
   const [selectedIssue, setSelectedIssue] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
@@ -38,6 +37,15 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
 
     try {
       await dispatch(returnBookIssue(selectedIssue)).unwrap();
+      
+      // CRITICAL: Refresh all related data to prevent stale state issues
+      await Promise.all([
+        dispatch(fetchAllIssues({ limit: 1000, status: 'active' })),
+        dispatch(fetchBooks()),
+        dispatch(fetchMembers()),
+        dispatch(fetchStatCards())
+      ]);
+
       setSuccess("Book returned successfully!");
       toast.success("Book returned successfully!");
       setTimeout(() => {
