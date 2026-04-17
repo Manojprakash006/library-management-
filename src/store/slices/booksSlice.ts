@@ -9,27 +9,7 @@ import {
   removeBook,
 } from '../../features/Books/thunks';
 
-interface Book {
-  _id: string;
-  bookId?: string;
-  title: string;
-  author: string;
-  isbn?: string;
-  category: string;
-  publisher?: string;
-  publishYear?: number;
-  edition?: string;
-  language?: string;
-  pages?: number;
-  price?: number;
-  rackNumber?: string;
-  shelfNumber?: string;
-  location?: string;
-  status: 'Available' | 'Issued' | 'Reserved' | 'Damaged';
-  dateAdded?: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
+import { Book } from '../../types/Types';
 
 interface BooksState {
   books: Book[];

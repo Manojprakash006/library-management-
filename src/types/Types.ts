@@ -16,6 +16,31 @@ export type CurrentIssue = {
   type: string;
 };
 
+export const BookType = {
+  ISSUE_BOOK: 'Issue Book',
+  REFERENCE_BOOK: 'Reference Book',
+} as const;
+export type BookType = typeof BookType[keyof typeof BookType];
+
+export const BookCondition = {
+  NEW: 'New',
+  GOOD: 'Good',
+  FAIR: 'Fair',
+  POOR: 'Poor',
+  DAMAGED: 'Damaged',
+} as const;
+export type BookCondition = typeof BookCondition[keyof typeof BookCondition];
+
+export const BookStatus = {
+  AVAILABLE: 'Available',
+  ISSUED: 'Issued',
+  MAINTENANCE: 'Maintenance',
+  LOST: 'Lost',
+  DAMAGED: 'Damaged',
+  RESERVED: 'Reserved',
+} as const;
+export type BookStatus = typeof BookStatus[keyof typeof BookStatus];
+
 export type Book = {
   _id: string;
   bookId?: string;
@@ -23,16 +48,27 @@ export type Book = {
   author: string;
   isbn?: string;
   category: string;
+  publisher?: string;
+  publishYear?: number;
+  edition?: string;
+  language?: string;
+  pages?: number;
+  price?: number;
   rack?: string;
   rackNumber?: string;
   shelfNumber?: string;
   location?: string;
+  bookType?: BookType;
+  condition?: BookCondition;
+  status: BookStatus;
+  description?: string;
+  quantity?: number;
+  rating?: number;
+  coverUrl?: string;
   dateAdded?: string;
   createdAt?: string;
-  status: "Available" | "Issued" | "Reserved" | "Damaged";
   currentIssue?: CurrentIssue;
   issueHistory?: IssueRecord[];
-  rating?: number;
 };
 
 export type Member = {
