@@ -119,7 +119,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               Book Title <span className="text-red-500">*</span>
             </label>
             <input
-              value={formData.title}
+              value={(formData.title.toUpperCase())}
               onChange={(e) => handleChange('title', e.target.value)}
               placeholder="Enter book title"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
@@ -131,7 +131,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               Author <span className="text-red-500">*</span>
             </label>
             <input
-              value={formData.author}
+              value={(formData.author.toUpperCase())}
               onChange={(e) => handleChange('author', e.target.value)}
               placeholder="Enter author name"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
@@ -222,7 +222,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               Rack Number <span className="text-red-500">*</span>
             </label>
             <input
-              value={formData.rackNumber}
+              value={(formData.rackNumber).toUpperCase()}
               onChange={(e) => handleChange('rackNumber', e.target.value)}
               placeholder="e.g., R1, Rack A"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
@@ -231,7 +231,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
           <div>
             <label className="text-sm font-medium">Shelf Number</label>
             <input
-              value={formData.shelfNumber}
+              value={(formData.shelfNumber).toUpperCase()}
               onChange={(e) => handleChange('shelfNumber', e.target.value)}
               placeholder="e.g., S1, S2"
               className="mt-1 w-full rounded-lg px-4 py-3 text-sm bg-[#F9FAFB]"
