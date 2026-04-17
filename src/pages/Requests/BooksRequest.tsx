@@ -84,28 +84,28 @@ const BooksRequest = () => {
 
   const getBookDetails = (item: any) => {
     const book = item.book || item.bookId;
-    if (book && typeof book === 'object') return { 
-      title: book.title || "N/A", 
-      author: book.author || "N/A" 
+    if (book && typeof book === 'object') return {
+      title: book.title || "N/A",
+      author: book.author || "N/A"
     };
     const found = booksMap[book];
-    return { 
-      title: found?.title || "N/A", 
-      author: found?.author || "N/A" 
+    return {
+      title: found?.title || "N/A",
+      author: found?.author || "N/A"
     };
   };
 
   const getMemberDetails = (item: any) => {
     const member = item.member || item.memberId;
-    if (member && typeof member === 'object') return { 
-      name: member.name || "N/A", 
+    if (member && typeof member === 'object') return {
+      name: member.name || "N/A",
       memberId: member.memberId || "N/A",
       email: member.email || "N/A",
       phone: member.phoneNumber || member.phone || "N/A"
     };
     const found = membersMap[member];
-    return { 
-      name: found?.name || "N/A", 
+    return {
+      name: found?.name || "N/A",
       memberId: found?.memberId || "N/A",
       email: found?.email || "N/A",
       phone: found?.phoneNumber || found?.phone || "N/A"
