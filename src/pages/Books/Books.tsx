@@ -116,9 +116,9 @@ export default function Books() {
                       className="px-4 py-3 font-medium"
                       style={{ ...FONTS.table.boldertext }}
                     >
-                      {book.title}
+                      {(book.title.toUpperCase())}
                     </td>
-                    <td className="px-4 py-3 text-[#717182]">{book.author}</td>
+                    <td className="px-4 py-3 text-[#717182]">{(book.author.toUpperCase())}</td>
                     <td className="px-4 py-3">
                       <span className="border border-[#D1D5DC] text-[#717182] px-2 py-1 rounded-full text-xs">
                         {book.category}

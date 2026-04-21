@@ -11,9 +11,10 @@ import users from "../../assets/login/users.png"
 import settings from "../../assets/login/settings.png"
 import user from "../../assets/login/user.png"
 import lock from "../../assets/login/lock.png"
-import view from "../../assets/login/view.png"
 import { FONTS } from "../../uiconstants/constants"
 import toast from "react-hot-toast"
+import eyeIcon from "../../assets/login/eyeIcon.png";
+import closedEye from "../../assets/login/closedEyeIcon.png";
 
 const Login = () => {
   const navigate = useNavigate()
@@ -134,7 +135,7 @@ const Login = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)} />
               <img 
-                src={view} 
+                src={showPassword? eyeIcon : closedEye} 
                 alt="" 
                 className="w-4 ml-2 cursor-pointer"
                 onClick={() => setShowPassword(!showPassword)} />
@@ -143,7 +144,7 @@ const Login = () => {
           <button
             onClick={handleLogin}
             disabled={isLoading}
-            className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-purple-600 hover:bg-purple-700 cursor-pointer text-white py-3 rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed"
             style={{ ...FONTS.model.subheader }}
           >
             {isLoading ? "Signing In..." : "Sign In as Administrator"}
