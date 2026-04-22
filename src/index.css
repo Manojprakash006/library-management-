@@ -1,4 +1,29 @@
 @import "tailwindcss";
-*{
-  font-family: "Arimo";
+
+* {
+  font-family: 'Arimo', sans-serif;
+}
+
+html, body {
+  overflow-y: auto;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+}
+
+html {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
