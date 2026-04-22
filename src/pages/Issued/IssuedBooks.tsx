@@ -459,7 +459,12 @@ const IssuedBooks: React.FC = () => {
         <div className="fixed inset-0 z-50" style={{ backgroundColor: 'rgba(0, 0, 0, 0.4)' }}>
           <div className="flex items-center justify-center min-h-screen p-4">
             <div className="bg-white rounded-xl p-6 w-full max-w-lg shadow-lg relative">
-              <IssueBook onClose={() => setIssueModal(false)} />
+              <IssueBook
+                onClose={() => setIssueModal(false)}
+                currentPage={page}
+                limit={limit}
+                status={activeTab}
+              />
             </div>
           </div>
         </div>
@@ -468,7 +473,12 @@ const IssuedBooks: React.FC = () => {
         <div className="fixed inset-0 z-50" style={{ backgroundColor: 'rgba(0, 0, 0, 0.4)' }}>
           <div className="flex items-center justify-center min-h-screen p-4">
             <div className="bg-white rounded-xl p-6 w-full max-w-lg shadow-lg relative">
-              <ReturnBook onClose={() => setReturnModal(false)} />
+              <ReturnBook
+                onClose={() => setReturnModal(false)}
+                currentPage={page}
+                limit={limit}
+                status={activeTab}
+              />
             </div>
           </div>
         </div>

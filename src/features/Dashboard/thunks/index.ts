@@ -61,9 +61,9 @@ export const fetchPendingRequests = createAsyncThunk(
 
 export const fetchBooks = createAsyncThunk(
   'dashboard/fetchBooks',
-  async (_, { rejectWithValue }) => {
+  async (params: any = {}, { rejectWithValue }) => {
     try {
-      const data = await getBooks();
+      const data = await getBooks(params);
       return data;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch books');
@@ -73,9 +73,9 @@ export const fetchBooks = createAsyncThunk(
 
 export const fetchMembers = createAsyncThunk(
   'dashboard/fetchMembers',
-  async (_, { rejectWithValue }) => {
+  async (params: any = {}, { rejectWithValue }) => {
     try {
-      const data = await getMembers();
+      const data = await getMembers(params);
       return data;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch members');

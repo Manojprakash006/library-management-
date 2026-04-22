@@ -8,9 +8,12 @@ import toast from "react-hot-toast";
 
 type IssueCardProps = {
   onClose: () => void;
+  currentPage?: number;
+  limit?: number;
+  status?: string;
 };
 
-const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
+const IssueBook: React.FC<IssueCardProps> = ({ onClose, currentPage = 1, limit = 10, status = 'active' }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { books, members, isLoading } = useSelector((state: RootState) => state.dashboard);
 
@@ -77,10 +80,10 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
   const remainingSlots = issueType === "home" ? (maxAllowed - homeBooksHeld) : 999;
 
   useEffect(() => {
-    dispatch(fetchBooks());
-    dispatch(fetchMembers());
-    dispatch(fetchAllIssues());
-  }, [dispatch]);
+    dispatch(fetchBooks({ limit: 1000 })); // Fetch more books for selection
+    dispatch(fetchMembers({ limit: 1000 })); // Fetch more members for selection
+    dispatch(fetchAllIssues({ page: currentPage, limit, status }));
+  }, [dispatch, currentPage, limit, status]);
 
   const handleAddBook = (bookId: string) => {
     if (!bookId) return;
@@ -133,9 +136,9 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
         await dispatch(issueBook(payload)).unwrap();
       }
 
-      await dispatch(fetchBooks());
-      await dispatch(fetchMembers());
-      await dispatch(fetchAllIssues());
+      await dispatch(fetchBooks({ limit: 1000 }));
+      await dispatch(fetchMembers({ limit: 1000 }));
+      await dispatch(fetchAllIssues({ page: currentPage, limit, status }));
 
       toast.success(`${selectedBooks.length} book(s) issued successfully`);
       onClose();
