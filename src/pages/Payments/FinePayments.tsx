@@ -10,6 +10,7 @@ import { fetchMembers } from '../../store/slices/membersSlice';
 import type { Fine } from '../../features/Payments/services';
 import Client from '../../api';
 import Pagination from '../../components/shared/Pagination';
+import toast from 'react-hot-toast';
 
 export const FinePayments = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -19,7 +20,8 @@ export const FinePayments = () => {
   const { issues } = useSelector((state: RootState) => state.issuedBooks);
   const { books } = useSelector((state: RootState) => state.books);
   const { members } = useSelector((state: RootState) => state.members);
-
+  console.log("from payment :", members);
+  
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState<'Member ID' | 'Email'>('Member ID');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -60,7 +62,6 @@ export const FinePayments = () => {
     fetchBookPrice();
   }, [createBookId]);
 
-  // Auto-calculate amount based on reason and book price
   useEffect(() => {
     if (bookPrice !== null) {
       if (createReason === 'LOST') {
@@ -74,20 +75,49 @@ export const FinePayments = () => {
   const lastFetchRef = useRef<{page:number, limit:number, query:string}>({page: 0, limit: 0, query: ""});
 
   useEffect(() => {
-    const currentQuery = searchQuery.trim();
+    const currentQuery = searchQuery.trim().toLowerCase();
     const currentFetch = lastFetchRef.current;
-    
-    if (currentFetch.page !== page || currentFetch.limit !== limit || currentFetch.query !== currentQuery) {
+
+    if (
+      currentFetch.page !== page ||
+      currentFetch.limit !== limit ||
+      currentFetch.query !== currentQuery
+    ) {
       if (currentQuery) {
-        dispatch(fetchMemberFines({ memberId: currentQuery, params: { page, limit } }));
+        let member = null;
+
+        if (searchType === 'Member ID') {
+          member = members.find(
+            (m: any) =>
+              m.memberId?.toLowerCase() === currentQuery
+          );
+        } else if (searchType === 'Email') {
+          member = members.find(
+            (m: any) =>
+              m.email?.toLowerCase() === currentQuery
+          );
+        }
+
+        if (member) {
+          const memberObjectId = member._id || member.id;
+          dispatch(
+            fetchMemberFines({
+              memberId: memberObjectId,
+              params: { page: 1, limit },
+            })
+          );
+        } else {
+          dispatch(clearFines());
+        }
       } else {
         dispatch(fetchAllSystemFines({ page, limit }));
       }
-      lastFetchRef.current = {page, limit, query: currentQuery};
+
+      lastFetchRef.current = { page, limit, query: currentQuery };
     }
 
     if (!issues || issues.length === 0) {
-      dispatch(fetchAllIssues({ pageNum: 1, limitNum: 100 })); // Fetch a larger set for lookup
+      dispatch(fetchAllIssues({ pageNum: 1, limitNum: 100 }));
     }
     if (!books || books.length === 0) {
       dispatch(fetchBooks());
@@ -99,7 +129,7 @@ export const FinePayments = () => {
     return () => {
       dispatch(clearFines());
     };
-  }, [dispatch, page, limit]);
+  }, [dispatch, page, limit, searchType, members, searchQuery]);
 
   const booksMap = useMemo(() => {
     const map: Record<string, string> = {};
@@ -123,12 +153,44 @@ export const FinePayments = () => {
 
   const handleSearch = () => {
     dispatch(setPagination({ page: 1, limit }));
-    if (!searchQuery.trim()) {
+
+    const query = searchQuery.trim().toLowerCase();
+
+    if (!query) {
       dispatch(fetchAllSystemFines({ page: 1, limit }));
       setSelectedMemberId(null);
       return;
     }
-    dispatch(fetchMemberFines({ memberId: searchQuery.trim(), params: { page: 1, limit } }));
+
+    let member = null;
+
+    if (searchType === 'Member ID') {
+      member = members.find(
+        (m: any) =>
+          m.memberId?.toLowerCase() === query
+      );
+    } else if (searchType === 'Email') {
+      member = members.find(
+        (m: any) =>
+          m.email?.toLowerCase() === query
+      );
+    }
+
+    if (!member) {
+      toast.error(`No member found with this ${searchType}`);
+      dispatch(clearFines());
+      return;
+    }
+
+    const memberObjectId = member._id || member.id;
+
+    dispatch(
+      fetchMemberFines({
+        memberId: memberObjectId,
+        params: { page: 1, limit },
+      })
+    );
+
     setSelectedMemberId(null);
   };
 
@@ -139,7 +201,6 @@ export const FinePayments = () => {
     dispatch(fetchAllSystemFines({ page: 1, limit }));
   };
 
-  // Books recently linked to the member
   const memberRecentBooks = issues.filter(issue => {
     const issueMemberId = (issue.memberId || issue.member?._id || '').toString();
     const targetMemberId = (createMemberId || '').toString();
@@ -216,14 +277,15 @@ export const FinePayments = () => {
   };
 
   // Get display member info - API only returns memberId, not name/email/phone
-  const displayMember = selectedMemberId && fines.length > 0
-    ? {
+  const displayMember = selectedMemberId ? {
       memberId: selectedMemberId,
-      name: fines.find((f: Fine) => f.memberId === selectedMemberId)?.memberName || `Member ${selectedMemberId.substring(0, 8)}...`,
-      email: fines.find((f: Fine) => f.memberId === selectedMemberId)?.memberEmail || '',
-      phone: fines.find((f: Fine) => f.memberId === selectedMemberId)?.memberPhone || '',
+      name: membersMap[selectedMemberId]?.name || `Member ${selectedMemberId.substring(0, 8)}...`,
+      email: '',
+      phone: '',
     }
-    : null;
+  : null;
+  
+    console.log("log from payment for name, id :", displayMember);
 
   return (
     <div className="p-6 min-h-screen">
@@ -258,7 +320,7 @@ export const FinePayments = () => {
             )}
           </div>
 
-          <div className="h-5 w-[1px] bg-gray-300 mx-2"></div>
+          <div className="h-5 w-px bg-gray-300 mx-2"></div>
 
           <input
             type="text"
@@ -423,7 +485,6 @@ export const FinePayments = () => {
           )}
         </div>
 
-        {/* Right Panel: Member Details & Payment Form */}
         <div className="flex flex-col">
           <div className="bg-white rounded-xl shadow-sm p-6 border border-[#0000001A] h-full flex flex-col">
             <div className="flex justify-between items-center mb-6">
