@@ -497,7 +497,7 @@ export const FinePayments = () => {
                 className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition flex items-center gap-2"
               >
                 <Plus size={16} />
-                Create Fine
+                Create Fine 
               </button>
             </div>
 
