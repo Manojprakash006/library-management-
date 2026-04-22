@@ -46,7 +46,7 @@ const IssuedBooks: React.FC = () => {
   const handleReturn = async (id: string) => {
     try {
       await dispatch(returnBookIssue(id)).unwrap();
-      
+
       // CRITICAL: Refresh all related data to prevent stale state issues
       await Promise.all([
         dispatch(fetchAllIssues({ page, limit, status: activeTab })),
@@ -105,7 +105,7 @@ const IssuedBooks: React.FC = () => {
 
   const activeIssues = booksList.filter(issue => !issue.returnDate && issue.status?.toLowerCase() !== "returned");
   const returnedIssues = booksList.filter(issue => issue.returnDate || issue.status?.toLowerCase() === "returned");
-  
+
   // Since we're passing status to server, booksList will already be filtered
   // But we keep client-side filter as an extra safety layer
   const displayedIssues = activeTab === 'active' ? activeIssues : returnedIssues;
@@ -194,8 +194,8 @@ const IssuedBooks: React.FC = () => {
             : 'text-gray-500 hover:text-gray-700'
             }`}
           onClick={() => {
-              setActiveTab('active');
-              dispatch(setPagination({ page: 1, limit }));
+            setActiveTab('active');
+            dispatch(setPagination({ page: 1, limit }));
           }}
         >
           Active Issues
@@ -212,8 +212,8 @@ const IssuedBooks: React.FC = () => {
             : 'text-gray-500 hover:text-gray-700'
             }`}
           onClick={() => {
-              setActiveTab('returned');
-              dispatch(setPagination({ page: 1, limit }));
+            setActiveTab('returned');
+            dispatch(setPagination({ page: 1, limit }));
           }}
         >
           Returned Books
@@ -344,13 +344,13 @@ const IssuedBooks: React.FC = () => {
             )}
           </table>
           {!isLoading && !issuesError && (
-             <Pagination
-                currentPage={page}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
-                totalEntries={total}
-                limit={limit}
-             />
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+              totalEntries={total}
+              limit={limit}
+            />
           )}
         </div>
         {issuesLoading ? (
@@ -443,13 +443,13 @@ const IssuedBooks: React.FC = () => {
               );
             })}
             <div className="mt-4">
-                <Pagination
-                    currentPage={page}
-                    totalPages={totalPages}
-                    onPageChange={handlePageChange}
-                    totalEntries={total}
-                    limit={limit}
-                />
+              <Pagination
+                currentPage={page}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+                totalEntries={total}
+                limit={limit}
+              />
             </div>
           </div>
         )}
@@ -459,7 +459,12 @@ const IssuedBooks: React.FC = () => {
         <div className="fixed inset-0 z-50" style={{ backgroundColor: 'rgba(0, 0, 0, 0.4)' }}>
           <div className="flex items-center justify-center min-h-screen p-4">
             <div className="bg-white rounded-xl p-6 w-full max-w-lg shadow-lg relative">
-              <IssueBook onClose={() => setIssueModal(false)} />
+              <IssueBook
+                onClose={() => setIssueModal(false)}
+                currentPage={page}
+                limit={limit}
+                status={activeTab}
+              />
             </div>
           </div>
         </div>
@@ -468,7 +473,12 @@ const IssuedBooks: React.FC = () => {
         <div className="fixed inset-0 z-50" style={{ backgroundColor: 'rgba(0, 0, 0, 0.4)' }}>
           <div className="flex items-center justify-center min-h-screen p-4">
             <div className="bg-white rounded-xl p-6 w-full max-w-lg shadow-lg relative">
-              <ReturnBook onClose={() => setReturnModal(false)} />
+              <ReturnBook
+                onClose={() => setReturnModal(false)}
+                currentPage={page}
+                limit={limit}
+                status={activeTab}
+              />
             </div>
           </div>
         </div>

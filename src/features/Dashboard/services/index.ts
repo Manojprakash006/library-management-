@@ -42,9 +42,9 @@ export const getPendingRequests = async () => {
   }
 };
 
-export const getBooks = async () => {
+export const getBooks = async (params?: any) => {
   try {
-    const response = await api.admin.books.getAll();
+    const response = await api.admin.books.getAll(params);
     return response.data?.data || response.data || [];
   } catch (error) {
     console.error('Error fetching books:', error);
@@ -52,9 +52,9 @@ export const getBooks = async () => {
   }
 };
 
-export const getMembers = async () => {
+export const getMembers = async (params?: any) => {
   try {
-    const response = await api.admin.members.getAll();
+    const response = await api.admin.members.getAll(params);
     return response.data?.data || response.data || [];
   } catch (error) {
     console.error('Error fetching members:', error);

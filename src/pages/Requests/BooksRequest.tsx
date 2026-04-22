@@ -8,7 +8,7 @@ import Pendingbook from "../../components/request/Pendingbook";
 import ApproveBook from "../../components/Dashboard/QuickAction/Approverequest";
 import RejectBook from "../../components/Dashboard/QuickAction/Rejectbook";
 import type { AppDispatch, RootState } from "../../store/store";
-import { fetchAllRequests, setPagination } from "../../store/slices/requestsSlice";
+import { fetchAllRequests, setPagination, fetchPendingRequestsCount } from "../../store/slices/requestsSlice";
 import { fetchBooks } from "../../store/slices/booksSlice";
 import { fetchMembers } from "../../store/slices/membersSlice";
 import Loader from "../../components/shared/Loader";
@@ -26,7 +26,9 @@ const BooksRequest = () => {
   const [showRejectbook, setshowRejectbook] = useState(false);
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
   const [showIssueBook, setShowIssueBook] = useState(false);
+  const [activeTab, setActiveTab] = useState<'pending' | 'history'>('pending');
 
+  const [searchTerm, setSearchTerm] = useState("");
   const lastFetchRef = useRef<string>("");
 
   useEffect(() => {
@@ -34,6 +36,7 @@ const BooksRequest = () => {
     if (lastFetchRef.current !== fetchKey) {
       lastFetchRef.current = fetchKey;
       dispatch(fetchAllRequests({ page, limit }));
+      dispatch(fetchPendingRequestsCount());
     }
   }, [dispatch, page, limit]);
 
@@ -84,28 +87,28 @@ const BooksRequest = () => {
 
   const getBookDetails = (item: any) => {
     const book = item.book || item.bookId;
-    if (book && typeof book === 'object') return { 
-      title: book.title || "N/A", 
-      author: book.author || "N/A" 
+    if (book && typeof book === 'object') return {
+      title: book.title || "N/A",
+      author: book.author || "N/A"
     };
     const found = booksMap[book];
-    return { 
-      title: found?.title || "N/A", 
-      author: found?.author || "N/A" 
+    return {
+      title: found?.title || "N/A",
+      author: found?.author || "N/A"
     };
   };
 
   const getMemberDetails = (item: any) => {
     const member = item.member || item.memberId;
-    if (member && typeof member === 'object') return { 
-      name: member.name || "N/A", 
+    if (member && typeof member === 'object') return {
+      name: member.name || "N/A",
       memberId: member.memberId || "N/A",
       email: member.email || "N/A",
       phone: member.phoneNumber || member.phone || "N/A"
     };
     const found = membersMap[member];
-    return { 
-      name: found?.name || "N/A", 
+    return {
+      name: found?.name || "N/A",
       memberId: found?.memberId || "N/A",
       email: found?.email || "N/A",
       phone: found?.phoneNumber || found?.phone || "N/A"
@@ -134,26 +137,89 @@ const BooksRequest = () => {
     return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
   };
 
-  const requestsList = [...(requests || [])].sort((a: any, b: any) => {
+  const rawRequestsList = [...(requests || [])].sort((a: any, b: any) => {
     const dateA = new Date(a.requestDate || a.createdAt || 0).getTime();
     const dateB = new Date(b.requestDate || b.createdAt || 0).getTime();
     return dateB - dateA;
   });
+
+  const requestsList = useMemo(() => {
+    let list = [...rawRequestsList];
+
+    // First filter by tab
+    if (activeTab === 'pending') {
+      list = list.filter((item: any) => item.status?.toLowerCase() === 'pending');
+    } else {
+      list = list.filter((item: any) => item.status?.toLowerCase() !== 'pending');
+    }
+
+    // Then filter by search term
+    if (!searchTerm) return list;
+    const term = searchTerm.toLowerCase();
+    return list.filter((item: any) => {
+      const bookDetails = getBookDetails(item);
+      const memberDetails = getMemberDetails(item);
+      const requestId = item.requestId || item._id?.slice(-6);
+      return (
+        bookDetails.title.toLowerCase().includes(term) ||
+        memberDetails.name.toLowerCase().includes(term) ||
+        memberDetails.memberId.toLowerCase().includes(term) ||
+        requestId.toLowerCase().includes(term)
+      );
+    });
+  }, [rawRequestsList, searchTerm, activeTab]);
+
   const displayPendingCount = pendingCount || 0;
 
   return (
     <div className="w-full rounded-xl bg-white p-4 overflow-x-auto">
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 style={{ ...FONTS.model.header }}>Online Book Requests</h2>
-        <div className="flex items-center gap-2">
-          <span className="rounded-full bg-pink-100 px-3 py-1 text-sm font-medium">
-            {displayPendingCount} Pending
-          </span>
+      <div className="mb-6 flex flex-col gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <h2 style={{ ...FONTS.model.header }}>Online Book Requests</h2>
+          <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
+            <div className="relative w-full sm:w-64">
+              <input
+                type="text"
+                placeholder={`Search ${activeTab === 'pending' ? 'pending' : 'history'}...`}
+                className="w-full rounded-lg border border-gray-200 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <button
+              className="w-full sm:w-auto rounded-lg bg-black px-4 py-2 text-sm text-white whitespace-nowrap"
+              onClick={() => setShowIssueBook(true)}
+            >
+              + Issue Book
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center border-b border-gray-100">
           <button
-            className="rounded-lg bg-black px-4 py-2 text-sm text-white"
-            onClick={() => setShowIssueBook(true)}
+            onClick={() => setActiveTab('pending')}
+            className={`px-6 py-3 text-sm font-semibold transition-all relative ${
+              activeTab === 'pending' ? 'text-pink-600' : 'text-gray-500 hover:text-gray-700'
+            }`}
           >
-            + Issue Book
+            Pending Requests
+            <span className="ml-2 rounded-full bg-pink-100 px-2 py-0.5 text-[11px] font-bold text-pink-700">
+              {displayPendingCount}
+            </span>
+            {activeTab === 'pending' && (
+              <div className="absolute bottom-0 left-0 w-full h-0.5 bg-pink-600 rounded-full" />
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab('history')}
+            className={`px-6 py-3 text-sm font-semibold transition-all relative ${
+              activeTab === 'history' ? 'text-pink-600' : 'text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            Request History
+            {activeTab === 'history' && (
+              <div className="absolute bottom-0 left-0 w-full h-0.5 bg-pink-600 rounded-full" />
+            )}
           </button>
         </div>
       </div>
@@ -163,13 +229,14 @@ const BooksRequest = () => {
 
       {!isLoading && !error && (
         <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm">
-          <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 bg-gray-50 border-b border-gray-200 px-2 py-3 text-sm font-medium text-gray-700">
+          <div className="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-7 bg-gray-50 border-b border-gray-200 px-2 py-3 text-sm font-medium text-gray-700 items-center">
             <p>Request ID</p>
-            <p>Book Title</p>
-            <p>Member Name</p>
+            <p>Book Info</p>
+            <p>Member Info</p>
+            <p>Type</p>
             <p>Requested On</p>
             <p>Status</p>
-            <p className="text-center">Actions</p>
+            <p className="text-center">Actions / Date</p>
           </div>
           <div className="divide-y divide-gray-200">
             {requestsList.map((item: any, index: number) => {
@@ -180,104 +247,143 @@ const BooksRequest = () => {
               const requestId = item.requestId || item._id?.slice(-6) || `REQ${String(index + 1).padStart(3, '0')}`;
 
               return (
-                <div
-                  key={`${item._id || 'req'}-${index}`}
-                  className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 items-start py-5 px-2 text-sm gap-3 hover:bg-gray-50 transition-colors"
-                >
-                  <p className="font-medium">{requestId}</p>
-                  <div>
-                    <p className="font-semibold">{bookDetails.title}</p>
-                    <p className="text-xs text-gray-500">by {bookDetails.author}</p>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-900">
-                      {memberDetails.name}{" "}
-                      <span className="text-xs text-gray-500 font-normal">(ID: {memberDetails.memberId})</span>
-                    </p>
-                    <p className="text-xs text-gray-500">{memberDetails.email}</p>
-                    <p className="text-xs text-gray-500">{memberDetails.phone}</p>
-                    <span className="mt-1 inline-block rounded-full bg-blue-50 px-2 py-0.5 text-[10px] text-blue-700 font-medium">
-                      {activeIssuesCount} Active Issues
-                    </span>
-                  </div>
-                  <p className="text-gray-600">{formatDate(requestDate)}</p>
-                  <div>
-                    {item.status?.toLowerCase() === "rejected" && (
-                      <span className="rounded-full bg-red-500 px-3 py-1 text-xs text-white">
-                        Rejected
+                  <div
+                    key={`${item._id || 'req'}-${index}`}
+                    className="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-7 items-start py-5 px-2 text-sm gap-3 hover:bg-gray-50 transition-colors"
+                  >
+                    <p className="font-medium">{requestId}</p>
+                    <div>
+                      <p className="font-semibold">{bookDetails.title}</p>
+                      <p className="text-xs text-gray-500 italic">by {bookDetails.author}</p>
+                    </div>
+                    <div>
+                      <p className="font-semibold text-gray-900">
+                        {memberDetails.name}{" "}
+                        <span className="text-xs text-gray-500 font-normal">(ID: {memberDetails.memberId})</span>
+                      </p>
+                      <p className="text-xs text-gray-500">{memberDetails.email}</p>
+                      <p className="text-xs text-gray-500">{memberDetails.phone}</p>
+                      <span className="mt-1 inline-block rounded-full bg-blue-50 px-2 py-0.5 text-[10px] text-blue-700 font-medium">
+                        {activeIssuesCount} Active Issues
                       </span>
-                    )}
-
-                    {item.status?.toLowerCase() === "pending" && (
-                      <span className="rounded-full bg-yellow-500 px-3 py-1 text-xs text-white">
-                        Pending
+                    </div>
+                    <div>
+                      <span className={`px-2 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider ${
+                        item.requestType?.includes("Home") ? "bg-purple-100 text-purple-700" : "bg-cyan-100 text-cyan-700"
+                      }`}>
+                        {item.requestType || "N/A"}
                       </span>
-                    )}
+                    </div>
+                    <p className="text-gray-600 font-medium">{formatDate(requestDate)}</p>
+                    <div>
+                      {item.status?.toLowerCase() === "rejected" && (
+                        <span className="rounded-full bg-red-500 px-3 py-1 text-xs text-white">
+                          Rejected
+                        </span>
+                      )}
 
-                    {item.status?.toLowerCase() === "approved" && (
-                      <span className="rounded-full bg-green-500 px-3 py-1 text-xs text-white">
-                        Approved
-                      </span>
-                    )}
+                      {item.status?.toLowerCase() === "pending" && (
+                        <span className="rounded-full bg-yellow-500 px-3 py-1 text-xs text-white">
+                          Pending
+                        </span>
+                      )}
 
-                    {(item.status?.toLowerCase() === "cancelled" || item.status?.toLowerCase() === "canceled") && (
-                      <span className="rounded-full bg-gray-500 px-3 py-1 text-xs text-white">
-                        Cancelled
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex justify-start md:justify-center gap-2">
-                    {item.status?.toLowerCase() === "pending" && (
-                      <>
-                        <button className="rounded-lg border p-2 hover:bg-gray-100 transition-colors">
-                          <img
-                            src={view}
-                            alt="view"
-                            className="h-4 w-4"
-                            onClick={() => handleViewPending(item._id)}
-                          />
-                        </button>
+                      {item.status?.toLowerCase() === "approved" && (
+                        <span className="rounded-full bg-green-500 px-3 py-1 text-xs text-white">
+                          Approved
+                        </span>
+                      )}
 
-                        <button
-                          className="rounded-lg bg-green-500 p-2 hover:bg-green-600 transition-colors"
-                          onClick={() => handleOpenApprove(item._id)}
-                        >
-                          <img src={accept} alt="accept" className="h-4 w-4" />
-                        </button>
+                      {item.status?.toLowerCase() === "issued" && (
+                        <span className="rounded-full bg-blue-600 px-3 py-1 text-xs text-white">
+                          Issued
+                        </span>
+                      )}
 
-                        <button
-                          className="rounded-lg bg-red-500 p-2 hover:bg-red-600 transition-colors"
-                          onClick={() => handleOpenReject(item._id)}
-                        >
-                          <img src={reject} alt="reject" className="h-4 w-4" />
-                        </button>
-                      </>
-                    )}
+                      {item.status?.toLowerCase() === "returned" && (
+                        <span className="rounded-full bg-teal-500 px-3 py-1 text-xs text-white">
+                          Returned
+                        </span>
+                      )}
 
-                    {item.status?.toLowerCase() === "rejected" && (
-                      <span className="rounded-lg bg-gray-100 px-3 py-1 text-xs border border-gray-200 text-gray-500">
-                        {formatDate(item.rejectedDate || item.updatedAt)}
-                      </span>
-                    )}
+                      {(item.status?.toLowerCase() === "cancelled" || item.status?.toLowerCase() === "canceled") && (
+                        <span className="rounded-full bg-gray-500 px-3 py-1 text-xs text-white">
+                          Cancelled
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex justify-start md:justify-center gap-2">
+                      {item.status?.toLowerCase() === "pending" && (
+                        <>
+                          <button className="rounded-lg border p-2 hover:bg-gray-100 transition-colors" onClick={() => handleViewPending(item._id)}>
+                            <img
+                              src={view}
+                              alt="view"
+                              className="h-4 w-4"
+                            />
+                          </button>
 
-                    {item.status?.toLowerCase() === "approved" && (
-                      <span
-                        className="rounded-lg bg-gray-100 px-3 py-1 text-xs border border-gray-200 text-gray-500 cursor-pointer hover:bg-gray-200 transition-colors"
-                        onClick={() => {
-                          setSelectedRequestId(item._id);
-                          setshowApprovebook(true);
-                        }}
-                      >
-                        Processed
-                      </span>
-                    )}
+                          <button
+                            className="rounded-lg bg-green-500 p-2 hover:bg-green-600 transition-colors"
+                            onClick={() => handleOpenApprove(item._id)}
+                          >
+                            <img src={accept} alt="accept" className="h-4 w-4" />
+                          </button>
 
-                    {(item.status?.toLowerCase() === "cancelled" || item.status?.toLowerCase() === "canceled") && (
-                      <span className="rounded-lg bg-gray-100 px-3 py-1 text-xs border border-gray-200 text-gray-500">
-                        {formatDate(item.updatedAt)}
-                      </span>
-                    )}
-                  </div>
+                          <button
+                            className="rounded-lg bg-red-500 p-2 hover:bg-red-600 transition-colors"
+                            onClick={() => handleOpenReject(item._id)}
+                          >
+                            <img src={reject} alt="reject" className="h-4 w-4" />
+                          </button>
+                        </>
+                      )}
+
+                      {item.status?.toLowerCase() === "rejected" && (
+                        <div className="flex flex-col items-center">
+                          <span className="text-[10px] text-gray-400 uppercase font-bold">Rejected On</span>
+                          <span className="rounded-lg bg-red-50 px-3 py-1 text-xs border border-red-100 text-red-600">
+                            {formatDate(item.rejectedDate || item.processedDate || item.updatedAt)}
+                          </span>
+                        </div>
+                      )}
+
+                      {item.status?.toLowerCase() === "approved" && (
+                        <div className="flex flex-col items-center">
+                          <span className="text-[10px] text-gray-400 uppercase font-bold">Approved On</span>
+                          <span className="rounded-lg bg-green-50 px-3 py-1 text-xs border border-green-100 text-green-600">
+                            {formatDate(item.processedDate || item.updatedAt)}
+                          </span>
+                        </div>
+                      )}
+
+                      {item.status?.toLowerCase() === "issued" && (
+                        <div className="flex flex-col items-center">
+                          <span className="text-[10px] text-gray-400 uppercase font-bold">Issued On</span>
+                          <span className="rounded-lg bg-blue-50 px-3 py-1 text-xs border border-blue-100 text-blue-600">
+                            {formatDate(item.processedDate || item.updatedAt)}
+                          </span>
+                        </div>
+                      )}
+
+                      {item.status?.toLowerCase() === "returned" && (
+                        <div className="flex flex-col items-center">
+                          <span className="text-[10px] text-gray-400 uppercase font-bold">Returned On</span>
+                          <span className="rounded-lg bg-teal-50 px-3 py-1 text-xs border border-teal-100 text-teal-600">
+                            {formatDate(item.processedDate || item.updatedAt)}
+                          </span>
+                        </div>
+                      )}
+
+                      {(item.status?.toLowerCase() === "cancelled" || item.status?.toLowerCase() === "canceled") && (
+                        <div className="flex flex-col items-center">
+                          <span className="text-[10px] text-gray-400 uppercase font-bold">Cancelled On</span>
+                          <span className="rounded-lg bg-gray-100 px-3 py-1 text-xs border border-gray-200 text-gray-500">
+                            {formatDate(item.updatedAt)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
                 </div>
               );
             })}

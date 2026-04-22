@@ -8,9 +8,12 @@ import toast from "react-hot-toast";
 
 type ReturnBookProps = {
   onClose: () => void;
+  currentPage?: number;
+  limit?: number;
+  status?: string;
 };
 
-const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
+const ReturnBook: React.FC<ReturnBookProps> = ({ onClose, currentPage = 1, limit = 10, status = 'active' }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { issues, isLoading } = useSelector((state: RootState) => state.issuedBooks);
   // Using dashboard slice for books and members to keep everything in sync
@@ -21,9 +24,10 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
+    // For selecting a book to return, we fetch many active issues
     dispatch(fetchAllIssues({ limit: 1000, status: 'active' }));
-    dispatch(fetchBooks());
-    dispatch(fetchMembers());
+    dispatch(fetchBooks({ limit: 1000 }));
+    dispatch(fetchMembers({ limit: 1000 }));
   }, [dispatch]);
 
   const handleReturn = async () => {
@@ -40,9 +44,9 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
       
       // CRITICAL: Refresh all related data to prevent stale state issues
       await Promise.all([
-        dispatch(fetchAllIssues({ limit: 1000, status: 'active' })),
-        dispatch(fetchBooks()),
-        dispatch(fetchMembers()),
+        dispatch(fetchAllIssues({ page: currentPage, limit, status })),
+        dispatch(fetchBooks({ limit: 1000 })),
+        dispatch(fetchMembers({ limit: 1000 })),
         dispatch(fetchStatCards())
       ]);
 

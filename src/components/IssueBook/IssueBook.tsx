@@ -8,9 +8,12 @@ import toast from "react-hot-toast";
 
 type IssueCardProps = {
   onClose: () => void;
+  currentPage?: number;
+  limit?: number;
+  status?: string;
 };
 
-const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
+const IssueBook: React.FC<IssueCardProps> = ({ onClose, currentPage = 1, limit = 10, status = 'active' }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { books, members, isLoading } = useSelector((state: RootState) => state.dashboard);
 
@@ -77,10 +80,10 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
   const remainingSlots = issueType === "home" ? (maxAllowed - homeBooksHeld) : 999;
 
   useEffect(() => {
-    dispatch(fetchBooks());
-    dispatch(fetchMembers());
-    dispatch(fetchAllIssues());
-  }, [dispatch]);
+    dispatch(fetchBooks({ limit: 1000 })); // Fetch more books for selection
+    dispatch(fetchMembers({ limit: 1000 })); // Fetch more members for selection
+    dispatch(fetchAllIssues({ page: currentPage, limit, status }));
+  }, [dispatch, currentPage, limit, status]);
 
   const handleAddBook = (bookId: string) => {
     if (!bookId) return;
@@ -133,9 +136,9 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
         await dispatch(issueBook(payload)).unwrap();
       }
 
-      await dispatch(fetchBooks());
-      await dispatch(fetchMembers());
-      await dispatch(fetchAllIssues());
+      await dispatch(fetchBooks({ limit: 1000 }));
+      await dispatch(fetchMembers({ limit: 1000 }));
+      await dispatch(fetchAllIssues({ page: currentPage, limit, status }));
 
       toast.success(`${selectedBooks.length} book(s) issued successfully`);
       onClose();
@@ -249,28 +252,30 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
                   onChange={(e) => setBookSearch(e.target.value)}
                   className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2 text-xs outline-none focus:border-indigo-400 transition-all mb-1"
                 />
-                <div className="flex gap-2">
-                  <select
-                    className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-indigo-500 transition-all"
-                    value={searchBook}
-                    onChange={(e) => setSearchBook(e.target.value)}
-                  >
-                    <option value="">Search and pick a book</option>
-                    {booksList.map((book: any) => {
-                      const isAvailable = (book.available !== undefined ? book.available > 0 : book.status === "Available");
-                      return (
-                        <option key={book._id} value={book._id} disabled={!isAvailable}>
-                          {book.title} — {isAvailable ? `Available (${book.available || 1})` : `Unavailable (${book.status})`}
-                        </option>
-                      );
-                    })}
-                  </select>
+                <div className="flex flex-col sm:flex-row gap-2 items-end">
+                  <div className="flex-1 w-full space-y-1">
+                    <select
+                      className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-[#4F39F6] transition-all appearance-none cursor-pointer"
+                      value={searchBook}
+                      onChange={(e) => setSearchBook(e.target.value)}
+                    >
+                      <option value="">Search and pick a book</option>
+                      {booksList.map((book: any) => {
+                        const isAvailable = (book.available !== undefined ? book.available > 0 : book.status === "Available");
+                        return (
+                          <option key={book._id} value={book._id} disabled={!isAvailable}>
+                            {book.title} — {isAvailable ? `In Stock (${book.available || 1})` : `Out of Stock`}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
                   <button
                     onClick={() => handleAddBook(searchBook)}
                     disabled={!searchBook || selectedBooks.length >= remainingSlots}
-                    className="bg-indigo-600 text-white px-5 py-3 rounded-xl font-bold text-sm hover:bg-indigo-700 disabled:bg-gray-200 disabled:cursor-not-allowed transition-all shadow-lg shadow-indigo-200 active:scale-95"
+                    className="w-full sm:w-auto bg-[#4F39F6] text-white px-8 py-3 rounded-xl font-bold text-sm hover:bg-[#3D2AD1] disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed transition-all shadow-lg shadow-indigo-100 active:scale-95 h-[48px] flex items-center justify-center gap-2 whitespace-nowrap"
                   >
-                    Add
+                    <span className="text-lg leading-none">+</span> Add Book
                   </button>
                 </div>
               </div>
