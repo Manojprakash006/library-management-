@@ -19,7 +19,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
     title?: string;
     author?: string;
     category?: string;
-    rackNumber?: string;
+    rackNumber?: string; 
   }>({});
   const [formData, setFormData] = useState({
     bookId: "",
