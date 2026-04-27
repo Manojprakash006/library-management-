@@ -31,6 +31,9 @@ const BooksRequest = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const lastFetchRef = useRef<string>("");
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(10);
+
   useEffect(() => {
     const fetchKey = `all-${activeTab}`;
     if (lastFetchRef.current !== fetchKey) {
@@ -43,6 +46,10 @@ const BooksRequest = () => {
       dispatch(fetchPendingRequestsCount());
     }
   }, [dispatch, activeTab]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, activeTab]);
 
   useEffect(() => {
     // Fetch a larger set of books/members if we only have a partial list (e.g. from dashboard)
@@ -114,7 +121,6 @@ const BooksRequest = () => {
       author: isLoadingBooks ? "Loading..." : item.bookAuthor || "N/A"
     };
   };
-
 
 
 
@@ -209,6 +215,11 @@ const BooksRequest = () => {
     });
   }, [rawRequestsList, searchTerm, activeTab, booksMap, membersMap]);
 
+  const paginatedRequests = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return requestsList.slice(startIndex, startIndex + itemsPerPage);
+  }, [requestsList, currentPage, itemsPerPage]);
+
   const displayPendingCount = pendingCount || 0;
 
   return (
@@ -282,12 +293,12 @@ const BooksRequest = () => {
             <p className="text-center">Actions / Date</p>
           </div>
           <div className="divide-y divide-gray-200 max-h-[600px] overflow-y-auto">
-            {requestsList.map((item: any, index: number) => {
+            {paginatedRequests.map((item: any, index: number) => {
               const bookDetails = getBookDetails(item);
               const memberDetails = getMemberDetails(item);
               const activeIssuesCount = getActiveIssuesCount(item);
               const requestDate = item.requestDate || item.requestedOn || item.createdAt;
-              const requestId = item.requestId || item._id?.slice(-6) || `REQ${String(index + 1).padStart(3, '0')}`;
+              const requestId = item.requestId || item._id?.slice(-6) || `REQ${String((currentPage - 1) * itemsPerPage + index + 1).padStart(3, '0')}`;
 
               return (
                   <div
@@ -430,11 +441,17 @@ const BooksRequest = () => {
                 </div>
               );
             })}
-            {requestsList.length === 0 && (
+            {paginatedRequests.length === 0 && (
               <div className="py-8 text-center text-gray-500">No requests found</div>
             )}
           </div>
-
+          <Pagination
+            currentPage={currentPage}
+            totalPages={Math.ceil(requestsList.length / itemsPerPage)}
+            onPageChange={(page) => setCurrentPage(page)}
+            totalEntries={requestsList.length}
+            limit={itemsPerPage}
+          />
         </div>
       )}
 
