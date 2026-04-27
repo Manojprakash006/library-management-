@@ -32,19 +32,24 @@ const BooksRequest = () => {
   const lastFetchRef = useRef<string>("");
 
   useEffect(() => {
-    const fetchKey = `${page}-${limit}`;
+    const fetchKey = `${page}-${limit}-${activeTab}`;
     if (lastFetchRef.current !== fetchKey) {
       lastFetchRef.current = fetchKey;
-      dispatch(fetchAllRequests({ page, limit }));
+      dispatch(fetchAllRequests({ 
+        page, 
+        limit, 
+        status: activeTab === 'pending' ? 'pending' : 'history' 
+      }));
       dispatch(fetchPendingRequestsCount());
     }
-  }, [dispatch, page, limit]);
+  }, [dispatch, page, limit, activeTab]);
 
   useEffect(() => {
-    if (!books || books.length === 0) {
+    // Ensuring we have enough data for lookups (1000 items)
+    if (!books || books.length < 500) {
       dispatch(fetchBooks({ page: 1, limit: 1000 }));
     }
-    if (!members || members.length === 0) {
+    if (!members || members.length < 500) {
       dispatch(fetchMembers({ page: 1, limit: 1000 }));
     }
   }, [dispatch, books?.length, members?.length]);
@@ -86,39 +91,29 @@ const BooksRequest = () => {
   }, [members]);
 
   const getBookDetails = (item: any) => {
-    // 1. Check if 'book' is a populated object
-    if (item.book && typeof item.book === 'object' && item.book.title) {
+    // 1. Check if 'book' or 'bookId' is already populated object
+    const bookObj = item.book || item.bookId;
+    if (bookObj && typeof bookObj === 'object' && bookObj.title) {
       return {
-        title: item.book.title,
-        author: item.book.author || "N/A"
+        title: bookObj.title,
+        author: bookObj.author || "N/A"
       };
     }
 
-    // 2. Check if 'bookId' is a populated object
-    if (item.bookId && typeof item.bookId === 'object' && item.bookId.title) {
-      return {
-        title: item.bookId.title,
-        author: item.bookId.author || "N/A"
-      };
-    }
-
-    // 3. Fallback to lookup using ID
+    // 2. Fallback to lookup using ID
     const id = (typeof item?.book === 'string' ? item.book : null) ||
                (typeof item?.bookId === 'string' ? item.bookId : null);
 
-    if (id) {
-      const found = booksMap[id];
-      if (found) {
-        return {
-          title: found.title || "N/A",
-          author: found.author || "N/A"
-        };
-      }
+    if (id && booksMap[id]) {
+      return {
+        title: booksMap[id].title || "N/A",
+        author: booksMap[id].author || "author" in booksMap[id] ? booksMap[id].author : "N/A"
+      };
     }
 
     return {
-      title: "N/A",
-      author: "N/A"
+      title: item.bookTitle || "N/A", // Sometimes title is direct
+      author: item.bookAuthor || "N/A"
     };
   };
 
@@ -249,7 +244,10 @@ const BooksRequest = () => {
 
         <div className="flex items-center border-b border-gray-100">
           <button
-            onClick={() => setActiveTab('pending')}
+            onClick={() => {
+              setActiveTab('pending');
+              dispatch(setPagination({ page: 1, limit }));
+            }}
             className={`px-6 py-3 text-sm font-semibold transition-all relative ${
               activeTab === 'pending' ? 'text-pink-600' : 'text-gray-500 hover:text-gray-700'
             }`}
@@ -263,7 +261,10 @@ const BooksRequest = () => {
             )}
           </button>
           <button
-            onClick={() => setActiveTab('history')}
+            onClick={() => {
+              setActiveTab('history');
+              dispatch(setPagination({ page: 1, limit }));
+            }}
             className={`px-6 py-3 text-sm font-semibold transition-all relative ${
               activeTab === 'history' ? 'text-pink-600' : 'text-gray-500 hover:text-gray-700'
             }`}
