@@ -11,16 +11,14 @@ const OverdueBooks = () => {
   const [showOverdueIssueView, setOverdueIssueView] = useState(false);
   const [selectedIssue, setSelectedIssue] = useState<any>(null);
   const dispatch = useDispatch<AppDispatch>();
-  const { overdueBooks } = useSelector((state: RootState) => state.dashboard);
-  const hasFetched = useRef(false);
-
-
+  const { overdueBooks, isLoading } = useSelector((state: RootState) => state.dashboard);
+  
   useEffect(() => {
-    if (!hasFetched.current) {
-      hasFetched.current = true;
+    // Only fetch if data doesn't exist
+    if (!overdueBooks) {
       dispatch(fetchOverdueBooks());
     }
-  }, [dispatch]);
+  }, [dispatch, overdueBooks]);
 
   const overdueBooksList = overdueBooks || [];
 
@@ -42,7 +40,10 @@ const OverdueBooks = () => {
           <p style={{ ...FONTS.model.subheader }}>Overdue Books</p>
         </div>
         <div className="space-y-4 max-h-[400px] overflow-y-auto pr-1">
-          {overdueBooksList.length === 0 && (
+          {isLoading && overdueBooksList.length === 0 && (
+            <p className="text-gray-500 text-center py-4 italic">Loading overdue books...</p>
+          )}
+          {!isLoading && overdueBooksList.length === 0 && (
             <p className="text-gray-500 text-center py-4">No overdue books found</p>
           )}
           {overdueBooksList.slice(0, 5).map((issue, index) => {

@@ -11,16 +11,14 @@ const RecentIssues = () => {
   const [showRescentIssueview, setRescentIssueview] = useState(false);
   const [selectedIssue, setSelectedIssue] = useState<any>(null);
   const dispatch = useDispatch<AppDispatch>();
-  const { recentBooks } = useSelector((state: RootState) => state.dashboard);
-  const hasFetched = useRef(false);
-
-
+  const { recentBooks, isLoading } = useSelector((state: RootState) => state.dashboard);
+  
   useEffect(() => {
-    if (!hasFetched.current) {
-      hasFetched.current = true;
+    // Only fetch if data doesn't exist
+    if (!recentBooks) {
       dispatch(fetchRecentBooks());
     }
-  }, [dispatch]);
+  }, [dispatch, recentBooks]);
 
   const recentIssues = recentBooks || [];
 
@@ -42,8 +40,9 @@ const RecentIssues = () => {
           <p style={{ ...FONTS.model.subheader }}>Recent Issues</p>
         </div>
 
-        <div className="space-y-4 h-[300px] overflow-y-scroll pr-1">
-          {recentIssues.length === 0 && <p className="text-gray-500 text-center py-4">No recent issues found</p>}
+        <div className="space-y-4 max-h-[300px] overflow-y-auto pr-1">
+          {isLoading && recentIssues.length === 0 && <p className="text-gray-500 text-center py-4 italic">Loading recent issues...</p>}
+          {!isLoading && recentIssues.length === 0 && <p className="text-gray-500 text-center py-4">No recent issues found</p>}
           {recentIssues.slice(0, 5).map((issue, index) => (
             <div
               key={issue._id || issue.id || `${issue.book.bookId || issue.book._id}-${index}`}

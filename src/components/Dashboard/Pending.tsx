@@ -41,10 +41,9 @@ export const Pending = () => {
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
 
   const dispatch = useDispatch<AppDispatch>();
-  const { pendingRequests } = useSelector((state: RootState) => state.dashboard);
-  const { books } = useSelector((state: RootState) => state.books);
-  const { members } = useSelector((state: RootState) => state.members);
-  const hasFetched = useRef(false);
+  const { pendingRequests, isLoading } = useSelector((state: RootState) => state.dashboard);
+  const { books, isLoading: isLoadingBooks } = useSelector((state: RootState) => state.books);
+  const { members, isLoading: isLoadingMembers } = useSelector((state: RootState) => state.members);
 
   // Create lookup maps
   const booksMap = useMemo(() => {
@@ -73,13 +72,16 @@ export const Pending = () => {
 
 
   useEffect(() => {
-    if (!hasFetched.current) {
-      hasFetched.current = true;
+    if (!pendingRequests) {
       dispatch(fetchPendingRequests());
-      dispatch(fetchBooks());
-      dispatch(fetchMembers());
     }
-  }, [dispatch]);
+    if (!books || books.length === 0) {
+      dispatch(fetchBooks({ page: 1, limit: 1000 }));
+    }
+    if (!members || members.length === 0) {
+      dispatch(fetchMembers({ page: 1, limit: 1000 }));
+    }
+  }, [dispatch, pendingRequests]);
 
   const pendingRequestsList = [...(pendingRequests || [])].sort((a: any, b: any) => {
     const dateA = new Date(a.requestDate || a.createdAt || 0).getTime();
@@ -165,7 +167,10 @@ export const Pending = () => {
     </div> */}
       </div>
       <div className="flex flex-col gap-4 max-h-[500px] overflow-y-auto pr-1">
-        {groupedUsers.length === 0 && (
+        {isLoading && groupedUsers.length === 0 && (
+          <p className="text-gray-500 text-center py-4 italic">Loading pending requests...</p>
+        )}
+        {!isLoading && groupedUsers.length === 0 && (
           <p className="text-gray-500 text-center py-4">No pending requests found</p>
         )}
         {groupedUsers.slice(0, 2).map((user: any, index: number) => {
