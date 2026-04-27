@@ -42,10 +42,10 @@ const BooksRequest = () => {
 
   useEffect(() => {
     if (!books || books.length === 0) {
-      dispatch(fetchBooks());
+      dispatch(fetchBooks({ page: 1, limit: 1000 }));
     }
     if (!members || members.length === 0) {
-      dispatch(fetchMembers());
+      dispatch(fetchMembers({ page: 1, limit: 1000 }));
     }
   }, [dispatch, books?.length, members?.length]);
 
@@ -86,32 +86,84 @@ const BooksRequest = () => {
   }, [members]);
 
   const getBookDetails = (item: any) => {
-    const book = item.book || item.bookId;
-    if (book && typeof book === 'object') return {
-      title: book.title || "N/A",
-      author: book.author || "N/A"
-    };
-    const found = booksMap[book];
+    // 1. Check if 'book' is a populated object
+    if (item.book && typeof item.book === 'object' && item.book.title) {
+      return {
+        title: item.book.title,
+        author: item.book.author || "N/A"
+      };
+    }
+
+    // 2. Check if 'bookId' is a populated object
+    if (item.bookId && typeof item.bookId === 'object' && item.bookId.title) {
+      return {
+        title: item.bookId.title,
+        author: item.bookId.author || "N/A"
+      };
+    }
+
+    // 3. Fallback to lookup using ID
+    const id = (typeof item?.book === 'string' ? item.book : null) ||
+               (typeof item?.bookId === 'string' ? item.bookId : null);
+
+    if (id) {
+      const found = booksMap[id];
+      if (found) {
+        return {
+          title: found.title || "N/A",
+          author: found.author || "N/A"
+        };
+      }
+    }
+
     return {
-      title: found?.title || "N/A",
-      author: found?.author || "N/A"
+      title: "N/A",
+      author: "N/A"
     };
   };
 
   const getMemberDetails = (item: any) => {
-    const member = item.member || item.memberId;
-    if (member && typeof member === 'object') return {
-      name: member.name || "N/A",
-      memberId: member.memberId || "N/A",
-      email: member.email || "N/A",
-      phone: member.phoneNumber || member.phone || "N/A"
-    };
-    const found = membersMap[member];
+    // 1. Check if 'member' is a populated object
+    if (item.member && typeof item.member === 'object' && item.member.name) {
+      return {
+        name: item.member.name,
+        memberId: item.member.memberId || "N/A",
+        email: item.member.email || "N/A",
+        phone: item.member.phoneNumber || item.member.phone || "N/A"
+      };
+    }
+
+    // 2. Check if 'memberId' is a populated object
+    if (item.memberId && typeof item.memberId === 'object' && item.memberId.name) {
+      return {
+        name: item.memberId.name,
+        memberId: item.memberId.memberId || "N/A",
+        email: item.memberId.email || "N/A",
+        phone: item.memberId.phoneNumber || item.memberId.phone || "N/A"
+      };
+    }
+
+    // 3. Fallback to lookup using ID
+    const id = (typeof item?.member === 'string' ? item.member : null) ||
+               (typeof item?.memberId === 'string' ? item.memberId : null);
+
+    if (id) {
+      const found = membersMap[id];
+      if (found) {
+        return {
+          name: found.name || "N/A",
+          memberId: found.memberId || "N/A",
+          email: found.email || "N/A",
+          phone: found.phoneNumber || found.phone || "N/A"
+        };
+      }
+    }
+
     return {
-      name: found?.name || "N/A",
-      memberId: found?.memberId || "N/A",
-      email: found?.email || "N/A",
-      phone: found?.phoneNumber || found?.phone || "N/A"
+      name: "N/A",
+      memberId: "N/A",
+      email: "N/A",
+      phone: "N/A"
     };
   };
 

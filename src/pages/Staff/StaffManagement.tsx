@@ -33,6 +33,7 @@ const StaffManagement = () => {
   const [showInactiveStaff, setShowInactiveStaff] = useState(false);
   const [showEditstaffbook, setshowEditstaffbook] = useState(false);
   const [showDeletestaffbooks, setDeletestaffbook] = useState(false);
+  const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [showIssueBook, setShowIssueBook] = useState(false);
 
@@ -65,11 +66,24 @@ const StaffManagement = () => {
   };
 
   const filtered = staff.filter(
-    (s) =>
-      s.fullName?.toLowerCase().includes(search.toLowerCase()) ||
-      s.name?.toLowerCase().includes(search.toLowerCase()) ||
-      s.email?.toLowerCase().includes(search.toLowerCase()) ||
-      s.staffId?.toLowerCase().includes(search.toLowerCase())
+    (s) => {
+      const matchesSearch = 
+        s.fullName?.toLowerCase().includes(search.toLowerCase()) ||
+        s.name?.toLowerCase().includes(search.toLowerCase()) ||
+        s.email?.toLowerCase().includes(search.toLowerCase()) ||
+        s.staffId?.toLowerCase().includes(search.toLowerCase());
+      
+      const isActive = s.status 
+        ? s.status.toLowerCase() === 'active'
+        : s.isActive;
+
+      const matchesStatus = 
+        statusFilter === "all" || 
+        (statusFilter === "active" && isActive) || 
+        (statusFilter === "inactive" && !isActive);
+
+      return matchesSearch && matchesStatus;
+    }
   );
 
   const totalCount = stats?.totalStaff ?? 0;
@@ -147,11 +161,24 @@ const StaffManagement = () => {
         </div>
       </div>
       <div className="flex gap-3 mb-4 bg-gray-100 px-4 py-2 rounded-full w-fit">
-        <button className="bg-white px-3 py-1 rounded-full text-sm">
+        <button 
+          className={`${statusFilter === "all" ? "bg-white shadow-sm" : ""} px-3 py-1 rounded-full text-sm transition-all`}
+          onClick={() => setStatusFilter("all")}
+        >
           All Staff ({totalCount})
         </button>
-        <button className="px-3 py-1 text-sm">Active ({activeCount})</button>
-        <button className="px-3 py-1 text-sm">Inactive ({inactiveCount})</button>
+        <button 
+          className={`${statusFilter === "active" ? "bg-white shadow-sm" : ""} px-3 py-1 rounded-full text-sm transition-all`}
+          onClick={() => setStatusFilter("active")}
+        >
+          Active ({activeCount})
+        </button>
+        <button 
+          className={`${statusFilter === "inactive" ? "bg-white shadow-sm" : ""} px-3 py-1 rounded-full text-sm transition-all`}
+          onClick={() => setStatusFilter("inactive")}
+        >
+          Inactive ({inactiveCount})
+        </button>
       </div>
       <div className="bg-white rounded-xl overflow-x-auto border border-gray-100">
 

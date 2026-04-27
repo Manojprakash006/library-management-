@@ -35,11 +35,26 @@ const DeclineRentalRequest: React.FC<Props> = ({ onClose, request = {} }) => {
 
   // Get book data - check both populated object and ID lookup
   const getBookData = () => {
-    if (request?.book?.title) return request.book;
+    // 1. Check if 'book' is a populated object
+    if (request?.book && typeof request.book === 'object' && request.book.title) {
+      return request.book;
+    }
+
+    // 2. Check if 'bookId' is a populated object
     const bookIdObj = request?.bookId;
-    if (typeof bookIdObj === "object" && bookIdObj?.title) return bookIdObj;
-    const bookIdStr = typeof request?.book === "string" ? request.book : typeof bookIdObj === "string" ? bookIdObj : undefined;
-    return bookIdStr ? booksMap[bookIdStr] : null;
+    if (bookIdObj && typeof bookIdObj === 'object' && bookIdObj.title) {
+      return bookIdObj;
+    }
+
+    // 3. Fallback to lookup using ID
+    const id = (typeof request?.book === 'string' ? request.book : null) ||
+               (typeof request?.bookId === 'string' ? request.bookId : null);
+
+    if (id) {
+      return booksMap[id] || null;
+    }
+
+    return null;
   };
 
   const book = getBookData() || {};
