@@ -1,0 +1,49 @@
+import { io, Socket } from 'socket.io-client';
+import secureStorage from 'react-secure-storage';
+
+class SocketService {
+  private socket: Socket | null = null;
+  private readonly gatewayUrl = import.meta.env.VITE_PUBLIC_API_URL || 'http://localhost:3000';
+
+  connect() {
+    const token = secureStorage.getItem('authToken');
+    if (!token) return;
+
+    if (this.socket?.connected) return;
+
+    this.socket = io(`${this.gatewayUrl}/notifications`, {
+      path: '/library/members/socket.io',
+      auth: {
+        token: token,
+      },
+      transports: ['websocket'],
+    });
+  }
+
+  disconnect() {
+    if (this.socket) {
+      this.socket.disconnect();
+      this.socket = null;
+    }
+  }
+
+  on(event: string, callback: (data: any) => void) {
+    if (!this.socket) {
+      this.connect();
+    }
+    this.socket?.on(event, callback);
+  }
+
+  off(event: string) {
+    this.socket?.off(event);
+  }
+
+  emit(event: string, data: any) {
+    if (!this.socket) {
+      this.connect();
+    }
+    this.socket?.emit(event, data);
+  }
+}
+
+export const socketService = new SocketService();
