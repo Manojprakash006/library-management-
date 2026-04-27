@@ -31,18 +31,19 @@ export default function Books() {
   const [showIssueBook, setShowIssueBook] = useState(false);
   const [showReviewsModal, setShowReviewsModal] = useState(false);
 
-  const lastFetchRef = useRef<{page:number, limit:number}>({page: 0, limit: 0});
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(10);
 
   useEffect(() => {
-    const lastFetch = lastFetchRef.current;
-    if (lastFetch.page !== page || lastFetch.limit !== limit) {
-      dispatch(fetchBooks({ page, limit }));
-      lastFetchRef.current = { page, limit };
-    }
-  }, [dispatch, page, limit]);
+    dispatch(fetchBooks({ page: 1, limit: 1000 }));
+  }, [dispatch]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search]);
 
   const handlePageChange = (newPage: number) => {
-    dispatch(setPagination({ page: newPage, limit }));
+    setCurrentPage(newPage);
   };
 
   const filteredBooks = books.filter((book) => {
@@ -55,6 +56,11 @@ export default function Books() {
       book._id?.toLowerCase().includes(searchLower)
     );
   });
+
+  const paginatedBooks = filteredBooks.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
 
   return (
     <div className="p-8">
@@ -109,7 +115,7 @@ export default function Books() {
               </thead>
 
               <tbody className="divide-y divide-gray-200">
-                {filteredBooks.map((book) => (
+                {paginatedBooks.map((book) => (
                   <tr key={book._id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-4 py-3 text-[#717182]">{book.bookId || book._id}</td>
                     <td
@@ -198,7 +204,7 @@ export default function Books() {
                     </td>
                   </tr>
                 ))}
-                {filteredBooks.length === 0 && (
+                {paginatedBooks.length === 0 && (
                   <tr>
                     <td colSpan={8} className="px-4 py-8 text-center text-gray-500">
                       No books found
@@ -208,11 +214,11 @@ export default function Books() {
               </tbody>
             </table>
             <Pagination
-              currentPage={page}
-              totalPages={totalPages}
+              currentPage={currentPage}
+              totalPages={Math.ceil(filteredBooks.length / itemsPerPage)}
               onPageChange={handlePageChange}
-              totalEntries={total}
-              limit={limit}
+              totalEntries={filteredBooks.length}
+              limit={itemsPerPage}
             />
           </>
         )}
