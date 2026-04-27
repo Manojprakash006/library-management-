@@ -49,7 +49,11 @@ const notificationsSlice = createSlice({
       }
     },
     setUnreadCount: (state, action) => {
-      state.unreadCount = action.payload;
+      if (typeof action.payload === 'object' && action.payload !== null) {
+        state.unreadCount = action.payload.count ?? state.unreadCount;
+      } else {
+        state.unreadCount = action.payload || 0;
+      }
     }
   },
   extraReducers: (builder) => {
