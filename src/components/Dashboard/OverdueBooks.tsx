@@ -39,7 +39,7 @@ const OverdueBooks = () => {
           <img src={overdue} alt="overdue" className="h-5 w-5" />
           <p style={{ ...FONTS.model.subheader }}>Overdue Books</p>
         </div>
-        <div className="space-y-4 max-h-[400px] overflow-y-auto pr-1">
+        <div className="space-y-4 h-[400px] overflow-y-auto pr-1">
           {isLoading && overdueBooksList.length === 0 && (
             <p className="text-gray-500 text-center py-4 italic">Loading overdue books...</p>
           )}
