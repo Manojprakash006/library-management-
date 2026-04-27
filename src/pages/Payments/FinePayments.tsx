@@ -72,25 +72,22 @@ export const FinePayments = () => {
     }
   }, [createReason, bookPrice]);
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(10);
+
   const lastFetchRef = useRef<{page:number, limit:number, query:string}>({page: 0, limit: 0, query: ""});
 
   useEffect(() => {
     const currentQuery = searchQuery.trim().toLowerCase();
-    const currentFetch = lastFetchRef.current;
+    
+    // Reset page when tab or search changes
+    setCurrentPage(1);
 
-    // Only run if pagination or significant state changed
-    if (
-      currentFetch.page !== page ||
-      currentFetch.limit !== limit
-    ) {
-      if (!currentQuery) {
-        dispatch(fetchAllSystemFines({ page, limit }));
-      } else {
-        // If there's a search query, results are already handled by handleSearch
-        // but we might need to refetch for pagination
-        handleSearch();
-      }
-      lastFetchRef.current = { ...currentFetch, page, limit };
+    // Initial data fetch or search fetch
+    if (!currentQuery) {
+       dispatch(fetchAllSystemFines({ page: 1, limit: 1000 }));
+    } else {
+       handleSearch();
     }
 
     // Initial data fetch for lookups
@@ -104,13 +101,11 @@ export const FinePayments = () => {
       dispatch(fetchMembers({ page: 1, limit: 1000 }));
     }
 
-    // Only fetch on mount if no search is active
-    if (currentFetch.page === 0 && !currentQuery) {
-       dispatch(fetchAllSystemFines({ page, limit }));
-       lastFetchRef.current = { page, limit, query: "" };
-    }
+  }, [dispatch, activeTab, searchQuery === '']); // Reset when cleared or tab changed
 
-  }, [dispatch, page, limit, members.length]); // Removed searchQuery from dependencies to prevent clearing while typing
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeTab, searchQuery]);
 
   const booksMap = useMemo(() => {
     const map: Record<string, string> = {};
@@ -181,7 +176,7 @@ export const FinePayments = () => {
     dispatch(
       fetchMemberFines({
         memberId: memberObjectId,
-        params: { page: 1, limit },
+        params: { page: 1, limit: 1000 },
       })
     );
 
@@ -191,8 +186,8 @@ export const FinePayments = () => {
   const handleClearSearch = () => {
     setSearchQuery('');
     setSelectedMemberId(null);
-    dispatch(setPagination({ page: 1, limit }));
-    dispatch(fetchAllSystemFines({ page: 1, limit }));
+    setCurrentPage(1);
+    dispatch(fetchAllSystemFines({ page: 1, limit: 1000 }));
   };
 
   const [memberRecentBooks, setMemberRecentBooks] = useState<any[]>([]);
@@ -225,6 +220,11 @@ export const FinePayments = () => {
   const pendingFines = fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID');
   const paidFines = fines.filter((f: Fine) => f.status === 'paid' || f.status === 'PAID');
   const displayedFines = activeTab === 'pending' ? pendingFines : paidFines;
+
+  const paginatedFines = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return displayedFines.slice(startIndex, startIndex + itemsPerPage);
+  }, [displayedFines, currentPage, itemsPerPage]);
 
   const selectedMemberFines = selectedMemberId
     ? pendingFines.filter((f: Fine) => f.memberId === selectedMemberId)
@@ -445,8 +445,8 @@ export const FinePayments = () => {
                         <p className="mt-4">Loading...</p>
                       </td>
                     </tr>
-                  ) : displayedFines.length > 0 ? (
-                    displayedFines.map((fine: Fine) => {
+                  ) : paginatedFines.length > 0 ? (
+                    paginatedFines.map((fine: Fine) => {
                       const status = getStatusDisplay(fine.status);
                       const member = membersMap[fine.memberId] || { name: 'Unknown', memberId: fine.memberId };
                       const bookTitle = booksMap[fine.bookId || ''] || fine.bookId || 'Manual Fine';
@@ -493,11 +493,11 @@ export const FinePayments = () => {
           </div>
           {!isLoading && !error && (
             <Pagination
-              currentPage={page}
-              totalPages={totalPages}
-              onPageChange={handlePageChange}
-              totalEntries={total}
-              limit={limit}
+              currentPage={currentPage}
+              totalPages={Math.ceil(displayedFines.length / itemsPerPage)}
+              onPageChange={(p) => setCurrentPage(p)}
+              totalEntries={displayedFines.length}
+              limit={itemsPerPage}
             />
           )}
         </div>
