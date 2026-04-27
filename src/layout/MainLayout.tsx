@@ -11,6 +11,8 @@ import { fetchMemberNotifications } from "../features/Notifications/thunks";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useAuth } from "../contexts/AuthContext";
+import { socketService } from "../services/socketService";
+import { addNotification, setUnreadCount } from "../store/slices/notificationsSlice";
 
 const LogoutButton = () => {
   const navigate = useNavigate();
@@ -97,6 +99,29 @@ const NotificationsButton = () => {
 };
 
 const MainLayout = () => {
+  const dispatch = useDispatch<AppDispatch>();
+
+  useEffect(() => {
+    // Connect to WebSocket
+    socketService.connect();
+
+    // Listen for real-time notifications
+    socketService.on('newNotification', (notification) => {
+      dispatch(addNotification(notification));
+      toast.success(notification.message || "New notification received!");
+    });
+
+    // Listen for unread count updates
+    socketService.on('unreadCount', (count) => {
+      dispatch(setUnreadCount(count));
+    });
+
+    return () => {
+      // socketService.disconnect(); 
+      // Keep connection alive while in layout, or clean up if needed
+    };
+  }, [dispatch]);
+
   return (
     <>
       <div className="sticky top-0 z-50 bg-white">
