@@ -20,7 +20,7 @@ export const FinePayments = () => {
   const { issues } = useSelector((state: RootState) => state.issuedBooks);
   const { books } = useSelector((state: RootState) => state.books);
   const { members } = useSelector((state: RootState) => state.members);
-  console.log("from payment :", members);
+  // console.log("from payment :", members);
   
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState<'Member ID' | 'Email'>('Member ID');
@@ -78,74 +78,68 @@ export const FinePayments = () => {
     const currentQuery = searchQuery.trim().toLowerCase();
     const currentFetch = lastFetchRef.current;
 
+    // Only run if pagination or significant state changed
     if (
       currentFetch.page !== page ||
-      currentFetch.limit !== limit ||
-      currentFetch.query !== currentQuery
+      currentFetch.limit !== limit
     ) {
-      if (currentQuery) {
-        let member = null;
-
-        if (searchType === 'Member ID') {
-          member = members.find(
-            (m: any) =>
-              m.memberId?.toLowerCase() === currentQuery
-          );
-        } else if (searchType === 'Email') {
-          member = members.find(
-            (m: any) =>
-              m.email?.toLowerCase() === currentQuery
-          );
-        }
-
-        if (member) {
-          const memberObjectId = member._id || member.id;
-          dispatch(
-            fetchMemberFines({
-              memberId: memberObjectId,
-              params: { page: 1, limit },
-            })
-          );
-        } else {
-          dispatch(clearFines());
-        }
-      } else {
+      if (!currentQuery) {
         dispatch(fetchAllSystemFines({ page, limit }));
+      } else {
+        // If there's a search query, results are already handled by handleSearch
+        // but we might need to refetch for pagination
+        handleSearch();
       }
-
-      lastFetchRef.current = { page, limit, query: currentQuery };
+      lastFetchRef.current = { ...currentFetch, page, limit };
     }
 
+    // Initial data fetch for lookups
     if (!issues || issues.length === 0) {
-      dispatch(fetchAllIssues({ pageNum: 1, limitNum: 100 }));
+      dispatch(fetchAllIssues({ page: 1, limit: 1000 }));
     }
     if (!books || books.length === 0) {
-      dispatch(fetchBooks());
+      dispatch(fetchBooks({ page: 1, limit: 1000 }));
     }
     if (!members || members.length === 0) {
-      dispatch(fetchMembers());
+      dispatch(fetchMembers({ page: 1, limit: 1000 }));
     }
 
-    return () => {
-      dispatch(clearFines());
-    };
-  }, [dispatch, page, limit, searchType, members, searchQuery]);
+    // Only fetch on mount if no search is active
+    if (currentFetch.page === 0 && !currentQuery) {
+       dispatch(fetchAllSystemFines({ page, limit }));
+       lastFetchRef.current = { page, limit, query: "" };
+    }
+
+  }, [dispatch, page, limit, members.length]); // Removed searchQuery from dependencies to prevent clearing while typing
 
   const booksMap = useMemo(() => {
     const map: Record<string, string> = {};
     books.forEach((b: any) => {
-      map[b._id || b.id] = b.title;
+      const id = b._id || b.id;
+      if (id) map[id] = b.title;
     });
     return map;
   }, [books]);
 
   const membersMap = useMemo(() => {
-    const map: Record<string, { name: string; memberId: string }> = {};
+    const map: Record<string, { name: string; memberId: string; email?: string; phone?: string }> = {};
     members.forEach((m: any) => {
-      map[m._id || m.id] = { name: m.fullName || m.name, memberId: m.memberId };
+      const id = m._id || m.id;
+      if (id) {
+        map[id] = { 
+          name: m.fullName || m.name, 
+          memberId: m.memberId,
+          email: m.email,
+          phone: m.phoneNumber || m.phone
+        };
+      }
     });
     return map;
   }, [members]);
+
+  const getMemberFromId = (id: string) => {
+    return members.find(m => (m._id || m.id) === id || m.memberId === id);
+  };
 
   const handlePageChange = (newPage: number) => {
     dispatch(setPagination({ page: newPage, limit }));
@@ -201,12 +195,20 @@ export const FinePayments = () => {
     dispatch(fetchAllSystemFines({ page: 1, limit }));
   };
 
-  const memberRecentBooks = issues.filter(issue => {
-    const issueMemberId = (issue.memberId || issue.member?._id || '').toString();
-    const targetMemberId = (createMemberId || '').toString();
-    const status = (issue.status || '').toLowerCase();
-    return issueMemberId === targetMemberId && ['issued', 'overdue', 'returned'].includes(status);
-  });
+  const memberRecentBooks = useMemo(() => {
+    if (!createMemberId) return [];
+    
+    // Find member to get their object ID if human-readable ID was entered
+    const member = getMemberFromId(createMemberId);
+    const memberObjectId = member ? (member._id || member.id) : createMemberId;
+
+    return issues.filter(issue => {
+      const issueMemberId = (issue.memberId?._id || issue.memberId || issue.member?._id || '').toString();
+      const targetMemberId = (memberObjectId || '').toString();
+      const status = (issue.status || '').toLowerCase();
+      return issueMemberId === targetMemberId && ['issued', 'overdue', 'returned'].includes(status);
+    });
+  }, [issues, createMemberId, members]);
 
   const pendingFines = fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID');
   const paidFines = fines.filter((f: Fine) => f.status === 'paid' || f.status === 'PAID');
@@ -277,15 +279,16 @@ export const FinePayments = () => {
   };
 
   // Get display member info - API only returns memberId, not name/email/phone
+  // Get display member info
   const displayMember = selectedMemberId ? {
-      memberId: selectedMemberId,
-      name: membersMap[selectedMemberId]?.name || `Member ${selectedMemberId.substring(0, 8)}...`,
-      email: '',
-      phone: '',
+      memberId: membersMap[selectedMemberId]?.memberId || '', 
+      name: membersMap[selectedMemberId]?.name || 'Unknown Member',
+      email: membersMap[selectedMemberId]?.email || '',
+      phone: membersMap[selectedMemberId]?.phone || '',
     }
   : null;
   
-    console.log("log from payment for name, id :", displayMember);
+    // console.log("log from payment for name, id :", displayMember);
 
   return (
     <div className="p-6 min-h-screen">
@@ -442,11 +445,13 @@ export const FinePayments = () => {
                           onClick={() => handleRowClick(fine.memberId)}
                           className={`border-b border-gray-50 hover:bg-blue-50/50 cursor-pointer transition ${selectedMemberId === fine.memberId ? 'bg-blue-50' : ''}`}
                         >
-                          <td className="py-4 text-sm text-gray-800 font-medium">{fine.fineId || (fine._id || fine.id).slice(-6).toUpperCase()}</td>
+                          <td className="py-4 text-sm text-gray-800 font-medium">{fine.fineId || 'Manual'}</td>
                           <td className="py-4">
                             <div className="flex flex-col">
-                              <span className="text-sm text-blue-600 font-semibold">{member.memberId}</span>
-                              <span className="text-xs text-gray-500">{member.name}</span>
+                              <span className="text-sm text-blue-600 font-semibold">{member.name}</span>
+                              {member.memberId && member.memberId.length <= 20 && (
+                                <span className="text-xs text-gray-500">{member.memberId}</span>
+                              )}
                             </div>
                           </td>
                           <td className="py-4">
@@ -512,7 +517,9 @@ export const FinePayments = () => {
                 <div className={`mb-6 border rounded-xl p-4 ${activeTab === 'pending' ? 'bg-blue-50 border-blue-100' : 'bg-green-50 border-green-100'}`}>
                   <div className={`flex items-center gap-2 font-medium text-base mb-1 ${activeTab === 'pending' ? 'text-blue-900' : 'text-green-900'}`}>
                     <User size={18} className={activeTab === 'pending' ? 'text-blue-600' : 'text-green-600'} />
-                    {displayMember.name} <span className="opacity-60 font-normal">({displayMember.memberId})</span>
+                    {displayMember.name} {displayMember.memberId && displayMember.memberId.length <= 20 && (
+                      <span className="opacity-60 font-normal">({displayMember.memberId})</span>
+                    )}
                   </div>
                   {displayMember.email && (
                     <div className={`text-xs ml-6 ${activeTab === 'pending' ? 'text-blue-700/80' : 'text-green-700/80'}`}>
@@ -627,14 +634,43 @@ export const FinePayments = () => {
             </div>
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1.5">Member ID</label>
-                <input
-                  type="text"
-                  value={createMemberId}
-                  onChange={(e) => setCreateMemberId(e.target.value)}
-                  placeholder="Enter Member ID"
-                  className="w-full border border-gray-200 rounded-lg p-2.5 text-sm outline-none focus:border-blue-500"
-                />
+                <label className="block text-xs font-medium text-gray-500 mb-1.5">Selected Member</label>
+                <div className="relative">
+                  {(() => {
+                    const m = getMemberFromId(createMemberId);
+                    return m ? (
+                      <div className="flex items-center justify-between bg-blue-50 border border-blue-100 rounded-lg p-2 px-3 shadow-sm animate-in fade-in zoom-in duration-200">
+                        <div className="flex items-center gap-2.5">
+                          <div className="bg-blue-600 text-white p-1.5 rounded-lg">
+                            <User size={14} />
+                          </div>
+                          <div className="flex flex-col">
+                            <span className="text-sm font-bold text-blue-900 leading-tight">{m.fullName || m.name}</span>
+                            {m.memberId && m.memberId.length <= 20 && (
+                              <span className="text-[10px] text-blue-600/70 font-medium">{m.memberId}</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="relative">
+                        <input
+                          type="text"
+                          value={createMemberId}
+                          onChange={(e) => setCreateMemberId(e.target.value)}
+                          placeholder="Type Member ID or Email..."
+                          className="w-full border border-gray-200 rounded-lg p-2.5 pl-9 text-sm outline-none focus:border-blue-500 shadow-sm transition-all"
+                        />
+                        <Search size={16} className="absolute left-3 top-3 text-gray-400" />
+                        {createMemberId && !m && (
+                          <p className="text-[10px] text-gray-400 mt-1.5 ml-1">
+                            Enter a valid Member ID to search...
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </div>
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-500 mb-1.5">Book ID (for auto-fetch price)</label>
@@ -656,11 +692,15 @@ export const FinePayments = () => {
                       className="w-full appearance-none border border-gray-200 rounded-lg p-2.5 text-sm text-gray-800 bg-white outline-none focus:border-blue-500 cursor-pointer shadow-sm"
                     >
                       <option value="">Select Recently Issued/Returned Book</option>
-                      {memberRecentBooks.map((issue: any) => (
-                        <option key={issue._id} value={issue.bookId || issue.book?._id}>
-                          {issue.book?.title || 'Unknown Book'} ({issue.bookId || issue.book?._id}) - {issue.status.toUpperCase()}
-                        </option>
-                      ))}
+                      {memberRecentBooks.map((issue: any) => {
+                        const bookId = issue.bookId || issue.book?._id;
+                        const bookTitle = booksMap[bookId] || issue.book?.title || 'Unknown Book';
+                        return (
+                          <option key={issue._id} value={bookId}>
+                            {bookTitle} - {issue.status.toUpperCase()}
+                          </option>
+                        );
+                      })}
                     </select>
                     <ChevronDown size={14} className="absolute right-3 top-3.5 text-gray-500 pointer-events-none" />
                   </div>
