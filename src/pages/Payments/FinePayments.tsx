@@ -195,20 +195,32 @@ export const FinePayments = () => {
     dispatch(fetchAllSystemFines({ page: 1, limit }));
   };
 
-  const memberRecentBooks = useMemo(() => {
-    if (!createMemberId) return [];
-    
-    // Find member to get their object ID if human-readable ID was entered
-    const member = getMemberFromId(createMemberId);
-    const memberObjectId = member ? (member._id || member.id) : createMemberId;
+  const [memberRecentBooks, setMemberRecentBooks] = useState<any[]>([]);
 
-    return issues.filter(issue => {
-      const issueMemberId = (issue.memberId?._id || issue.memberId || issue.member?._id || '').toString();
-      const targetMemberId = (memberObjectId || '').toString();
-      const status = (issue.status || '').toLowerCase();
-      return issueMemberId === targetMemberId && ['issued', 'overdue', 'returned'].includes(status);
-    });
-  }, [issues, createMemberId, members]);
+  useEffect(() => {
+    const activeMemberId = getMemberFromId(createMemberId)?._id || getMemberFromId(createMemberId)?.id || createMemberId;
+    
+    if (showCreateModal && activeMemberId && activeMemberId.length > 10) {
+      const fetchHistory = async () => {
+        try {
+          const api = new Client();
+          const response = await api.admin.issueBooks.getByMember(activeMemberId);
+          const history = response.data?.data || response.data || [];
+          // Filter for valid statuses in frontend as well
+          const filtered = history.filter((issue: any) => 
+            ['issued', 'overdue', 'returned'].includes((issue.status || '').toLowerCase())
+          );
+          setMemberRecentBooks(filtered);
+        } catch (err) {
+          console.error("Error fetching member history:", err);
+          setMemberRecentBooks([]);
+        }
+      };
+      fetchHistory();
+    } else if (!showCreateModal) {
+      setMemberRecentBooks([]);
+    }
+  }, [showCreateModal, createMemberId]);
 
   const pendingFines = fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID');
   const paidFines = fines.filter((f: Fine) => f.status === 'paid' || f.status === 'PAID');
