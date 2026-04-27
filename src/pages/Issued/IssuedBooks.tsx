@@ -31,11 +31,12 @@ const IssuedBooks: React.FC = () => {
   }, [dispatch, page, limit, activeTab]);
 
   useEffect(() => {
-    if (!books || books.length === 0) {
-      dispatch(fetchBooks());
+    // Increase limits to ensure lookups are successful
+    if (!books || books.length < 500) {
+      dispatch(fetchBooks({ page: 1, limit: 1000 }));
     }
-    if (!members || members.length === 0) {
-      dispatch(fetchMembers());
+    if (!members || members.length < 500) {
+      dispatch(fetchMembers({ page: 1, limit: 1000 }));
     }
   }, [dispatch, books?.length, members?.length]);
 
@@ -129,43 +130,45 @@ const IssuedBooks: React.FC = () => {
 
   // Helper to get book title - check both populated object and ID lookup
   const getBookTitle = (issue: any) => {
-    // If book is populated object with title
-    if (issue.book && typeof issue.book === "object" && issue.book.title) {
-      return issue.book.title;
+    // 1. Check if book object is already populated
+    const bookObj = issue.book || issue.bookId;
+    if (bookObj && typeof bookObj === "object") {
+      if (bookObj.title) return bookObj.title;
+      if (bookObj.bookTitle) return bookObj.bookTitle;
     }
-    // If bookId is populated object with title
-    if (issue.bookId && typeof issue.bookId === "object" && issue.bookId.title) {
-      return issue.bookId.title;
+
+    // 2. Fallback to lookup in map using any available ID
+    const possibleId = (typeof issue.book === "string" ? issue.book : null) || 
+                       (typeof issue.bookId === "string" ? issue.bookId : null) || 
+                       (issue.book?._id) || 
+                       (issue.bookId?._id);
+
+    if (possibleId && booksMap[possibleId]) {
+      return booksMap[possibleId].title || possibleId;
     }
-    // If book is an ID string, look up in books map
-    if (issue.book && typeof issue.book === "string" && booksMap[issue.book]) {
-      return booksMap[issue.book].title;
-    }
-    // If bookId is an ID string, look up in books map
-    if (issue.bookId && typeof issue.bookId === "string" && booksMap[issue.bookId]) {
-      return booksMap[issue.bookId].title;
-    }
+
     return "Unknown Book";
   };
 
   // Helper to get member name - check both populated object and ID lookup
   const getMemberName = (issue: any) => {
-    // If member is populated object with name
-    if (issue.member && typeof issue.member === "object" && issue.member.name) {
-      return issue.member.name;
+    // 1. Check if member object is already populated
+    const memberObj = issue.member || issue.memberId;
+    if (memberObj && typeof memberObj === "object") {
+      if (memberObj.name) return memberObj.name;
+      if (memberObj.fullName) return memberObj.fullName;
     }
-    // If memberId is populated object with name
-    if (issue.memberId && typeof issue.memberId === "object" && issue.memberId.name) {
-      return issue.memberId.name;
+
+    // 2. Fallback to lookup in map using any available ID
+    const possibleId = (typeof issue.member === "string" ? issue.member : null) || 
+                       (typeof issue.memberId === "string" ? issue.memberId : null) || 
+                       (issue.member?._id) || 
+                       (issue.memberId?._id);
+
+    if (possibleId && membersMap[possibleId]) {
+      return membersMap[possibleId].name;
     }
-    // If member is an ID string, look up in members map
-    if (issue.member && typeof issue.member === "string" && membersMap[issue.member]) {
-      return membersMap[issue.member].name;
-    }
-    // If memberId is an ID string, look up in members map
-    if (issue.memberId && typeof issue.memberId === "string" && membersMap[issue.memberId]) {
-      return membersMap[issue.memberId].name;
-    }
+    
     return "Unknown Member";
   };
 
