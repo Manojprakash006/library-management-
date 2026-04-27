@@ -13,13 +13,13 @@ import { fetchBooks } from "../../store/slices/booksSlice";
 import { fetchMembers } from "../../store/slices/membersSlice";
 import Loader from "../../components/shared/Loader";
 import IssueBook from "../../components/IssueBook/IssueBook";
-import Pagination from "../../components/shared/Pagination";
+import Pagination from "../../components/shared/Pagination"; // Keep import if needed elsewhere or just remove if unused
 
 const BooksRequest = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { requests, pendingCount, isLoading, error, total, page, limit, totalPages } = useSelector((state: RootState) => state.requests);
-  const { books } = useSelector((state: RootState) => state.books);
-  const { members } = useSelector((state: RootState) => state.members);
+  const { requests, pendingCount, isLoading, error, total } = useSelector((state: RootState) => state.requests);
+  const { books, isLoading: isLoadingBooks } = useSelector((state: RootState) => state.books);
+  const { members, isLoading: isLoadingMembers } = useSelector((state: RootState) => state.members);
 
   const [showPendingbook, setshowPendingbook] = useState(false);
   const [showApprovebook, setshowApprovebook] = useState(false);
@@ -32,20 +32,20 @@ const BooksRequest = () => {
   const lastFetchRef = useRef<string>("");
 
   useEffect(() => {
-    const fetchKey = `${page}-${limit}-${activeTab}`;
+    const fetchKey = `all-${activeTab}`;
     if (lastFetchRef.current !== fetchKey) {
       lastFetchRef.current = fetchKey;
       dispatch(fetchAllRequests({ 
-        page, 
-        limit, 
+        page: 1, 
+        limit: 1000, 
         status: activeTab === 'pending' ? 'pending' : 'history' 
       }));
       dispatch(fetchPendingRequestsCount());
     }
-  }, [dispatch, page, limit, activeTab]);
+  }, [dispatch, activeTab]);
 
   useEffect(() => {
-    // Ensuring we have enough data for lookups (1000 items)
+    // Fetch a larger set of books/members if we only have a partial list (e.g. from dashboard)
     if (!books || books.length < 500) {
       dispatch(fetchBooks({ page: 1, limit: 1000 }));
     }
@@ -53,25 +53,6 @@ const BooksRequest = () => {
       dispatch(fetchMembers({ page: 1, limit: 1000 }));
     }
   }, [dispatch, books?.length, members?.length]);
-
-  const handlePageChange = (newPage: number) => {
-    dispatch(setPagination({ page: newPage, limit }));
-  };
-
-  const handleOpenApprove = (id: string) => {
-    setSelectedRequestId(id);
-    setshowApprovebook(true);
-  };
-
-  const handleOpenReject = (id: string) => {
-    setSelectedRequestId(id);
-    setshowRejectbook(true);
-  };
-
-  const handleViewPending = (id: string) => {
-    setSelectedRequestId(id);
-    setshowPendingbook(true);
-  };
 
   // Create lookup maps for books and members
   const booksMap = useMemo(() => {
@@ -89,6 +70,23 @@ const BooksRequest = () => {
     });
     return map;
   }, [members]);
+
+  const handleOpenApprove = (id: string) => {
+    setSelectedRequestId(id);
+    setshowApprovebook(true);
+  };
+
+  const handleOpenReject = (id: string) => {
+    setSelectedRequestId(id);
+    setshowRejectbook(true);
+  };
+
+  const handleViewPending = (id: string) => {
+    setSelectedRequestId(id);
+    setshowPendingbook(true);
+  };
+
+
 
   const getBookDetails = (item: any) => {
     // 1. Check if 'book' or 'bookId' is already populated object
@@ -112,55 +110,50 @@ const BooksRequest = () => {
     }
 
     return {
-      title: item.bookTitle || "N/A", // Sometimes title is direct
-      author: item.bookAuthor || "N/A"
+      title: isLoadingBooks ? "Loading..." : item.bookTitle || "N/A",
+      author: isLoadingBooks ? "Loading..." : item.bookAuthor || "N/A"
     };
   };
 
+
+
+
   const getMemberDetails = (item: any) => {
-    // 1. Check if 'member' is a populated object
-    if (item.member && typeof item.member === 'object' && item.member.name) {
+    // 1. Check if 'item.member' is a populated object
+    const memberObj = item.member || item.memberId;
+    if (memberObj && typeof memberObj === 'object' && memberObj.name) {
       return {
-        name: item.member.name,
-        memberId: item.member.memberId || "N/A",
-        email: item.member.email || "N/A",
-        phone: item.member.phoneNumber || item.member.phone || "N/A"
+        name: memberObj.name,
+        memberId: memberObj.memberId || "N/A",
+        email: memberObj.email || "N/A",
+        phone: memberObj.phoneNumber || memberObj.phone || "N/A"
       };
     }
 
-    // 2. Check if 'memberId' is a populated object
-    if (item.memberId && typeof item.memberId === 'object' && item.memberId.name) {
-      return {
-        name: item.memberId.name,
-        memberId: item.memberId.memberId || "N/A",
-        email: item.memberId.email || "N/A",
-        phone: item.memberId.phoneNumber || item.memberId.phone || "N/A"
-      };
-    }
-
-    // 3. Fallback to lookup using ID
+    // 2. Fallback to lookup using ID
     const id = (typeof item?.member === 'string' ? item.member : null) ||
                (typeof item?.memberId === 'string' ? item.memberId : null);
 
-    if (id) {
+    if (id && membersMap[id]) {
       const found = membersMap[id];
-      if (found) {
-        return {
-          name: found.name || "N/A",
-          memberId: found.memberId || "N/A",
-          email: found.email || "N/A",
-          phone: found.phoneNumber || found.phone || "N/A"
-        };
-      }
+      return {
+        name: found.name || "N/A",
+        memberId: found.memberId || "N/A",
+        email: found.email || "N/A",
+        phone: found.phoneNumber || found.phone || "N/A"
+      };
     }
 
     return {
-      name: "N/A",
-      memberId: "N/A",
-      email: "N/A",
-      phone: "N/A"
+      name: isLoadingMembers ? "Loading..." : "N/A",
+      memberId: isLoadingMembers ? "..." : "N/A",
+      email: isLoadingMembers ? "..." : "N/A",
+      phone: isLoadingMembers ? "..." : "N/A"
     };
   };
+
+
+
 
   const getActiveIssuesCount = (item: any) => {
     if (item.currentlyBorrowed !== undefined) {
@@ -214,7 +207,7 @@ const BooksRequest = () => {
         requestId.toLowerCase().includes(term)
       );
     });
-  }, [rawRequestsList, searchTerm, activeTab]);
+  }, [rawRequestsList, searchTerm, activeTab, booksMap, membersMap]);
 
   const displayPendingCount = pendingCount || 0;
 
@@ -244,10 +237,7 @@ const BooksRequest = () => {
 
         <div className="flex items-center border-b border-gray-100">
           <button
-            onClick={() => {
-              setActiveTab('pending');
-              dispatch(setPagination({ page: 1, limit }));
-            }}
+            onClick={() => setActiveTab('pending')}
             className={`px-6 py-3 text-sm font-semibold transition-all relative ${
               activeTab === 'pending' ? 'text-pink-600' : 'text-gray-500 hover:text-gray-700'
             }`}
@@ -261,10 +251,7 @@ const BooksRequest = () => {
             )}
           </button>
           <button
-            onClick={() => {
-              setActiveTab('history');
-              dispatch(setPagination({ page: 1, limit }));
-            }}
+            onClick={() => setActiveTab('history')}
             className={`px-6 py-3 text-sm font-semibold transition-all relative ${
               activeTab === 'history' ? 'text-pink-600' : 'text-gray-500 hover:text-gray-700'
             }`}
@@ -277,7 +264,10 @@ const BooksRequest = () => {
         </div>
       </div>
 
-      {isLoading && <Loader text="Loading requests..." className="min-h-[200px]" />}
+      {(isLoading || (isLoadingBooks && books.length === 0) || (isLoadingMembers && members.length === 0)) && (
+        <Loader text="Loading requests and data..." className="min-h-[200px]" />
+      )}
+
       {error && <p className="text-center text-red-500 py-8">{error}</p>}
 
       {!isLoading && !error && (
@@ -291,7 +281,7 @@ const BooksRequest = () => {
             <p>Status</p>
             <p className="text-center">Actions / Date</p>
           </div>
-          <div className="divide-y divide-gray-200">
+          <div className="divide-y divide-gray-200 max-h-[600px] overflow-y-auto">
             {requestsList.map((item: any, index: number) => {
               const bookDetails = getBookDetails(item);
               const memberDetails = getMemberDetails(item);
@@ -444,13 +434,7 @@ const BooksRequest = () => {
               <div className="py-8 text-center text-gray-500">No requests found</div>
             )}
           </div>
-          <Pagination
-            currentPage={page}
-            totalPages={totalPages}
-            onPageChange={handlePageChange}
-            totalEntries={total}
-            limit={limit}
-          />
+
         </div>
       )}
 
