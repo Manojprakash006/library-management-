@@ -12,7 +12,6 @@ import arival from "../../assets/araivals.png";
 import RackViews from "../../components/rack/Rackview";
 import type { AppDispatch, RootState } from "../../store/store";
 import { fetchRackByNumber } from "../../store/slices/racksSlice";
-import { fetchBooks } from "../../store/slices/booksSlice";
 import Loader from "../../components/shared/Loader";
 
 interface RackDetailsProps {
@@ -37,7 +36,6 @@ const RackDetails: React.FC<RackDetailsProps> = ({ rack, onClose }) => {
     if (rack?._id || rack?.rackNumber) {
       dispatch(fetchRackByNumber(rack.rackNumber || rack._id));
     }
-    dispatch(fetchBooks());
   }, [dispatch, rack]);
 
   // Use books from rack data directly (from API)

@@ -23,7 +23,7 @@ import ReviewsModal from "../../components/books/ReviewsModal";
 export default function Books() {
   const dispatch = useDispatch<AppDispatch>();
   const { books, isLoading, total, page, limit, totalPages } = useSelector((state: RootState) => state.books);
-  
+
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [search, setSearch] = useState("");
   const [showAddBook, setShowAddBook] = useState(false);
@@ -75,7 +75,7 @@ export default function Books() {
           placeholder="Search books by title, author, ISBN..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full md:w-96 rounded-lg bg-gray-100 px-4 py-2 text-sm outline-none"/>
+          className="w-full md:w-96 rounded-lg bg-gray-100 px-4 py-2 text-sm outline-none" />
 
         <div className="flex gap-3">
           <button
@@ -85,7 +85,7 @@ export default function Books() {
             + Add Book
           </button>
 
-          <button 
+          <button
             className="bg-[#0A0A0A] text-white px-4 py-2 rounded-lg text-sm"
             onClick={() => setShowIssueBook(true)}
           >
@@ -156,11 +156,10 @@ export default function Books() {
 
                     <td className="px-4 py-3">
                       <span
-                        className={`px-2 py-1 rounded-full text-xs text-white ${
-                          book.status === "Available"
-                            ? "bg-[#00C950]"
-                            : "bg-[#FB2C36]"
-                        }`}>
+                        className={`px-2 py-1 rounded-full text-xs text-white ${book.status === "Available"
+                          ? "bg-[#00C950]"
+                          : "bg-[#FB2C36]"
+                          }`}>
                         {book.status}
                       </span>
                     </td>
@@ -275,7 +274,7 @@ export default function Books() {
       )}
 
       {showReviewsModal && selectedBook && (
-        <ReviewsModal 
+        <ReviewsModal
           book={selectedBook}
           onClose={() => {
             setShowReviewsModal(false);

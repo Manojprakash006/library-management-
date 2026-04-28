@@ -51,8 +51,8 @@ const IssuedBooks: React.FC = () => {
       // CRITICAL: Refresh all related data to prevent stale state issues
       await Promise.all([
         dispatch(fetchAllIssues({ page, limit, status: activeTab })),
-        dispatch(fetchBooks()),
-        dispatch(fetchMembers()),
+        dispatch(fetchBooks({ page: 1, limit: 1000 })),
+        dispatch(fetchMembers({ page: 1, limit: 1000 })),
         dispatch(fetchStatCards())
       ]);
 
@@ -138,10 +138,10 @@ const IssuedBooks: React.FC = () => {
     }
 
     // 2. Fallback to lookup in map using any available ID
-    const possibleId = (typeof issue.book === "string" ? issue.book : null) || 
-                       (typeof issue.bookId === "string" ? issue.bookId : null) || 
-                       (issue.book?._id) || 
-                       (issue.bookId?._id);
+    const possibleId = (typeof issue.book === "string" ? issue.book : null) ||
+      (typeof issue.bookId === "string" ? issue.bookId : null) ||
+      (issue.book?._id) ||
+      (issue.bookId?._id);
 
     if (possibleId && booksMap[possibleId]) {
       return booksMap[possibleId].title || possibleId;
@@ -160,15 +160,15 @@ const IssuedBooks: React.FC = () => {
     }
 
     // 2. Fallback to lookup in map using any available ID
-    const possibleId = (typeof issue.member === "string" ? issue.member : null) || 
-                       (typeof issue.memberId === "string" ? issue.memberId : null) || 
-                       (issue.member?._id) || 
-                       (issue.memberId?._id);
+    const possibleId = (typeof issue.member === "string" ? issue.member : null) ||
+      (typeof issue.memberId === "string" ? issue.memberId : null) ||
+      (issue.member?._id) ||
+      (issue.memberId?._id);
 
     if (possibleId && membersMap[possibleId]) {
       return membersMap[possibleId].name;
     }
-    
+
     return "Unknown Member";
   };
 
