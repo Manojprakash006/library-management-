@@ -1,78 +1,264 @@
-import { useEffect, useRef } from "react";
-import { History } from "lucide-react";
+import { useEffect, useRef, useState, useMemo } from "react";
+import { History, Settings as SettingsIcon, Save, Info, LayoutGrid, Layers, Database } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../hooks/redux";
 import { fetchActivityLogs } from "../../features/ActivityLogs/thunks";
 import { setPagination } from "../../store/slices/activityLogsSlice";
-import Loader from "../../components/shared/Loader";
+import { fetchLibraryConfig, updateLibraryConfig } from "../../store/slices/configSlice";
+import { fetchRacks } from "../../store/slices/racksSlice";
 import ListSkeleton from "../../components/shared/ListSkeleton";
 import Pagination from "../../components/shared/Pagination";
+import toast from "react-hot-toast";
 
 const System = () => {
   const dispatch = useAppDispatch();
-  const { logs, isLoading, error, total, page, limit, totalPages } = useAppSelector((state) => state.activityLogs);
-  const hasFetched = useRef(false);
+  const [activeTab, setActiveTab] = useState<'logs' | 'config'>('logs');
+  
+  const { logs, isLoading: logsLoading, error: logsError, total, page, limit, totalPages } = useAppSelector((state) => state.activityLogs);
+  const hasFetchedLogs = useRef(false);
+
+  const { config, isLoading: configLoading } = useAppSelector((state) => state.config);
+  const { racks } = useAppSelector((state) => state.racks);
+  const [tempConfig, setTempConfig] = useState({ maxRackCapacity: 50, maxShelfCapacity: 10 });
 
   useEffect(() => {
-    dispatch(fetchActivityLogs({ page, limit })).finally(() => {
-      hasFetched.current = true;
+    if (activeTab === 'logs') {
+      dispatch(fetchActivityLogs({ page, limit })).finally(() => {
+        hasFetchedLogs.current = true;
+      });
+    } else {
+      dispatch(fetchLibraryConfig());
+      dispatch(fetchRacks());
+    }
+  }, [dispatch, page, limit, activeTab]);
+
+  // Calculate usage stats
+  const storageStats = useMemo(() => {
+    let totalBooks = 0;
+    let maxBooksInRack = 0;
+    let maxBooksInShelf = 0;
+
+    racks.forEach(rack => {
+      totalBooks += rack.totalQuantity || 0;
+      if ((rack.totalQuantity || 0) > maxBooksInRack) maxBooksInRack = rack.totalQuantity;
+      
+      if (rack.shelves) {
+        Object.values(rack.shelves).forEach(shelf => {
+          if ((shelf.totalQuantity || 0) > maxBooksInShelf) maxBooksInShelf = shelf.totalQuantity;
+        });
+      }
     });
-  }, [dispatch, page, limit]);
+
+    return { totalBooks, totalRacks: racks.length, maxBooksInRack, maxBooksInShelf };
+  }, [racks]);
+
+  useEffect(() => {
+    if (config) {
+      setTempConfig({
+        maxRackCapacity: config.maxRackCapacity ?? 50,
+        maxShelfCapacity: config.maxShelfCapacity ?? 10
+      });
+    }
+  }, [config]);
 
   const handlePageChange = (newPage: number) => {
     dispatch(setPagination({ page: newPage, limit }));
   };
 
+  const handleSaveConfig = async () => {
+    try {
+      await dispatch(updateLibraryConfig(tempConfig)).unwrap();
+      toast.success("Configuration updated successfully");
+    } catch (err: any) {
+      toast.error(err || "Update failed");
+    }
+  };
+
   return (
-    <div className="p-4 rounded-md">
-      {/* Header with clock icon */}
-      <div className="flex items-center gap-2 mb-4 text-[#2B3674]" style={{ fontFamily: 'DM Sans, sans-serif' }}>
-        <History className="w-5 h-5" />
-        <h1 className="font-bold text-lg">Recent Activity Log (History)</h1>
+    <div className="p-8 max-w-6xl mx-auto">
+      {/* Header Area */}
+      <div className="mb-8 border-b border-gray-200 pb-6">
+        <h1 className="text-2xl font-semibold text-gray-900">System Management</h1>
+        <p className="text-gray-500 mt-1">Audit logs and global storage configuration</p>
       </div>
 
-      {(isLoading || !hasFetched.current) ? (
-        <ListSkeleton count={5} />
-      ) : error ? (
-        <div className="text-center text-sm text-red-500 py-10">Error loading activity logs: {error}</div>
-      ) : !isLoading && hasFetched.current && logs.length === 0 ? (
-        <div className="text-center text-sm text-gray-500 py-10">No activity logs found.</div>
-      ) : logs ? (
-        <>
-          <div className=" rounded-md space-y-4 mb-6">
-            {logs.map((log: any, idx: number) => (
-              <div key={idx} className="border-[#ECEEF2] border pb-4 last:pb-0 p-3 rounded-xl hover:bg-gray-50 transition-colors shadow-sm bg-white">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs font-semibold bg-[#F4F7FE] text-[#4318FF] rounded-xl px-2.5 py-1 uppercase">
-                    {log.action || log.status || "ACTION"}
-                  </span>
-                  <span className="text-xs text-[#A3AED0]">
-                    {log.createdAt ? new Date(log.createdAt).toLocaleString() : log.dateTime}
-                  </span>
+      {/* Professional Tabs */}
+      <div className="flex gap-8 border-b border-gray-200 mb-8">
+        <button
+          onClick={() => setActiveTab('logs')}
+          className={`pb-4 px-2 text-sm font-medium transition-colors relative ${
+            activeTab === 'logs' ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          Activity History
+          {activeTab === 'logs' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600" />}
+        </button>
+        <button
+          onClick={() => setActiveTab('config')}
+          className={`pb-4 px-2 text-sm font-medium transition-colors relative ${
+            activeTab === 'config' ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          Storage Settings
+          {activeTab === 'config' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600" />}
+        </button>
+      </div>
+
+      {activeTab === 'logs' ? (
+        <div>
+          {(logsLoading || !hasFetchedLogs.current) ? (
+            <ListSkeleton count={5} />
+          ) : logsError ? (
+            <div className="p-4 bg-red-50 text-red-700 rounded-lg border border-red-100 text-sm">
+              Failed to load logs: {logsError}
+            </div>
+          ) : logs.length === 0 ? (
+            <div className="p-12 text-center text-gray-500 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+              No activity logs found.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {logs.map((log: any, idx: number) => (
+                <div key={idx} className="bg-white border border-gray-200 p-4 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-[10px] font-bold px-2 py-0.5 bg-gray-100 text-gray-600 rounded border border-gray-200">
+                        {log.action?.toUpperCase() || "LOG"}
+                      </span>
+                      <span className="text-xs text-gray-400">
+                        {log.createdAt ? new Date(log.createdAt).toLocaleString() : 'Just now'}
+                      </span>
+                    </div>
+                    <p className="text-sm font-medium text-gray-800">
+                      {log.entityType?.toUpperCase()}: <span className="text-blue-600">{log.entityId}</span>
+                    </p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {log.details ? (typeof log.details === 'object' ? JSON.stringify(log.details) : log.details) : "No details available"}
+                    </p>
+                  </div>
+                  <div className="text-right border-t md:border-t-0 md:border-l border-gray-100 pt-3 md:pt-0 md:pl-6 min-w-[150px]">
+                    <p className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">Initiated By</p>
+                    <p className="text-xs font-semibold text-gray-700">{log.adminId?.name || log.member || "System"}</p>
+                  </div>
                 </div>
-                <p className="text-sm font-bold text-[#2B3674] mt-1">
-                  {log.entityType ? log.entityType.toUpperCase() : "Details"}: {log.entityId || log.title || "N/A"}
+              ))}
+              <div className="mt-8 pt-6 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4">
+                <p className="text-xs text-gray-500 font-medium">
+                  Showing <span className="text-gray-900">{((page - 1) * limit) + 1}</span> to <span className="text-gray-900">{Math.min(page * limit, total)}</span> of <span className="text-gray-900">{total}</span> activity logs
                 </p>
-                <p className="text-xs text-[#707EAE] mt-2 leading-relaxed">
-                  <strong>Details:</strong>{" "}
-                  {log.details 
-                    ? (typeof log.details === 'object' ? JSON.stringify(log.details) : log.details)
-                    : `Book ID: ${log.id} - Rack: ${log.rack}`}
-                </p>
-                <p className="text-xs text-[#707EAE] mt-1 italic">
-                  <strong>Admin:</strong> {log.adminId?.name || log.details?.email || (typeof log.adminId === 'string' ? log.adminId : null) || log.member || "Unknown"}
-                </p>
+                <Pagination
+                  currentPage={page}
+                  totalPages={totalPages}
+                  onPageChange={handlePageChange}
+                  totalEntries={total}
+                  limit={limit}
+                />
               </div>
-            ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="max-w-4xl">
+          {/* Storage Usage Summary Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div className="bg-white border border-gray-200 p-4 rounded-xl">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
+                  <Database size={18} />
+                </div>
+                <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Books</span>
+              </div>
+              <p className="text-2xl font-bold text-gray-900">{storageStats.totalBooks}</p>
+              <p className="text-[11px] text-gray-400 mt-1">Currently in inventory</p>
+            </div>
+
+            <div className="bg-white border border-gray-200 p-4 rounded-xl">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-2 bg-purple-50 text-purple-600 rounded-lg">
+                  <LayoutGrid size={18} />
+                </div>
+                <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Racks in Use</span>
+              </div>
+              <p className="text-2xl font-bold text-gray-900">{storageStats.totalRacks}</p>
+              <p className="text-[11px] text-gray-400 mt-1">Active storage locations</p>
+            </div>
+
+            <div className="bg-white border border-gray-200 p-4 rounded-xl">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-2 bg-orange-50 text-orange-600 rounded-lg">
+                  <Layers size={18} />
+                </div>
+                <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Peak Occupancy</span>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <p className="text-2xl font-bold text-gray-900">{storageStats.maxBooksInRack}</p>
+                <span className="text-xs text-gray-400 font-medium">/ {tempConfig.maxRackCapacity} books</span>
+              </div>
+              <p className="text-[11px] text-gray-400 mt-1">Most filled rack</p>
+            </div>
           </div>
-          <Pagination
-            currentPage={page}
-            totalPages={totalPages}
-            onPageChange={handlePageChange}
-            totalEntries={total}
-            limit={limit}
-          />
-        </>
-      ) : null}
+
+          <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm max-w-xl">
+            <h3 className="text-lg font-semibold text-gray-900 mb-6 flex items-center gap-2">
+              <SettingsIcon size={20} className="text-gray-400" />
+              Global Capacity Configuration
+            </h3>
+
+            <div className="space-y-6">
+              <div className="flex flex-col gap-2">
+                <label className="text-sm font-semibold text-gray-700">Max Rack Capacity</label>
+                <div className="flex items-center gap-4">
+                  <input
+                    type="number"
+                    value={tempConfig.maxRackCapacity}
+                    onChange={(e) => setTempConfig({ ...tempConfig, maxRackCapacity: parseInt(e.target.value) || 0 })}
+                    className="flex-1 bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                  />
+                  <span className="text-xs text-gray-400 font-medium">Books</span>
+                </div>
+                <p className="text-[11px] text-gray-400 italic">Sets the total number of books allowed per rack.</p>
+              </div>
+
+              <div className="flex flex-col gap-2 pt-4 border-t border-gray-100">
+                <label className="text-sm font-semibold text-gray-700">Max Shelf Capacity</label>
+                <div className="flex items-center gap-4">
+                  <input
+                    type="number"
+                    value={tempConfig.maxShelfCapacity}
+                    onChange={(e) => setTempConfig({ ...tempConfig, maxShelfCapacity: parseInt(e.target.value) || 0 })}
+                    className="flex-1 bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                  />
+                  <span className="text-xs text-gray-400 font-medium">Books</span>
+                </div>
+                <p className="text-[11px] text-gray-400 italic">Sets the total number of books allowed per single shelf row.</p>
+              </div>
+
+              <div className="pt-6">
+                <button
+                  disabled={configLoading}
+                  onClick={handleSaveConfig}
+                  className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white text-sm font-bold py-3 rounded-lg transition-colors flex items-center justify-center gap-2"
+                >
+                  {configLoading ? (
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  ) : (
+                    <>
+                      <Save size={16} />
+                      Update Settings
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-100 flex gap-3">
+            <Info size={18} className="text-blue-500 shrink-0" />
+            <p className="text-[12px] text-blue-700 leading-relaxed">
+              <strong>Tip:</strong> Increasing the capacity will allow adding more books to existing racks. Reducing it will only affect new additions; existing racks already above the new limit will remain unchanged.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

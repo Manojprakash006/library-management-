@@ -4,12 +4,21 @@ import {
   fetchRackByNumber,
 } from '../../features/Racks/thunks';
 
+interface ShelfInfo {
+  shelfNumber: string;
+  totalBooks: number;
+  totalQuantity: number;
+  capacity: number;
+}
+
 interface Rack {
   _id: string;
-  rackNumber?: string;
+  rackNumber: string;
   location?: string;
-  capacity?: number;
-  books?: number;
+  totalBooks: number;
+  totalQuantity: number;
+  capacity: number;
+  shelves?: Record<string, ShelfInfo>;
   available?: number;
   issued?: number;
   recentBooks?: string[];
