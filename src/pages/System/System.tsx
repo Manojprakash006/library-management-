@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import { History, Settings as SettingsIcon, Save, Info, LayoutGrid, Layers, Database } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../hooks/redux";
 import { fetchActivityLogs } from "../../features/ActivityLogs/thunks";
@@ -129,15 +129,17 @@ const System = () => {
                       </span>
                     </div>
                     <p className="text-sm font-medium text-gray-800">
-                      {log.entityType?.toUpperCase()}: <span className="text-blue-600">{log.entityId}</span>
+                      {log.entityType?.toUpperCase()}: <span className="text-blue-600">{log.entityName || log.entityId}</span>
                     </p>
+
                     <p className="text-xs text-gray-500 mt-1">
                       {log.details ? (typeof log.details === 'object' ? JSON.stringify(log.details) : log.details) : "No details available"}
                     </p>
                   </div>
                   <div className="text-right border-t md:border-t-0 md:border-l border-gray-100 pt-3 md:pt-0 md:pl-6 min-w-[150px]">
                     <p className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">Initiated By</p>
-                    <p className="text-xs font-semibold text-gray-700">{log.adminId?.name || log.member || "System"}</p>
+                    <p className="text-xs font-semibold text-gray-700">{log.adminName || "System"}</p>
+
                   </div>
                 </div>
               ))}
@@ -264,4 +266,3 @@ const System = () => {
 };
 
 export default System;
-
