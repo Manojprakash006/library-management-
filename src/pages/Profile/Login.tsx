@@ -56,10 +56,7 @@ const Login = () => {
     <div className="min-h-screen flex flex-col lg:flex-row">
     
       <div className="lg:w-1/2 w-full bg-linear-to-b from-purple-600 to-purple-800 text-white px-8 py-6">
-        <div className="flex items-center gap-2 mb-8 cursor-pointer">
-          <img src={back} alt="back" className="w-5" />
-          <p style={{ ...FONTS.signin.normaltext }}>Back to Home</p>
-        </div>
+      
         <div className="flex items-center gap-3 mb-10">
           <img src={library} alt="library" className="w-10 h-10" />
           <div>
