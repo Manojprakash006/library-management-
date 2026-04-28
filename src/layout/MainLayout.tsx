@@ -122,8 +122,8 @@ const MainLayout = () => {
   }, [dispatch]);
 
   return (
-    <>
-      <div className="sticky top-0 z-50 bg-white">
+    <div className="h-screen flex flex-col overflow-hidden bg-gray-50">
+      <div className="flex-none z-[60] bg-transparent w-full">
         <div
           style={{ ...FONTS.header, background: GRADIENTS.primary }}
           className="flex flex-col gap-4 sm:flex-row sm:items-center justify-between px-4 sm:px-8 py-4 sm:py-6 scrollbar-hide"
@@ -148,14 +148,16 @@ const MainLayout = () => {
             <LogoutButton />
           </div>
         </div>
+        <NavBar />
       </div>
 
-      <Cards/>
-      <NavBar />
-      <div className="px-2 sm:px-4 md:ml-3 mt-4 overflow-x-hidden">
-        <Outlet />
+      <div className="flex-1 overflow-y-auto custom-scrollbar">
+        <Cards/>
+        <div className="px-2 sm:px-4 md:ml-3 mt-4 pb-10">
+          <Outlet />
+        </div>
       </div>
-    </>
+    </div>
   );
 };
 

@@ -28,9 +28,9 @@ const navItems = [
 
 const NavBar = () => {
   return (
-    <header className="w-full flex justify-center pt-6 pb-2 px-4 select-none">
+    <header className="w-full flex justify-center pt-2 pb-2 px-4 select-none">
       <div className="w-full max-w-[1400px] lg:w-[90%] xl:w-[85%] 2xl:w-[75%]">
-        <nav className="bg-[#ECECF0] rounded-[24px] sm:rounded-full p-1.5 flex items-center overflow-x-auto no-scrollbar shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-white/50">
+        <nav className="bg-transparent rounded-[24px] sm:rounded-full p-1.5 flex items-center overflow-x-auto no-scrollbar border border-black/10">
           <div className="flex items-center gap-1 sm:gap-1.5 md:gap-2 w-full lg:justify-between px-1">
             {navItems.map((item) => (
               <NavLink

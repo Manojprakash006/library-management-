@@ -20,11 +20,11 @@ html {
   scrollbar-width: none;
 }
 
-.scrollbar-hide::-webkit-scrollbar {
+.custom-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
-.scrollbar-hide {
+.custom-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
