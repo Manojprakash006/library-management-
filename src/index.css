@@ -4,7 +4,8 @@
   font-family: 'Arimo', sans-serif;
 }
 
-html, body {
+html,
+body {
   overflow-y: auto;
 }
 
@@ -16,7 +17,7 @@ body::-webkit-scrollbar {
 
 html {
   -ms-overflow-style: none;
-  scrollbar-width: none; 
+  scrollbar-width: none;
 }
 
 .scrollbar-hide::-webkit-scrollbar {
@@ -26,4 +27,4 @@ html {
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
-}  
+}

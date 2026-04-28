@@ -21,6 +21,8 @@ import deletei from "../../assets/delete.png";
 import toast from "react-hot-toast";
 import type { Staff } from "../../types/Types";
 import Loader from "../../components/shared/Loader";
+import TableSkeleton from "../../components/shared/TableSkeleton";
+
 import IssueBook from "../../components/IssueBook/IssueBook";
 
 const StaffManagement = () => {
@@ -37,14 +39,12 @@ const StaffManagement = () => {
   const [search, setSearch] = useState("");
   const [showIssueBook, setShowIssueBook] = useState(false);
 
-  const lastFetchRef = useRef<{page:number, limit:number}>({page: 0, limit: 0});
+  const hasFetched = useRef(false);
 
   useEffect(() => {
-    const lastFetch = lastFetchRef.current;
-    if (lastFetch.page !== page || lastFetch.limit !== limit) {
-      dispatch(fetchStaff({ page, limit }));
-      lastFetchRef.current = { page, limit };
-    }
+    dispatch(fetchStaff({ page, limit })).finally(() => {
+      hasFetched.current = true;
+    });
     
     if (!stats) {
       dispatch(fetchStaffStats());
@@ -198,13 +198,16 @@ const StaffManagement = () => {
           </thead>
 
           <tbody className="divide-y divide-gray-200">
-            {isLoading ? (
-              <tr>
-                <td colSpan={9}>
-                  <Loader text="Loading staff records..." className="min-h-[200px]" />
-                </td>
-              </tr>
+            {(isLoading || !hasFetched.current) ? (
+              isLoading || !hasFetched.current ? <TableSkeleton rows={8} columns={9} /> : (
+                <tr>
+                  <td colSpan={9} className="p-12 text-center text-gray-400 bg-gray-50/50">
+                    No staff found in the system.
+                  </td>
+                </tr>
+              )
             ) : (
+
               <>
                 {filtered.map((staffMember) => {
                   const displayName = staffMember.fullName || staffMember.name || 'Unknown';
@@ -284,13 +287,6 @@ const StaffManagement = () => {
                     </tr>
                   );
                 })}
-                {filtered.length === 0 && (
-                  <tr>
-                    <td colSpan={9} className="p-3 text-center text-gray-500">
-                      No staff found
-                    </td>
-                  </tr>
-                )}
               </>
             )}
           </tbody>

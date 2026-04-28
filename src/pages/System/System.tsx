@@ -4,19 +4,18 @@ import { useAppDispatch, useAppSelector } from "../../hooks/redux";
 import { fetchActivityLogs } from "../../features/ActivityLogs/thunks";
 import { setPagination } from "../../store/slices/activityLogsSlice";
 import Loader from "../../components/shared/Loader";
+import ListSkeleton from "../../components/shared/ListSkeleton";
 import Pagination from "../../components/shared/Pagination";
 
 const System = () => {
   const dispatch = useAppDispatch();
   const { logs, isLoading, error, total, page, limit, totalPages } = useAppSelector((state) => state.activityLogs);
-  const lastFetchRef = useRef<{page:number, limit:number}>({page: 0, limit: 0});
+  const hasFetched = useRef(false);
 
   useEffect(() => {
-    const lastFetch = lastFetchRef.current;
-    if (lastFetch.page !== page || lastFetch.limit !== limit) {
-      dispatch(fetchActivityLogs({ page, limit }));
-      lastFetchRef.current = { page, limit };
-    }
+    dispatch(fetchActivityLogs({ page, limit })).finally(() => {
+      hasFetched.current = true;
+    });
   }, [dispatch, page, limit]);
 
   const handlePageChange = (newPage: number) => {
@@ -31,11 +30,11 @@ const System = () => {
         <h1 className="font-bold text-lg">Recent Activity Log (History)</h1>
       </div>
 
-      {isLoading ? (
-        <Loader text="Loading activity logs..." className="min-h-[200px]" />
+      {(isLoading || !hasFetched.current) ? (
+        <ListSkeleton count={5} />
       ) : error ? (
         <div className="text-center text-sm text-red-500 py-10">Error loading activity logs: {error}</div>
-      ) : logs && logs.length === 0 ? (
+      ) : !isLoading && hasFetched.current && logs.length === 0 ? (
         <div className="text-center text-sm text-gray-500 py-10">No activity logs found.</div>
       ) : logs ? (
         <>

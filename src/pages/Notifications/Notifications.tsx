@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { 
   fetchMemberNotifications, 
@@ -10,13 +10,17 @@ import { FONTS } from '../../uiconstants/constants';
 import { CheckCheck, Circle, Bell } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Loader from '../../components/shared/Loader';
+import ListSkeleton from '../../components/shared/ListSkeleton';
 
 const NotificationsPage = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { notifications, isLoading } = useSelector((state: RootState) => state.notifications);
+  const hasFetched = useRef(false);
 
   useEffect(() => {
-    dispatch(fetchMemberNotifications());
+    dispatch(fetchMemberNotifications()).finally(() => {
+      hasFetched.current = true;
+    });
   }, [dispatch]);
 
   const handleMarkAsRead = async (id: string, read: boolean) => {
@@ -78,17 +82,17 @@ const NotificationsPage = () => {
       </div>
 
       <div className="space-y-4">
-        {isLoading && notifications.length === 0 ? (
-          <Loader text="Loading notifications..." className="min-h-[200px]" />
+        {(isLoading || !hasFetched.current) ? (
+          <ListSkeleton count={4} />
         ) : notifications.length === 0 ? (
           <div className="text-center p-12 bg-white rounded-xl border border-gray-100">
             <Bell className="w-12 h-12 mx-auto text-gray-200 mb-4" />
             <p className="text-gray-500">You don't have any notifications right now.</p>
           </div>
         ) : (
-          notifications.map((notification) => (
+          notifications.map((notification, index) => (
             <div
-              key={notification._id}
+              key={`${notification._id}-${index}`}
               onClick={() => handleMarkAsRead(notification._id, notification.read)}
               className={`p-5 rounded-xl border transition-all cursor-pointer flex gap-4 ${
                 notification.read 

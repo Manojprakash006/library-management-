@@ -6,6 +6,7 @@ import RackDetails from "../../components/rack/Rackdetail";
 import type { AppDispatch, RootState } from "../../store/store";
 import { fetchRacks } from "../../store/slices/racksSlice";
 import Loader from "../../components/shared/Loader";
+import CardSkeleton from "../../components/shared/CardSkeleton";
 import IssueBook from "../../components/IssueBook/IssueBook";
 
 const RackWiseBookManagement = () => {
@@ -59,8 +60,8 @@ const RackWiseBookManagement = () => {
         </div>
       </div>
 
-      {isLoading && (
-        <Loader text="Loading racks..." className="min-h-[200px]" />
+      {(isLoading || !hasFetched.current) && (
+        <CardSkeleton count={3} />
       )}
 
       {error && (
@@ -137,7 +138,7 @@ const RackWiseBookManagement = () => {
               </div>
             </div>
           ))}
-          {filteredRacks.length === 0 && (
+          {!isLoading && hasFetched.current && filteredRacks.length === 0 && (
             <div className="col-span-3 text-center py-8">
               <p className="text-gray-500">No racks found matching your search</p>
             </div>

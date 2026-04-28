@@ -6,7 +6,9 @@ import { fetchBooks, fetchMembers, fetchStatCards } from "../../store/slices/das
 import { COLORS, FONTS } from "../../uiconstants/constants";
 import toast from "react-hot-toast";
 import Loader from "../../components/shared/Loader";
+import TableSkeleton from "../../components/shared/TableSkeleton";
 import Pagination from "../../components/shared/Pagination";
+
 import IssueBook from "../../components/IssueBook/IssueBook";
 import ReturnBook from "../../components/ReturnBook/ReturnBook";
 import accept from "../../assets/accept.png";
@@ -20,14 +22,12 @@ const IssuedBooks: React.FC = () => {
   const [returnModal, setReturnModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'active' | 'returned'>('active');
 
-  const lastFetchRef = useRef<string>("");
+  const hasFetched = useRef(false);
 
   useEffect(() => {
-    const fetchKey = `${page}-${limit}-${activeTab}`;
-    if (lastFetchRef.current !== fetchKey) {
-      lastFetchRef.current = fetchKey;
-      dispatch(fetchAllIssues({ page, limit, status: activeTab }));
-    }
+    dispatch(fetchAllIssues({ page, limit, status: activeTab })).finally(() => {
+      hasFetched.current = true;
+    });
   }, [dispatch, page, limit, activeTab]);
 
   useEffect(() => {
@@ -256,15 +256,12 @@ const IssuedBooks: React.FC = () => {
               </tr>
             </thead>
 
-            {isLoading ? (
-              <tbody>
-                <tr>
-                  <td colSpan={9}>
-                    <Loader text="Loading issued books..." className="min-h-[200px]" />
-                  </td>
-                </tr>
+            {(isLoading || !hasFetched.current) ? (
+              <tbody className="divide-y divide-gray-200">
+                <TableSkeleton rows={8} columns={activeTab === 'returned' ? 10 : 8} />
               </tbody>
             ) : issuesError ? (
+
               <tbody>
                 <tr>
                   <td colSpan={9} className="py-8 text-center text-red-500">{issuesError}</td>
@@ -338,7 +335,7 @@ const IssuedBooks: React.FC = () => {
                     </tr>
                   );
                 })}
-                {displayedIssues.length === 0 && (
+                {!isLoading && hasFetched.current && issues !== null && displayedIssues.length === 0 && (
                   <tr>
                     <td colSpan={9} className="py-8 text-center text-gray-500">No issues found</td>
                   </tr>
@@ -357,10 +354,22 @@ const IssuedBooks: React.FC = () => {
           )}
         </div>
         {issuesLoading ? (
-          <Loader text="Loading issued books..." className="md:hidden min-h-[200px]" />
+          <div className="md:hidden space-y-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={`mob-skel-${i}`} className="border rounded-xl p-4 shadow-sm animate-pulse">
+                <div className="h-4 w-3/4 bg-gray-200 rounded mb-2"></div>
+                <div className="h-3 w-1/2 bg-gray-100 rounded mb-4"></div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="h-8 bg-gray-50 rounded"></div>
+                  <div className="h-8 bg-gray-50 rounded"></div>
+                </div>
+              </div>
+            ))}
+          </div>
         ) : issuesError ? (
           <div className="md:hidden py-8 text-center text-red-500">{issuesError}</div>
         ) : (
+
           <div className="md:hidden space-y-4">
             {displayedIssues.map((issue: any, index: number) => {
               const status = getStatusDisplay(issue);

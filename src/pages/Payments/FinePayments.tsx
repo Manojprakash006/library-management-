@@ -9,8 +9,9 @@ import { fetchBooks } from '../../store/slices/booksSlice';
 import { fetchMembers } from '../../store/slices/membersSlice';
 import type { Fine } from '../../features/Payments/services';
 import Client from '../../api';
-import Pagination from '../../components/shared/Pagination';
-import toast from 'react-hot-toast';
+import Pagination from "../../components/shared/Pagination";
+import TableSkeleton from "../../components/shared/TableSkeleton";
+import toast from "react-hot-toast";
 
 export const FinePayments = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -75,7 +76,7 @@ export const FinePayments = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
 
-  const lastFetchRef = useRef<{page:number, limit:number, query:string}>({page: 0, limit: 0, query: ""});
+  const hasFetched = useRef(false);
 
   useEffect(() => {
     const currentQuery = searchQuery.trim().toLowerCase();
@@ -85,7 +86,9 @@ export const FinePayments = () => {
 
     // Initial data fetch or search fetch
     if (!currentQuery) {
-       dispatch(fetchAllSystemFines({ page: 1, limit: 1000 }));
+       dispatch(fetchAllSystemFines({ page: 1, limit: 1000 })).finally(() => {
+         hasFetched.current = true;
+       });
     } else {
        handleSearch();
     }
@@ -436,16 +439,16 @@ export const FinePayments = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {isLoading ? (
-                    <tr>
-                      <td colSpan={6} className="py-12 text-center text-sm text-gray-400">
-                        <div className="animate-pulse flex justify-center">
-                          <div className="h-8 w-8 bg-gray-200 rounded-full"></div>
-                        </div>
-                        <p className="mt-4">Loading...</p>
-                      </td>
-                    </tr>
-                  ) : paginatedFines.length > 0 ? (
+                  {(isLoading || !hasFetched.current) ? (
+                    isLoading || !hasFetched.current ? <TableSkeleton rows={8} columns={6} /> : (
+                      <tr>
+                        <td colSpan={6} className="py-12 text-center text-sm text-gray-400 bg-gray-50/50 rounded-lg">
+                          {searchQuery ? 'No fines found matching your search.' : 'No fines found in the system.'}
+                        </td>
+                      </tr>
+                    )
+                  ) : (
+
                     paginatedFines.map((fine: Fine) => {
                       const status = getStatusDisplay(fine.status);
                       const member = membersMap[fine.memberId] || { name: 'Unknown', memberId: fine.memberId };
@@ -481,14 +484,8 @@ export const FinePayments = () => {
                       </tr>
                     );
                   })
-                ) : (
-                  <tr>
-                    <td colSpan={5} className="py-12 text-center text-sm text-gray-400 bg-gray-50/50 rounded-lg">
-                      {searchQuery ? 'No fines found.' : 'Search for a member to view fines.'}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
+                  )}
+                </tbody>
             </table>
           </div>
           {!isLoading && !error && (

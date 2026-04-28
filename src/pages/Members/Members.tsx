@@ -12,7 +12,9 @@ import EditMember from "../../components/members/EditMember";
 import DeleteMemberModal from "../../components/members/DeleteMember";
 import toast from "react-hot-toast";
 import Loader from "../../components/shared/Loader";
+import TableSkeleton from "../../components/shared/TableSkeleton";
 import IssueBook from "../../components/IssueBook/IssueBook";
+
 import Pagination from "../../components/shared/Pagination";
 
 const Members = () => {
@@ -26,14 +28,12 @@ const Members = () => {
   const [deleteModal, setDeleteModal] = useState<Member | null>(null);
   const [showIssueBook, setShowIssueBook] = useState(false);
 
-  const lastFetchRef = useRef<{page:number, limit:number}>({page: 0, limit: 0});
+  const hasFetched = useRef(false);
 
   useEffect(() => {
-    const lastFetch = lastFetchRef.current;
-    if (lastFetch.page !== page || lastFetch.limit !== limit) {
-      dispatch(fetchMembers({ page, limit }));
-      lastFetchRef.current = { page, limit };
-    }
+    dispatch(fetchMembers({ page, limit })).finally(() => {
+      hasFetched.current = true;
+    });
   }, [dispatch, page, limit]);
 
   const handlePageChange = (newPage: number) => {
@@ -87,24 +87,26 @@ const Members = () => {
         )}
       </div>
 
-      {isLoading ? (
-        <Loader text="Loading members..." />
-      ) : (
-        <div className="bg-white rounded-xl overflow-x-auto border border-gray-100">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 text-gray-500 uppercase text-xs">
-              <tr>
-                <th className="px-6 py-4 text-left">Member ID</th>
-                <th className="px-6 py-4 text-left">Name</th>
-                <th className="px-6 py-4 text-left">Email</th>
-                <th className="px-6 py-4 text-left">Phone</th>
-                <th className="px-6 py-4 text-left">Active Issues</th>
-                <th className="px-6 py-4 text-left">Joined</th>
-                <th className="px-6 py-4 text-left">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {filtered.map((member) => {
+      <div className="bg-white rounded-xl overflow-x-auto border border-gray-100">
+        <table className="min-w-full text-sm">
+          <thead className="bg-gray-50 text-gray-500 uppercase text-xs">
+            <tr>
+              <th className="px-6 py-4 text-left">Member ID</th>
+              <th className="px-6 py-4 text-left">Name</th>
+              <th className="px-6 py-4 text-left">Email</th>
+              <th className="px-6 py-4 text-left">Phone</th>
+              <th className="px-6 py-4 text-left">Active Issues</th>
+              <th className="px-6 py-4 text-left">Joined</th>
+              <th className="px-6 py-4 text-left">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200">
+            {(isLoading || !hasFetched.current) ? (
+              <TableSkeleton rows={8} columns={7} />
+            ) : (
+              <>
+                {filtered.map((member) => {
+
                 const activeCount = member.currentlyBorrowed ?? member.booksHeld ?? 0;
                 const joinedDate = member.membershipDate || member.createdAt;
 
@@ -154,16 +156,26 @@ const Members = () => {
                     </td>
                   </tr>
                 );
-              })}
-              {filtered.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
-                    No members found
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                })}
+                {!isLoading && hasFetched.current && members.length > 0 && filtered.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
+                      No members matching your search found
+                    </td>
+                  </tr>
+                )}
+                {!isLoading && hasFetched.current && members.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
+                      No members found in the system
+                    </td>
+                  </tr>
+                )}
+              </>
+            )}
+          </tbody>
+        </table>
+        {!isLoading && (
           <Pagination
             currentPage={page}
             totalPages={totalPages}
@@ -171,8 +183,9 @@ const Members = () => {
             totalEntries={total}
             limit={limit}
           />
-        </div>
-      )}
+        )}
+      </div>
+
       {viewMember && (
         <ViewMemberModal
           member={viewMember}

@@ -40,10 +40,31 @@ const OverdueBooks = () => {
           <p style={{ ...FONTS.model.subheader }}>Overdue Books</p>
         </div>
         <div className="space-y-4 h-[400px] overflow-y-auto pr-1">
-          {isLoading && overdueBooksList.length === 0 && (
-            <p className="text-gray-500 text-center py-4 italic">Loading overdue books...</p>
+          {(isLoading || overdueBooks === null) && (
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex flex-col gap-3 rounded-lg border border-red-100 bg-red-50/30 p-4 sm:flex-row sm:items-center sm:justify-between animate-pulse">
+                  <div className="space-y-2">
+                    <div className="h-4 w-56 bg-red-100 rounded"></div>
+                    <div className="flex gap-3">
+                      <div className="h-3 w-20 bg-red-50 rounded"></div>
+                      <div className="h-3 w-36 bg-red-50 rounded"></div>
+                    </div>
+                    <div className="flex gap-2 mt-1">
+                      <div className="h-3 w-16 bg-red-50 rounded"></div>
+                      <div className="h-3 w-4 bg-red-50 rounded"></div>
+                      <div className="h-3 w-24 bg-red-50 rounded"></div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="h-7 w-16 bg-red-200 rounded-xl"></div>
+                    <div className="h-9 w-9 bg-red-100 rounded-md"></div>
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
-          {!isLoading && overdueBooksList.length === 0 && (
+          {!isLoading && overdueBooks !== null && overdueBooksList.length === 0 && (
             <p className="text-gray-500 text-center py-4">No overdue books found</p>
           )}
           {overdueBooksList.slice(0, 5).map((issue, index) => {

@@ -167,10 +167,54 @@ export const Pending = () => {
     </div> */}
       </div>
       <div className="flex flex-col gap-4 max-h-[500px] overflow-y-auto pr-1">
-        {isLoading && groupedUsers.length === 0 && (
-          <p className="text-gray-500 text-center py-4 italic">Loading pending requests...</p>
+        {(isLoading || pendingRequests === null) && (
+          <div className="space-y-6">
+            {[1, 2].map((i) => (
+              <div key={i} className="rounded-lg border border-gray-100 bg-[#FAF5FF]/30 p-4 shadow-sm animate-pulse">
+                <div className="flex gap-3 mb-6">
+                  <div className="h-12 w-12 shrink-0 rounded-full bg-purple-100"></div>
+                  <div className="flex-1 space-y-3">
+                    <div className="flex justify-between items-start">
+                      <div className="h-5 w-40 bg-purple-100 rounded"></div>
+                      <div className="flex gap-2">
+                        <div className="h-5 w-20 bg-purple-50 rounded-md"></div>
+                        <div className="h-5 w-20 bg-purple-50 rounded-md"></div>
+                      </div>
+                    </div>
+                    <div className="flex gap-4">
+                      <div className="h-3 w-32 bg-purple-50 rounded"></div>
+                      <div className="h-3 w-24 bg-purple-50 rounded"></div>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="h-3 w-48 bg-purple-50 rounded"></div>
+                      <div className="h-3 w-56 bg-purple-50 rounded"></div>
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-3 border-t border-purple-100 pt-4">
+                  <div className="h-4 w-32 bg-purple-100 rounded mb-4"></div>
+                  {[1, 2].map(j => (
+                    <div key={j} className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-100">
+                       <div className="flex gap-3 items-center">
+                          <div className="h-8 w-8 bg-gray-100 rounded"></div>
+                          <div className="space-y-2">
+                             <div className="h-3 w-40 bg-gray-200 rounded"></div>
+                             <div className="h-2 w-24 bg-gray-100 rounded"></div>
+                          </div>
+                       </div>
+                       <div className="flex gap-2">
+                          <div className="h-8 w-8 bg-gray-100 rounded-lg"></div>
+                          <div className="h-8 w-8 bg-gray-100 rounded-lg"></div>
+                          <div className="h-8 w-8 bg-gray-100 rounded-lg"></div>
+                       </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         )}
-        {!isLoading && groupedUsers.length === 0 && (
+        {!isLoading && pendingRequests !== null && groupedUsers.length === 0 && (
           <p className="text-gray-500 text-center py-4">No pending requests found</p>
         )}
         {groupedUsers.slice(0, 2).map((user: any, index: number) => {

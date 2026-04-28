@@ -11,7 +11,9 @@ import deletei from "../../assets/delete.png";
 import EditNewBookModal from "../../components/books/EditBook";
 import DeleteBookModal from "../../components/books/DeleteModal";
 import Loader from "../../components/shared/Loader";
+import TableSkeleton from "../../components/shared/TableSkeleton";
 import IssueBook from "../../components/IssueBook/IssueBook";
+
 import Pagination from "../../components/shared/Pagination";
 import  { FaStar } from "react-icons/fa";
 import ReviewsModal from "../../components/books/ReviewsModal";
@@ -33,9 +35,12 @@ export default function Books() {
 
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
+  const hasFetched = useRef(false);
 
   useEffect(() => {
-    dispatch(fetchBooks({ page: 1, limit: 1000 }));
+    dispatch(fetchBooks({ page: 1, limit: 1000 })).finally(() => {
+      hasFetched.current = true;
+    });
   }, [dispatch]);
 
   useEffect(() => {
@@ -93,29 +98,30 @@ export default function Books() {
         <AddNewBookModal onClose={() => setShowAddBook(false)} />
       )}
       <div className="overflow-x-auto bg-white rounded-lg border border-gray-200">
-        {isLoading ? (
-          <Loader text="Loading books..." />
-        ) : (
-          <>
-            <table className="min-w-full text-sm text-left">
-              <thead
-                className="bg-[#F9FAFB] text-gray-600 uppercase text-xs"
-                style={{ ...FONTS.table.header }}
-              >
-                <tr>
-                  <th className="px-4 py-3">Book ID</th>
-                  <th className="px-4 py-3">Title</th>
-                  <th className="px-4 py-3">Author</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Rack/Shelf</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-center">Reviews</th>
-                  <th className="px-4 py-3">Actions</th>
-                </tr>
-              </thead>
+        <table className="min-w-full text-sm text-left">
+          <thead
+            className="bg-[#F9FAFB] text-gray-600 uppercase text-xs"
+            style={{ ...FONTS.table.header }}
+          >
+            <tr>
+              <th className="px-4 py-3">Book ID</th>
+              <th className="px-4 py-3">Title</th>
+              <th className="px-4 py-3">Author</th>
+              <th className="px-4 py-3">Category</th>
+              <th className="px-4 py-3">Rack/Shelf</th>
+              <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3 text-center">Reviews</th>
+              <th className="px-4 py-3">Actions</th>
+            </tr>
+          </thead>
 
-              <tbody className="divide-y divide-gray-200">
+          <tbody className="divide-y divide-gray-200">
+            {(isLoading || !hasFetched.current) ? (
+              <TableSkeleton rows={8} columns={8} />
+            ) : (
+              <>
                 {paginatedBooks.map((book) => (
+
                   <tr key={book._id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-4 py-3 text-[#717182]">{book.bookId || book._id}</td>
                     <td
@@ -204,24 +210,34 @@ export default function Books() {
                     </td>
                   </tr>
                 ))}
-                {paginatedBooks.length === 0 && (
+                {!isLoading && hasFetched.current && books.length > 0 && paginatedBooks.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="px-4 py-8 text-center text-gray-500">
-                      No books found
+                    <td colSpan={8} className="px-6 py-8 text-center text-gray-500">
+                      No books matching your search found
                     </td>
                   </tr>
                 )}
-              </tbody>
-            </table>
-            <Pagination
-              currentPage={currentPage}
-              totalPages={Math.ceil(filteredBooks.length / itemsPerPage)}
-              onPageChange={handlePageChange}
-              totalEntries={filteredBooks.length}
-              limit={itemsPerPage}
-            />
-          </>
+                {!isLoading && hasFetched.current && books.length === 0 && (
+                  <tr>
+                    <td colSpan={8} className="px-6 py-8 text-center text-gray-500">
+                      No books found in the system
+                    </td>
+                  </tr>
+                )}
+              </>
+            )}
+          </tbody>
+        </table>
+        {!isLoading && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={Math.ceil(filteredBooks.length / itemsPerPage)}
+            onPageChange={handlePageChange}
+            totalEntries={filteredBooks.length}
+            limit={itemsPerPage}
+          />
         )}
+
       </div>
 
       {showViewModal && selectedBook && (

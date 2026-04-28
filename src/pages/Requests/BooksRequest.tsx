@@ -29,22 +29,20 @@ const BooksRequest = () => {
   const [activeTab, setActiveTab] = useState<'pending' | 'history'>('pending');
 
   const [searchTerm, setSearchTerm] = useState("");
-  const lastFetchRef = useRef<string>("");
+  const hasFetched = useRef(false);
 
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
 
   useEffect(() => {
-    const fetchKey = `all-${activeTab}`;
-    if (lastFetchRef.current !== fetchKey) {
-      lastFetchRef.current = fetchKey;
-      dispatch(fetchAllRequests({ 
-        page: 1, 
-        limit: 1000, 
-        status: activeTab === 'pending' ? 'pending' : 'history' 
-      }));
-      dispatch(fetchPendingRequestsCount());
-    }
+    dispatch(fetchAllRequests({ 
+      page: 1, 
+      limit: 1000, 
+      status: activeTab === 'pending' ? 'pending' : 'history' 
+    })).finally(() => {
+      hasFetched.current = true;
+    });
+    dispatch(fetchPendingRequestsCount());
   }, [dispatch, activeTab]);
 
   useEffect(() => {
@@ -275,13 +273,10 @@ const BooksRequest = () => {
         </div>
       </div>
 
-      {(isLoading || (isLoadingBooks && books.length === 0) || (isLoadingMembers && members.length === 0)) && (
-        <Loader text="Loading requests and data..." className="min-h-[200px]" />
-      )}
-
       {error && <p className="text-center text-red-500 py-8">{error}</p>}
 
-      {!isLoading && !error && (
+      {!error && (
+
         <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm">
           <div className="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-7 bg-gray-50 border-b border-gray-200 px-2 py-3 text-sm font-medium text-gray-700 items-center">
             <p>Request ID</p>
@@ -293,14 +288,37 @@ const BooksRequest = () => {
             <p className="text-center">Actions / Date</p>
           </div>
           <div className="divide-y divide-gray-200 max-h-[600px] overflow-y-auto">
-            {paginatedRequests.map((item: any, index: number) => {
-              const bookDetails = getBookDetails(item);
-              const memberDetails = getMemberDetails(item);
-              const activeIssuesCount = getActiveIssuesCount(item);
-              const requestDate = item.requestDate || item.requestedOn || item.createdAt;
-              const requestId = item.requestId || item._id?.slice(-6) || `REQ${String((currentPage - 1) * itemsPerPage + index + 1).padStart(3, '0')}`;
+            {(isLoading || !hasFetched.current) ? (
+              // Skeleton Rows
+              Array.from({ length: 5 }).map((_, i) => (
+                <div key={`skeleton-${i}`} className="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-7 items-start py-5 px-2 gap-3 animate-pulse">
+                  <div className="h-4 w-16 bg-gray-200 rounded"></div>
+                  <div className="space-y-2">
+                    <div className="h-4 w-32 bg-gray-200 rounded"></div>
+                    <div className="h-3 w-24 bg-gray-100 rounded"></div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-4 w-28 bg-gray-200 rounded"></div>
+                    <div className="h-3 w-36 bg-gray-100 rounded"></div>
+                  </div>
+                  <div className="h-5 w-20 bg-gray-200 rounded-md"></div>
+                  <div className="h-4 w-24 bg-gray-100 rounded"></div>
+                  <div className="h-6 w-20 bg-gray-200 rounded-full"></div>
+                  <div className="flex justify-center gap-2">
+                    <div className="h-8 w-8 bg-gray-100 rounded-lg"></div>
+                    <div className="h-8 w-8 bg-gray-100 rounded-lg"></div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              paginatedRequests.map((item: any, index: number) => {
+                const bookDetails = getBookDetails(item);
+                const memberDetails = getMemberDetails(item);
+                const activeIssuesCount = getActiveIssuesCount(item);
+                const requestDate = item.requestDate || item.requestedOn || item.createdAt;
+                const requestId = item.requestId || item._id?.slice(-6) || `REQ${String((currentPage - 1) * itemsPerPage + index + 1).padStart(3, '0')}`;
 
-              return (
+                return (
                   <div
                     key={`${item._id || 'req'}-${index}`}
                     className="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-7 items-start py-5 px-2 text-sm gap-3 hover:bg-gray-50 transition-colors"
@@ -438,10 +456,11 @@ const BooksRequest = () => {
                         </div>
                       )}
                     </div>
-                </div>
-              );
-            })}
-            {paginatedRequests.length === 0 && (
+                  </div>
+                );
+              })
+            )}
+            {!isLoading && hasFetched.current && paginatedRequests.length === 0 && (
               <div className="py-8 text-center text-gray-500">No requests found</div>
             )}
           </div>
