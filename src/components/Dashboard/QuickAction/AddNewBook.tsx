@@ -58,6 +58,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
+      toast.error("Please fill in all required fields marked with *");
       return;
     }
 
