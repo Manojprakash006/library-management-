@@ -121,24 +121,6 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
           </button>
         </div>
         <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="text-sm font-medium">Book ID</label>
-            <input
-              value={formData.bookId}
-              onChange={(e) => handleChange("bookId", e.target.value)}
-              placeholder="Auto-generated if empty"
-              className="mt-1 w-full rounded-lg bg-[#F3F3F5] px-4 py-3 text-sm"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-medium">ISBN</label>
-            <input
-              value={formData.isbn}
-              onChange={(e) => handleChange("isbn", e.target.value)}
-              placeholder="Enter ISBN"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
-          </div>
           <div className="md:col-span-2">
             <label className="text-sm font-medium">
               Book Title <span className="text-red-500">*</span>
@@ -162,11 +144,21 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               value={formData.author}
               onChange={(e) => handleChange("author", e.target.value)}
               placeholder="Enter author name"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500/20 outline-none transition-all"
             />
             {errors.author && (
               <p className="text-red-500 text-xs mt-1">{errors.author}</p>
             )}
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">ISBN</label>
+            <input
+              value={formData.isbn}
+              onChange={(e) => handleChange("isbn", e.target.value)}
+              placeholder="Enter ISBN (optional)"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500/20 outline-none transition-all"
+            />
           </div>
 
           <div>
