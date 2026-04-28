@@ -662,12 +662,6 @@ export const FinePayments = () => {
                             )}
                           </div>
                         </div>
-                        <button 
-                          onClick={() => setCreateMemberId('')}
-                          className="text-blue-400 hover:text-blue-600 p-1"
-                        >
-                          <X size={14} />
-                        </button>
                       </div>
                     ) : (
                       <div className="relative">
