@@ -1,8 +1,7 @@
+import { useState, useEffect } from "react";
+import { Clock, Eye } from "lucide-react";
 import { FONTS } from "../../uiconstants/constants";
-import clock from "../../assets/blueclock.png";
-import view from "../../assets/login/view.png";
 import RescentIssueview from "./QuickAction/Issuebook";
-import { useState, useEffect, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
 import { fetchRecentBooks } from "../../store/slices/dashboardSlice";
@@ -36,7 +35,7 @@ const RecentIssues = () => {
     <>
       <div className="rounded-xl bg-white p-4 border-[#0000001A] border">
         <div className="mb-4 flex items-center gap-2">
-          <img src={clock} alt="clock" className="h-5 w-5" />
+          <Clock className="h-5 w-5 text-blue-600" />
           <p style={{ ...FONTS.model.subheader }}>Recent Issues</p>
         </div>
 
@@ -101,7 +100,7 @@ const RecentIssues = () => {
                   onClick={() => handleViewClick(issue)}
                   className="rounded-lg p-2 hover:bg-gray-100 border-[#0000001A] border bg-white"
                 >
-                  <img src={view} alt="view" className="h-5 w-5" />
+                  <Eye className="h-5 w-5 text-gray-600" />
                 </button>
               </div>
             </div>

@@ -11,8 +11,7 @@ import RecentIssues from "../../components/Dashboard/RecentIssues";
 import OverdueBooks from "../../components/Dashboard/OverdueBooks";
 import QuickActions from "../../components/Dashboard/QuickActions";
 import { Pending } from "../../components/Dashboard/Pending";
-import IssueBook from "../../components/IssueBook/IssueBook";
-import add from "../../assets/add.png";
+import { Plus } from "lucide-react";
 
 const OverView = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -35,7 +34,7 @@ const OverView = () => {
             className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
             style={{ ...FONTS.model.subheader, background: COLORS.primary }}
           >
-            <img src={add} alt="add" className="h-4 w-4" />
+            <Plus className="h-4 w-4" />
             Issue Book
           </button>
         </div>

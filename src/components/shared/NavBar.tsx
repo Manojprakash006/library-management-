@@ -1,27 +1,29 @@
 import { NavLink } from "react-router-dom";
-import { Banknote } from "lucide-react";
-import overview from "../../assets/navbar/overview.png";
-import books from "../../assets/navbar/books.png";
-import member from "../../assets/navbar/members.png";
-import staff from "../../assets/navbar/staff.png";
-import issued from "../../assets/navbar/issued.png";
-import requests from "../../assets/navbar/requests.png";
-import racks from "../../assets/navbar/racks.png";
-import reports from "../../assets/navbar/reports.png";
-import system from "../../assets/navbar/system.png";
+import { 
+  LayoutDashboard, 
+  Book, 
+  Users, 
+  UserCog, 
+  ClipboardList, 
+  Send, 
+  Grid, 
+  FileBarChart, 
+  Settings,
+  Banknote
+} from "lucide-react";
 import { FONTS } from "../../uiconstants/constants";
 
 const navItems = [
-  { name: "Overview", path: "/", icon: overview },
-  { name: "Books", path: "/books", icon: books },
-  { name: "Members", path: "/members", icon: member },
-  { name: "Staff", path: "/staff", icon: staff },
-  { name: "Issued", path: "/issued", icon: issued },
-  { name: "Requests", path: "/requests", icon: requests },
-  { name: "Racks", path: "/racks", icon: racks },
-  { name: "Reports", path: "/reports", icon: reports },
+  { name: "Overview", path: "/", icon: LayoutDashboard },
+  { name: "Books", path: "/books", icon: Book },
+  { name: "Members", path: "/members", icon: Users },
+  { name: "Staff", path: "/staff", icon: UserCog },
+  { name: "Issued", path: "/issued", icon: ClipboardList },
+  { name: "Requests", path: "/requests", icon: Send },
+  { name: "Racks", path: "/racks", icon: Grid },
+  { name: "Reports", path: "/reports", icon: FileBarChart },
   { name: "Payments", path: "/payments", icon: Banknote },
-  { name: "System", path: "/system", icon: system },
+  { name: "System", path: "/system", icon: Settings },
 ];
 
 const NavBar = () => {
@@ -44,15 +46,7 @@ const NavBar = () => {
               >
                 <div className="flex items-center gap-2.5">
                   <div className="w-5 h-5 flex items-center justify-center">
-                    {typeof item.icon === 'string' ? (
-                      <img
-                        src={item.icon}
-                        alt={item.name}
-                        className="w-full h-full object-contain"
-                      />
-                    ) : (
-                      <item.icon className="w-5 h-5" strokeWidth={2.5} />
-                    )}
+                    <item.icon className="w-5 h-5" strokeWidth={2.5} />
                   </div>
                   <span 
                     className="text-[14px] whitespace-nowrap hidden sm:block"

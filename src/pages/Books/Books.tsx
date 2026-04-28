@@ -10,12 +10,12 @@ import edit from "../../assets/edit.png";
 import deletei from "../../assets/delete.png";
 import EditNewBookModal from "../../components/books/EditBook";
 import DeleteBookModal from "../../components/books/DeleteModal";
-import Loader from "../../components/shared/Loader";
+// import Loader from "../../components/shared/Loader";
 import TableSkeleton from "../../components/shared/TableSkeleton";
 import IssueBook from "../../components/IssueBook/IssueBook";
 
 import Pagination from "../../components/shared/Pagination";
-import  { FaStar } from "react-icons/fa";
+// import  { FaStar } from "react-icons/fa";
 import ReviewsModal from "../../components/books/ReviewsModal";
 
 // ... (Book type remains same)

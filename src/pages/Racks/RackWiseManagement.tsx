@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FONTS } from "../../uiconstants/constants";
-import location from "../../assets/locationblack.png";
+import { MapPin } from "lucide-react";
 import RackDetails from "../../components/rack/Rackdetail";
 import type { AppDispatch, RootState } from "../../store/store";
 import { fetchRacks } from "../../store/slices/racksSlice";
@@ -83,7 +83,7 @@ const RackWiseBookManagement = () => {
             >
               <div className="flex justify-between items-center bg-blue-50 p-3 rounded-lg mb-4">
                 <div className="flex items-center gap-2">
-                  <img src={location} alt="location" className="w-5 h-5" />
+                  <MapPin className="w-5 h-5 text-blue-600" />
                   <div>
                     <p className="font-semibold">{rack.rackNumber || rack.rack || `Rack ${index + 1}`}</p>
                     <p className="text-sm text-gray-500">{rack.location || 'Main Hall'}</p>

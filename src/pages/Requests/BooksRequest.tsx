@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import view from "../../assets/login/view.png";
-import accept from "../../assets/accept.png";
-import reject from "../../assets/reject.png";
+import { Eye, Check, X } from "lucide-react";
 import { FONTS } from "../../uiconstants/constants";
 import Pendingbook from "../../components/request/Pendingbook";
 import ApproveBook from "../../components/Dashboard/QuickAction/Approverequest";
@@ -387,26 +385,28 @@ const BooksRequest = () => {
                     <div className="flex justify-start md:justify-center gap-2">
                       {item.status?.toLowerCase() === "pending" && (
                         <>
-                          <button className="rounded-lg border p-2 hover:bg-gray-100 transition-colors" onClick={() => handleViewPending(item._id)}>
-                            <img
-                              src={view}
-                              alt="view"
-                              className="h-4 w-4"
-                            />
+                          <button 
+                            className="rounded-lg border border-gray-200 p-2 hover:bg-gray-100 text-gray-600 transition-colors" 
+                            onClick={() => handleViewPending(item._id)}
+                            title="View request"
+                          >
+                            <Eye className="h-4 w-4" />
                           </button>
 
                           <button
-                            className="rounded-lg bg-green-500 p-2 hover:bg-green-600 transition-colors"
+                            className="rounded-lg bg-green-500 p-2 hover:bg-green-600 text-white transition-colors shadow-sm"
                             onClick={() => handleOpenApprove(item._id)}
+                            title="Approve request"
                           >
-                            <img src={accept} alt="accept" className="h-4 w-4" />
+                            <Check className="h-4 w-4" />
                           </button>
 
                           <button
-                            className="rounded-lg bg-red-500 p-2 hover:bg-red-600 transition-colors"
+                            className="rounded-lg bg-red-500 p-2 hover:bg-red-600 text-white transition-colors shadow-sm"
                             onClick={() => handleOpenReject(item._id)}
+                            title="Reject request"
                           >
-                            <img src={reject} alt="reject" className="h-4 w-4" />
+                            <X className="h-4 w-4" />
                           </button>
                         </>
                       )}

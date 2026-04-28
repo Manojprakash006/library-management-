@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import clock from "../../assets/clock black.png";
+import { History } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../hooks/redux";
 import { fetchActivityLogs } from "../../features/ActivityLogs/thunks";
 import { setPagination } from "../../store/slices/activityLogsSlice";
@@ -26,7 +26,7 @@ const System = () => {
     <div className="p-4 rounded-md">
       {/* Header with clock icon */}
       <div className="flex items-center gap-2 mb-4 text-[#2B3674]" style={{ fontFamily: 'DM Sans, sans-serif' }}>
-        <img src={clock} alt="clock" className="w-4 h-4" />
+        <History className="w-5 h-5" />
         <h1 className="font-bold text-lg">Recent Activity Log (History)</h1>
       </div>
 

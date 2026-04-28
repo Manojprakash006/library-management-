@@ -11,7 +11,7 @@ import Pagination from "../../components/shared/Pagination";
 
 import IssueBook from "../../components/IssueBook/IssueBook";
 import ReturnBook from "../../components/ReturnBook/ReturnBook";
-import accept from "../../assets/accept.png";
+import { CheckCircle } from "lucide-react";
 
 const IssuedBooks: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -322,8 +322,9 @@ const IssuedBooks: React.FC = () => {
                             {!issue.returnDate && issue.status !== "Returned" && (
                               <div className="flex flex-col items-center gap-1">
                                 <div
-                                  className="bg-green-500 text-white px-3 py-1 rounded text-xs flex gap-2 disabled:opacity-50">
-                                  <img src={accept} alt="" className="w-4 h-4" />
+                                  className="bg-green-500 text-white px-3 py-1 rounded text-xs flex items-center gap-2 disabled:opacity-50 shadow-sm"
+                                >
+                                  <CheckCircle className="w-3.5 h-3.5" />
                                   Book Issued
                                 </div>
                                 <span className="text-[10px] text-gray-400">ID: {issue._id?.slice(-6)}</span>

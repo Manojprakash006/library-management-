@@ -1,7 +1,6 @@
 import NavBar from "../components/shared/NavBar";
 import { FONTS, GRADIENTS } from "../uiconstants/constants";
-import dash from "../assets/Admin icon.png";
-import users from "../assets/users.png";
+import { LayoutDashboard, User } from "lucide-react";
 import { Link, Outlet, useNavigate } from "react-router-dom";
 import Cards from "../components/Cards/Cards";
 import { Bell, LogOut } from "lucide-react";
@@ -68,7 +67,7 @@ const ProfileButton = () => {
       to="/profile"
       className="flex items-center gap-2 bg-white/20 px-3 sm:px-4 py-2 rounded-lg text-white hover:bg-white/30 transition"
     >
-      <img src={users} alt="Profile" className="h-4 w-4 invert brightness-0" />
+      <User className="h-4 w-4" />
       <span className="text-xs sm:text-sm hidden sm:inline">Profile</span>
     </Link>
   );
@@ -131,7 +130,7 @@ const MainLayout = () => {
         >
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="bg-white/20 h-10 w-10 sm:h-14 sm:w-14 rounded-xl flex items-center justify-center shrink-0">
-              <img src={dash} alt="Dashboard" className="h-5 w-5 sm:h-7 sm:w-7" />
+               <LayoutDashboard className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
             </div>
 
             <div>

@@ -1,9 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import date from "../../assets/dateblack.png";
-import overdue from "../../assets/overdueblack.png";
-import location from "../../assets/locationblack.png";
-import users from "../../assets/usersblack.png";
+import { Calendar, AlertTriangle, MapPin, Users } from "lucide-react";
 import { FONTS } from "../../uiconstants/constants";
 import type { AppDispatch, RootState } from "../../store/store";
 import {
@@ -68,7 +65,7 @@ const Reports = () => {
             {/* Daily Issue & Return Report */}
             <div className="bg-white rounded-xl shadow-sm p-5">
               <div className="flex items-center gap-2 mb-4">
-                <img src={date} alt="" className="w-5 h-5" />
+                <Calendar className="w-5 h-5 text-blue-600" />
                 <h2 className="font-semibold text-gray-700">
                   Daily Issue & Return Report
                 </h2>
@@ -111,7 +108,7 @@ const Reports = () => {
             {/* Overdue Report */}
             <div className="bg-white rounded-xl shadow-sm p-5">
               <div className="flex items-center gap-2 mb-4">
-                <img src={overdue} alt="" className="w-5 h-5" />
+                <AlertTriangle className="w-5 h-5 text-red-600" />
                 <h2 className="font-semibold text-gray-700">Overdue Report</h2>
               </div>
 
@@ -153,7 +150,7 @@ const Reports = () => {
             {/* Rack-wise Inventory Report */}
             <div className="bg-white rounded-xl shadow-sm p-5">
               <div className="flex items-center gap-2 mb-4">
-                <img src={location} alt="" className="w-5 h-5" />
+                <MapPin className="w-5 h-5 text-blue-600" />
                 <h2 className="font-semibold text-gray-700">
                   Rack-wise Inventory Report
                 </h2>
@@ -207,7 +204,7 @@ const Reports = () => {
             {/* Member Activity Report */}
             <div className="bg-white rounded-xl shadow-sm p-5">
               <div className="flex items-center gap-2 mb-4">
-                <img src={users} alt="" className="w-5 h-5" />
+                <Users className="w-5 h-5 text-green-600" />
                 <h2 className="font-semibold text-gray-700">
                   Member Activity Report
                 </h2>

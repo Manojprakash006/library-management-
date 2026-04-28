@@ -4,9 +4,7 @@ import type { RootState, AppDispatch } from "../../store/store";
 import { fetchMembers, removeMember, setPagination } from "../../store/slices/membersSlice";
 import ViewMemberModal from "../../components/members/ViewMember";
 import type { Member } from "../../types/Types";
-import view from "../../assets/view.png";
-import edit from "../../assets/edit.png";
-import deletei from "../../assets/delete.png";
+import { Eye, Edit2, Trash2 } from "lucide-react";
 import AddNewMemberModal from "../../components/Dashboard/QuickAction/AddNewMember";
 import EditMember from "../../components/members/EditMember";
 import DeleteMemberModal from "../../components/members/DeleteMember";
@@ -131,29 +129,31 @@ const Members = () => {
                     <td className="px-6 py-4 text-gray-500">
                       {joinedDate ? new Date(joinedDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="flex gap-2">
-                        <button
-                          className="p-2 rounded-lg border border-[#0000001A] hover:bg-gray-50"
-                          onClick={() => setViewMember(member)}
-                          title="View member"
-                        >
-                          <img src={view} alt="" className="h-4 w-4" />
-                        </button>
-                        <button
-                          className="p-2 border border-[#0000001A] rounded-lg hover:bg-gray-50"
-                          onClick={() => setEditMember(member)}
-                        >
-                          <img src={edit} alt="" className="h-4 w-4" />
-                        </button>
-                        <button
-                          className="p-2 border border-[#0000001A] rounded-lg hover:bg-gray-50"
-                          onClick={() => setDeleteModal(member)}
-                        >
-                          <img src={deletei} alt="" className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </td>
+                      <td className="px-6 py-4">
+                        <div className="flex gap-2">
+                          <button
+                            className="p-2 rounded-lg border border-[#0000001A] hover:bg-gray-50 text-gray-600"
+                            onClick={() => setViewMember(member)}
+                            title="View member"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </button>
+                          <button
+                            className="p-2 border border-[#0000001A] rounded-lg hover:bg-gray-50 text-gray-600"
+                            onClick={() => setEditMember(member)}
+                            title="Edit member"
+                          >
+                            <Edit2 className="h-4 w-4" />
+                          </button>
+                          <button
+                            className="p-2 border border-[#0000001A] rounded-lg hover:bg-gray-50 text-red-600"
+                            onClick={() => setDeleteModal(member)}
+                            title="Delete member"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
                   </tr>
                 );
                 })}
