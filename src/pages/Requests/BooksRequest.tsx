@@ -32,6 +32,9 @@ const BooksRequest = () => {
   const [itemsPerPage] = useState(10);
 
   useEffect(() => {
+
+    let interval: ReturnType<typeof setInterval>;
+
     const loadData = async () => {
       const promises = [
         dispatch(fetchAllRequests({ 
@@ -53,6 +56,11 @@ const BooksRequest = () => {
       setHasFetched(true);
     };
     loadData();
+
+    interval = setInterval(() => {
+      loadData();
+    }, 5000);
+    return () => clearInterval(interval);
   }, [dispatch, activeTab]);
 
   useEffect(() => {
