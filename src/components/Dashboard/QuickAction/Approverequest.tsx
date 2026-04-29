@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../../store/store";
-import { approveBookRequest, fetchAllRequests } from "../../../store/slices/requestsSlice";
+import { approveBookRequest, fetchPendingRequestsCount } from "../../../store/slices/requestsSlice";
 import image from "../../../assets/login/Book Icon.jpg"
 import accept from "../../../assets/accept.png"
 import SuccessModal from "./Approvesucess";
@@ -65,7 +65,7 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
     try {
       await dispatch(approveBookRequest(requestId)).unwrap();
       toast.success("Request approved successfully!");
-      dispatch(fetchAllRequests());
+      dispatch(fetchPendingRequestsCount());
       setShowSuccess(true);
       setTimeout(() => {
         onClose();

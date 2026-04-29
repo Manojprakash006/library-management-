@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import bookIcon from "../../../assets/booksss.png";
 import reject from "../../../assets/reject.png"
 import type { AppDispatch, RootState } from "../../../store/store";
-import { rejectBookRequest, fetchAllRequests } from "../../../store/slices/requestsSlice";
+import { rejectBookRequest, fetchPendingRequestsCount } from "../../../store/slices/requestsSlice";
 import toast from "react-hot-toast";
 
 type Props = {
@@ -72,7 +72,7 @@ const DeclineRentalRequest: React.FC<Props> = ({ onClose, request = {} }) => {
     try {
       await dispatch(rejectBookRequest(requestId)).unwrap();
       toast.success("Request rejected successfully!");
-      dispatch(fetchAllRequests());
+      dispatch(fetchPendingRequestsCount());
       onClose();
     } catch (error) {
       console.error("Failed to reject request:", error);
