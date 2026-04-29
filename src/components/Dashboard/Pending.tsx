@@ -1,19 +1,12 @@
-import { useState, useEffect, useRef, useMemo } from "react";
-
+import { useState, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
-import { fetchPendingRequests } from "../../store/slices/dashboardSlice";
-import { fetchBooks } from "../../store/slices/booksSlice";
-import { fetchMembers } from "../../store/slices/membersSlice";
-
 import pendingIcon from "../../assets/Admin icon.png";
 import bookk from "../../assets/open book.png";
-// import users from "../../assets/users.png";
 import view from "../../assets/login/view.png";
 import accept from "../../assets/accept.png"
 import reject from "../../assets/reject.png"
 import booksIcon from "../../assets/books.png"
-import edit from "../../assets/edit.png"
 import location from "../../assets/location.png"
 import Editmember from "./QuickAction/Editmember";
 import { FONTS } from '../../uiconstants/constants';
@@ -22,14 +15,7 @@ import Pendingbook from "../request/Pendingbook";
 import ApproveBookRequest from "../../components/Dashboard/QuickAction/Approverequest";
 import DeclineRentalRequest from "./QuickAction/Rejectbook";
 
-
-// const filters = [
-//   { id: 1, label: "By Request", icon: bookk },
-//   { id: 2, label: "By Member", icon: users },
-// ];
-
 export const Pending = () => {
-  const [activeFilter, setActiveFilter] = useState<number>(2);
   const [selectedMember, setSelectedMember] = useState<any>(null);
   const [viewMember, setViewMember] = useState<any | null>(null);
   const [showApproveBookRequest, setApproveBookRequest] = useState<any | null>(null);
@@ -40,12 +26,10 @@ export const Pending = () => {
   const [showPendingbook, setshowPendingbook] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
 
-  const dispatch = useDispatch<AppDispatch>();
   const { pendingRequests, isLoading } = useSelector((state: RootState) => state.dashboard);
   const { books, isLoading: isLoadingBooks } = useSelector((state: RootState) => state.books);
   const { members, isLoading: isLoadingMembers } = useSelector((state: RootState) => state.members);
 
-  // Create lookup maps
   const booksMap = useMemo(() => {
     const map: Record<string, any> = {};
     books?.forEach((b: any) => { map[b._id] = b; });
@@ -58,7 +42,6 @@ export const Pending = () => {
     return map;
   }, [members]);
 
-  // Safe date formatter
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return 'Unknown';
     try {
@@ -71,28 +54,14 @@ export const Pending = () => {
   };
 
 
-  useEffect(() => {
-    if (!pendingRequests) {
-      dispatch(fetchPendingRequests());
-    }
-    if (!books || books.length === 0) {
-      dispatch(fetchBooks({ page: 1, limit: 1000 }));
-    }
-    if (!members || members.length === 0) {
-      dispatch(fetchMembers({ page: 1, limit: 1000 }));
-    }
-  }, [dispatch, pendingRequests]);
-
   const pendingRequestsList = [...(pendingRequests || [])].sort((a: any, b: any) => {
     const dateA = new Date(a.requestDate || a.createdAt || 0).getTime();
     const dateB = new Date(b.requestDate || b.createdAt || 0).getTime();
     return dateB - dateA;
   });
 
-  // Transform flat list of requests into grouped by member structure
   const groupedByMember = pendingRequestsList.reduce((acc: any, request: any) => {
     const memberId = request?.member?._id || request?.memberId;
-    // Look up member from membersMap
     const memberData = typeof memberId === 'string' ? membersMap[memberId] : null;
     if (!acc[memberId]) {
       acc[memberId] = {
@@ -114,7 +83,6 @@ export const Pending = () => {
       };
     }
     acc[memberId].requests += 1;
-    // Look up book from booksMap
     const bookId = request?.book?._id || request?.bookId;
     const bookData = typeof bookId === 'string' ? booksMap[bookId] : null;
     acc[memberId].books.push({
@@ -143,31 +111,9 @@ export const Pending = () => {
           <img src={pendingIcon} alt="" className="h-5 w-5" />
           <p style={{ ...FONTS.model.subheader }}>Pending Requests ({totalRequests})</p>
         </div>
-        {/* <div className="inline-flex rounded-full bg-gray-100 p-1">
-      {filters.map((filter) => {
-        const isActive = activeFilter === filter.id;
-        return (
-          <button
-            key={filter.id}
-            onClick={() => setActiveFilter(filter.id)}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium transition-all
-              ${
-                isActive
-                  ? "bg-black text-white shadow"
-                  : "text-gray-600 hover:text-gray-900" }`}>
-            <img
-              src={filter.icon}
-              alt=""
-              className={`h-4 w-4 ${
-                isActive ? "invert" : "opacity-70" }`}/>
-            {filter.label}
-          </button>
-        );
-      })}
-    </div> */}
       </div>
-      <div className="flex flex-col gap-4 max-h-[500px] overflow-y-auto pr-1">
-        {(isLoading && pendingRequests === null) && (
+      <div className="flex flex-col gap-4 max-h-125 overflow-y-auto pr-1 custom-scrollbar">
+        {((isLoading || isLoadingBooks || isLoadingMembers) && pendingRequests === null) && (
           <div className="space-y-6">
             {[1, 2].map((i) => (
               <div key={i} className="rounded-lg border border-gray-100 bg-[#FAF5FF]/30 p-4 shadow-sm animate-pulse">

@@ -101,30 +101,24 @@ const MainLayout = () => {
   const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
-    // Connect to WebSocket
     socketService.connect();
 
-    // Listen for real-time notifications
     socketService.on('newNotification', (notification) => {
       dispatch(addNotification(notification));
       toast.success(notification.message || "New notification received!");
     });
 
-    // Listen for unread count updates
     socketService.on('unreadCount', (count) => {
       dispatch(setUnreadCount(count));
     });
 
     return () => {
-      // socketService.disconnect(); 
-      // Keep connection alive while in layout, or clean up if needed
     };
   }, [dispatch]);
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      {/* Fixed Top Section with Glassmorphism */}
-<div className="fixed top-0 left-0 right-0 z-[40] bg-white shadow-md"> 
+<div className="fixed top-0 left-0 right-0 z-40 bg-white shadow-md"> 
           <div
           style={{ ...FONTS.header, background: GRADIENTS.primary }}
           className="flex flex-col gap-4 sm:flex-row sm:items-center justify-between px-4 sm:px-8 py-4 sm:py-6 scrollbar-hide"
@@ -151,15 +145,7 @@ const MainLayout = () => {
         </div>
         <NavBar />
       </div>
-
-      {/* Content Area with Spacer */}
-      {/* 
-          Approx heights: 
-          Header (Desktop): ~104px (py-6 + content)
-          NavBar (Desktop): ~80px (pt-6 + content)
-          Total: ~184px
-      */}
-      <div className="mt-[220px] sm:mt-[200px] md:mt-[180px] lg:mt-[170px] flex-1 pt-4">
+      <div className="mt-55 sm:mt-50 md:mt-45 lg:mt-42.5 flex-1 pt-4">
         <Cards />
         <div className="px-2 sm:px-4 md:ml-3 mt-4 pb-10">
           <Outlet />

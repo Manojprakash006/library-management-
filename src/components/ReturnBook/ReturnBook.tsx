@@ -16,7 +16,6 @@ type ReturnBookProps = {
 const ReturnBook: React.FC<ReturnBookProps> = ({ onClose, currentPage = 1, limit = 10, status = 'active' }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { issues, isLoading } = useSelector((state: RootState) => state.issuedBooks);
-  // Using dashboard slice for books and members to keep everything in sync
   const { books, members } = useSelector((state: RootState) => state.dashboard);
   const [selectedIssue, setSelectedIssue] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -24,7 +23,6 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose, currentPage = 1, limit
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
-    // For selecting a book to return, we fetch many active issues
     dispatch(fetchAllIssues({ limit: 1000, status: 'active' }));
     dispatch(fetchBooks({ limit: 1000 }));
     dispatch(fetchMembers({ limit: 1000 }));
@@ -42,7 +40,6 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose, currentPage = 1, limit
     try {
       await dispatch(returnBookIssue(selectedIssue)).unwrap();
       
-      // CRITICAL: Refresh all related data to prevent stale state issues
       await Promise.all([
         dispatch(fetchAllIssues({ page: currentPage, limit, status })),
         dispatch(fetchBooks({ limit: 1000 })),
@@ -62,7 +59,6 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose, currentPage = 1, limit
     }
   };
 
-  // Filter only active issues (not returned)
   const activeIssues = issues?.filter((issue: any) => !issue.returnDate && issue.status !== "Returned") || [];
 
   const formatDate = (dateString: string) => {
@@ -71,7 +67,6 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose, currentPage = 1, limit
     return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ /g, '-');
   };
 
-  // Create lookup maps for books and members
   const booksMap = React.useMemo(() => {
     const map: Record<string, any> = {};
     books?.forEach((book: any) => { map[book._id] = book; });
@@ -85,19 +80,15 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose, currentPage = 1, limit
   }, [members]);
 
   const getBookTitle = (issue: any) => {
-    // If book is populated object with title
     if (issue.book && typeof issue.book === "object" && issue.book.title) {
       return issue.book.title;
     }
-    // If bookId is populated object with title
     if (issue.bookId && typeof issue.bookId === "object" && issue.bookId.title) {
       return issue.bookId.title;
     }
-    // If book is an ID string, look up in books map
     if (issue.book && typeof issue.book === "string" && booksMap[issue.book]) {
       return booksMap[issue.book].title;
     }
-    // If bookId is an ID string, look up in books map
     if (issue.bookId && typeof issue.bookId === "string" && booksMap[issue.bookId]) {
       return booksMap[issue.bookId].title;
     }
@@ -105,19 +96,15 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose, currentPage = 1, limit
   };
 
   const getMemberName = (issue: any) => {
-    // If member is populated object with name
     if (issue.member && typeof issue.member === "object" && issue.member.name) {
       return issue.member.name;
     }
-    // If memberId is populated object with name
     if (issue.memberId && typeof issue.memberId === "object" && issue.memberId.name) {
       return issue.memberId.name;
     }
-    // If member is an ID string, look up in members map
     if (issue.member && typeof issue.member === "string" && membersMap[issue.member]) {
       return membersMap[issue.member].name;
     }
-    // If memberId is an ID string, look up in members map
     if (issue.memberId && typeof issue.memberId === "string" && membersMap[issue.memberId]) {
       return membersMap[issue.memberId].name;
     }
@@ -181,7 +168,7 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose, currentPage = 1, limit
           ) : filteredIssues.length === 0 ? (
             <p className="text-sm text-gray-500 bg-gray-50 p-4 rounded-lg">No matching books found for "{searchTerm}".</p>
           ) : (
-            <div className="w-full bg-white border border-gray-200 rounded-lg max-h-48 overflow-y-auto">
+            <div className="w-full bg-white border border-gray-200 rounded-lg max-h-48 overflow-y-auto custom-scrollbar">
               {filteredIssues.map((issue: any) => (
                 <div
                   key={issue._id}

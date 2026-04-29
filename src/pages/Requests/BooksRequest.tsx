@@ -9,9 +9,8 @@ import type { AppDispatch, RootState } from "../../store/store";
 import { fetchAllRequests, setPagination, fetchPendingRequestsCount } from "../../store/slices/requestsSlice";
 import { fetchBooks } from "../../store/slices/booksSlice";
 import { fetchMembers } from "../../store/slices/membersSlice";
-import Loader from "../../components/shared/Loader";
 import IssueBook from "../../components/IssueBook/IssueBook";
-import Pagination from "../../components/shared/Pagination"; // Keep import if needed elsewhere or just remove if unused
+import Pagination from "../../components/shared/Pagination"; 
 
 const BooksRequest = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -43,7 +42,6 @@ const BooksRequest = () => {
         dispatch(fetchPendingRequestsCount())
       ];
 
-      // Fetch lookups only if they aren't fully loaded
       if (!books || books.length < 500) {
         promises.push(dispatch(fetchBooks({ page: 1, limit: 1000 })));
       }
@@ -63,7 +61,6 @@ const BooksRequest = () => {
 
 
 
-  // Create lookup maps for books and members
   const booksMap = useMemo(() => {
     const map: Record<string, any> = {};
     books?.forEach((book: any) => {
@@ -98,7 +95,6 @@ const BooksRequest = () => {
 
 
   const getBookDetails = (item: any) => {
-    // 1. Check if 'book' or 'bookId' is already populated object
     const bookObj = item.book || item.bookId;
     if (bookObj && typeof bookObj === 'object' && bookObj.title) {
       return {
@@ -107,7 +103,6 @@ const BooksRequest = () => {
       };
     }
 
-    // 2. Fallback to lookup using ID
     const id = (typeof item?.book === 'string' ? item.book : null) ||
                (typeof item?.bookId === 'string' ? item.bookId : null);
 
@@ -124,10 +119,7 @@ const BooksRequest = () => {
     };
   };
 
-
-
   const getMemberDetails = (item: any) => {
-    // 1. Check if 'item.member' is a populated object
     const memberObj = item.member || item.memberId;
     if (memberObj && typeof memberObj === 'object' && memberObj.name) {
       return {
@@ -138,7 +130,6 @@ const BooksRequest = () => {
       };
     }
 
-    // 2. Fallback to lookup using ID
     const id = (typeof item?.member === 'string' ? item.member : null) ||
                (typeof item?.memberId === 'string' ? item.memberId : null);
 
@@ -160,9 +151,6 @@ const BooksRequest = () => {
     };
   };
 
-
-
-
   const getActiveIssuesCount = (item: any) => {
     if (item.currentlyBorrowed !== undefined) {
       return item.currentlyBorrowed;
@@ -178,13 +166,6 @@ const BooksRequest = () => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ /g, '-');
   };
-
-  const formatTime = (dateString: string) => {
-    if (!dateString) return "-";
-    const date = new Date(dateString);
-    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-  };
-
   const rawRequestsList = [...(requests || [])].sort((a: any, b: any) => {
     const dateA = new Date(a.requestDate || a.createdAt || 0).getTime();
     const dateB = new Date(b.requestDate || b.createdAt || 0).getTime();
@@ -194,14 +175,12 @@ const BooksRequest = () => {
   const requestsList = useMemo(() => {
     let list = [...rawRequestsList];
 
-    // First filter by tab
     if (activeTab === 'pending') {
       list = list.filter((item: any) => item.status?.toLowerCase() === 'pending');
     } else {
       list = list.filter((item: any) => item.status?.toLowerCase() !== 'pending');
     }
 
-    // Then filter by search term
     if (!searchTerm) return list;
     const term = searchTerm.toLowerCase();
     return list.filter((item: any) => {
@@ -291,9 +270,8 @@ const BooksRequest = () => {
             <p>Status</p>
             <p className="text-center">Actions / Date</p>
           </div>
-          <div className="divide-y divide-gray-200 max-h-[600px] overflow-y-auto">
+          <div className="divide-y divide-gray-200 max-h-150 overflow-y-auto custom-scrollbar">
             {((isLoading || !hasFetched) && requests.length === 0) ? (
-              // Skeleton Rows
               Array.from({ length: 5 }).map((_, i) => (
                 <div key={`skeleton-${i}`} className="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-7 items-start py-5 px-2 gap-3 animate-pulse">
                   <div className="h-4 w-16 bg-gray-200 rounded"></div>

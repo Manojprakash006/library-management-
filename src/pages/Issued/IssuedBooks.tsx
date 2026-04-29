@@ -1,11 +1,10 @@
-import React, { useEffect, useState, useRef, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
 import { fetchAllIssues, returnBookIssue, setPagination } from "../../store/slices/issuedBooksSlice";
 import { fetchBooks, fetchMembers, fetchStatCards } from "../../store/slices/dashboardSlice";
-import { COLORS, FONTS } from "../../uiconstants/constants";
+import { FONTS } from "../../uiconstants/constants";
 import toast from "react-hot-toast";
-import Loader from "../../components/shared/Loader";
 import TableSkeleton from "../../components/shared/TableSkeleton";
 import Pagination from "../../components/shared/Pagination";
 
@@ -16,7 +15,6 @@ import { CheckCircle } from "lucide-react";
 const IssuedBooks: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { issues, isLoading: issuesLoading, error: issuesError, total, page, limit, totalPages } = useSelector((state: RootState) => state.issuedBooks);
-  // Using dashboard slice for sync
   const { books, members } = useSelector((state: RootState) => state.dashboard);
   const [issueModal, setIssueModal] = useState(false);
   const [returnModal, setReturnModal] = useState(false);
@@ -33,7 +31,6 @@ const IssuedBooks: React.FC = () => {
   }, [dispatch, page, limit, activeTab]);
 
   useEffect(() => {
-    // Increase limits to ensure lookups are successful
     if (!books || books.length < 500) {
       dispatch(fetchBooks({ page: 1, limit: 1000 }));
     }
@@ -50,7 +47,6 @@ const IssuedBooks: React.FC = () => {
     try {
       await dispatch(returnBookIssue(id)).unwrap();
 
-      // CRITICAL: Refresh all related data to prevent stale state issues
       await Promise.all([
         dispatch(fetchAllIssues({ page, limit, status: activeTab })),
         dispatch(fetchBooks({ page: 1, limit: 1000 })),
@@ -86,7 +82,6 @@ const IssuedBooks: React.FC = () => {
       return { text: "Returned", isOverdue: false };
     }
 
-    // Trust backend daysOverdue if available and status is Overdue
     if (issue.status?.toLowerCase() === "overdue" || (dueDate && now > dueDate)) {
       const days = issue.daysOverdue || Math.ceil((now.getTime() - (dueDate?.getTime() || 0)) / (1000 * 60 * 60 * 24));
       return { text: `Overdue (${days} days)`, isOverdue: true };
@@ -109,11 +104,8 @@ const IssuedBooks: React.FC = () => {
   const activeIssues = booksList.filter(issue => !issue.returnDate && issue.status?.toLowerCase() !== "returned");
   const returnedIssues = booksList.filter(issue => issue.returnDate || issue.status?.toLowerCase() === "returned");
 
-  // Since we're passing status to server, booksList will already be filtered
-  // But we keep client-side filter as an extra safety layer
   const displayedIssues = activeTab === 'active' ? activeIssues : returnedIssues;
 
-  // Create lookup maps for books and members
   const booksMap = React.useMemo(() => {
     const map: Record<string, any> = {};
     books?.forEach((book: any) => {
@@ -130,16 +122,13 @@ const IssuedBooks: React.FC = () => {
     return map;
   }, [members]);
 
-  // Helper to get book title - check both populated object and ID lookup
   const getBookTitle = (issue: any) => {
-    // 1. Check if book object is already populated
     const bookObj = issue.book || issue.bookId;
     if (bookObj && typeof bookObj === "object") {
       if (bookObj.title) return bookObj.title;
       if (bookObj.bookTitle) return bookObj.bookTitle;
     }
 
-    // 2. Fallback to lookup in map using any available ID
     const possibleId = (typeof issue.book === "string" ? issue.book : null) ||
       (typeof issue.bookId === "string" ? issue.bookId : null) ||
       (issue.book?._id) ||
@@ -152,16 +141,13 @@ const IssuedBooks: React.FC = () => {
     return "Unknown Book";
   };
 
-  // Helper to get member name - check both populated object and ID lookup
   const getMemberName = (issue: any) => {
-    // 1. Check if member object is already populated
     const memberObj = issue.member || issue.memberId;
     if (memberObj && typeof memberObj === "object") {
       if (memberObj.name) return memberObj.name;
       if (memberObj.fullName) return memberObj.fullName;
     }
 
-    // 2. Fallback to lookup in map using any available ID
     const possibleId = (typeof issue.member === "string" ? issue.member : null) ||
       (typeof issue.memberId === "string" ? issue.memberId : null) ||
       (issue.member?._id) ||

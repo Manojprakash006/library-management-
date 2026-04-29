@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../../store/store";
 import { approveBookRequest, fetchAllRequests } from "../../../store/slices/requestsSlice";
-import image from "../../../assets/image 1.png"
+import image from "../../../assets/login/Book Icon.jpg"
 import accept from "../../../assets/accept.png"
 import SuccessModal from "./Approvesucess";
 import toast from "react-hot-toast";
@@ -25,10 +25,8 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
   const [isApproving, setIsApproving] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
 
-  // Get books and members from Redux for lookup
   const { books } = useSelector((state: RootState) => state.books);
 
-  // Create lookup maps
   const booksMap = useMemo(() => {
     const map: Record<string, any> = {};
     books?.forEach((b: any) => { map[b._id] = b; });
@@ -36,20 +34,16 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
   }, [books]);
 
 
-  // Get book data - check both populated object and ID lookup
   const getBookData = () => {
-    // 1. Check if 'book' is a populated object
     if (request?.book && typeof request.book === 'object' && request.book.title) {
       return request.book;
     }
 
-    // 2. Check if 'bookId' is a populated object
     const bookIdObj = request?.bookId;
     if (bookIdObj && typeof bookIdObj === 'object' && bookIdObj.title) {
       return bookIdObj;
     }
 
-    // 3. Fallback to lookup using ID
     const id = (typeof request?.book === 'string' ? request.book : null) ||
                (typeof request?.bookId === 'string' ? request.bookId : null);
 
@@ -71,9 +65,7 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
     try {
       await dispatch(approveBookRequest(requestId)).unwrap();
       toast.success("Request approved successfully!");
-      // Refresh requests list from API
       dispatch(fetchAllRequests());
-      // Show success modal briefly then close
       setShowSuccess(true);
       setTimeout(() => {
         onClose();
@@ -104,25 +96,13 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
             <img
               src={image}
               alt="book"
-              className="w-28 h-36 object-contain" />
+              className="w-28 h-36 object-contain rounded-2xl" />
           </div>
           <div className="flex flex-col m-4 gap-2">
             <h3 className="text-lg font-semibold">{book?.title || 'Unknown Title'}</h3>
             <p className="text-gray-500">by {book?.author || 'Unknown'}</p>
             <p className="text-gray-500">Request ID: {requestId || 'N/A'}</p>
           </div>
-        </div>
-        <div className="mt-6">
-          <label className="font-medium text-sm block mb-2">
-            Admin Notes (Optional)
-          </label>
-          <textarea
-            placeholder="Add collection instructions or notes..."
-            className="w-full h-24 p-3  border border-gray-200 rounded-lg"
-            value={adminNotes}
-            onChange={(e) => setAdminNotes(e.target.value)}
-            disabled={isApproving}
-          />
         </div>
         <div className="mt-6 flex justify-end gap-4">
           <button

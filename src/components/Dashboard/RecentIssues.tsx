@@ -12,12 +12,7 @@ const RecentIssues = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { recentBooks, isLoading } = useSelector((state: RootState) => state.dashboard);
   
-  useEffect(() => {
-    if (!recentBooks) {
-      dispatch(fetchRecentBooks());
-    }
-  }, [dispatch, recentBooks]);
-
+  // Data is now fetched by the parent OverView component
   const recentIssues = recentBooks || [];
 
   const handleViewClick = (issue: any) => {
@@ -38,7 +33,7 @@ const RecentIssues = () => {
           <p style={{ ...FONTS.model.subheader }}>Recent Issues</p>
         </div>
 
-        <div className="space-y-4 h-100 overflow-y-auto pr-1 ">
+        <div className="space-y-4 h-100 overflow-y-auto pr-1 custom-scrollbar">
           {(isLoading && recentBooks === null) && (
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (

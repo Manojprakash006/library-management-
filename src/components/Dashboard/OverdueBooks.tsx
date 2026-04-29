@@ -12,12 +12,7 @@ const OverdueBooks = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { overdueBooks, isLoading } = useSelector((state: RootState) => state.dashboard);
   
-  useEffect(() => {
-    if (!overdueBooks) {
-      dispatch(fetchOverdueBooks());
-    }
-  }, [dispatch, overdueBooks]);
-
+  // Data is now fetched by the parent OverView component
   const overdueBooksList = overdueBooks || [];
 
   const handleViewClick = (issue: any) => {

@@ -20,10 +20,6 @@ html {
   scrollbar-width: none;
 }
 
-.custom-scrollbar {
-  scrollbar-width: thin;
-}
-
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
 }
