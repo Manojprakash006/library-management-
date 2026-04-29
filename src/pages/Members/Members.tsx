@@ -26,12 +26,14 @@ const Members = () => {
   const [deleteModal, setDeleteModal] = useState<Member | null>(null);
   const [showIssueBook, setShowIssueBook] = useState(false);
 
-  const hasFetched = useRef(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   useEffect(() => {
-    dispatch(fetchMembers({ page, limit })).finally(() => {
-      hasFetched.current = true;
-    });
+    const loadData = async () => {
+      await dispatch(fetchMembers({ page, limit }));
+      setHasFetched(true);
+    };
+    loadData();
   }, [dispatch, page, limit]);
 
   const handlePageChange = (newPage: number) => {
@@ -99,7 +101,7 @@ const Members = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {(isLoading || !hasFetched.current) ? (
+            {(isLoading && members.length === 0) ? (
               <TableSkeleton rows={8} columns={7} />
             ) : (
               <>
@@ -157,14 +159,14 @@ const Members = () => {
                   </tr>
                 );
                 })}
-                {!isLoading && hasFetched.current && members.length > 0 && filtered.length === 0 && (
+                {!isLoading && hasFetched && members.length > 0 && filtered.length === 0 && (
                   <tr>
                     <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
                       No members matching your search found
                     </td>
                   </tr>
                 )}
-                {!isLoading && hasFetched.current && members.length === 0 && (
+                {!isLoading && hasFetched && members.length === 0 && (
                   <tr>
                     <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
                       No members found in the system
