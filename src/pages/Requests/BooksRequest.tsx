@@ -27,19 +27,21 @@ const BooksRequest = () => {
   const [activeTab, setActiveTab] = useState<'pending' | 'history'>('pending');
 
   const [searchTerm, setSearchTerm] = useState("");
-  const hasFetched = useRef(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
 
   useEffect(() => {
-    dispatch(fetchAllRequests({ 
-      page: 1, 
-      limit: 1000, 
-      status: activeTab === 'pending' ? 'pending' : 'history' 
-    })).finally(() => {
-      hasFetched.current = true;
-    });
+    const loadData = async () => {
+      await dispatch(fetchAllRequests({ 
+        page: 1, 
+        limit: 1000, 
+        status: activeTab === 'pending' ? 'pending' : 'history' 
+      }));
+      setHasFetched(true);
+    };
+    loadData();
     dispatch(fetchPendingRequestsCount());
   }, [dispatch, activeTab]);
 
@@ -286,7 +288,7 @@ const BooksRequest = () => {
             <p className="text-center">Actions / Date</p>
           </div>
           <div className="divide-y divide-gray-200 max-h-[600px] overflow-y-auto">
-            {(isLoading || !hasFetched.current) ? (
+            {(isLoading && requests.length === 0) ? (
               // Skeleton Rows
               Array.from({ length: 5 }).map((_, i) => (
                 <div key={`skeleton-${i}`} className="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-7 items-start py-5 px-2 gap-3 animate-pulse">
@@ -460,7 +462,7 @@ const BooksRequest = () => {
                 );
               })
             )}
-            {!isLoading && hasFetched.current && paginatedRequests.length === 0 && (
+            {!isLoading && hasFetched && requestsList.length === 0 && (
               <div className="py-8 text-center text-gray-500">No requests found</div>
             )}
           </div>
