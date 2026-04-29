@@ -25,6 +25,7 @@ import profileReducer from './slices/profileSlice';
 import notificationsReducer from './slices/notificationsSlice';
 import paymentsReducer from './slices/paymentsSlice';
 import reviewsReducer from './slices/reviewsSlice';
+import configReducer from './slices/configSlice';
 
 export const store = configureStore({
   reducer: {
@@ -42,6 +43,7 @@ export const store = configureStore({
     notifications: notificationsReducer,
     payments: paymentsReducer,
     reviews: reviewsReducer,
+    config: configReducer,
   },
 });
 

@@ -1,8 +1,10 @@
 import { X } from "lucide-react";
 import { useState } from "react";
-import { useDispatch } from "react-redux";
-import type { AppDispatch } from "../../store/store";
-import { editBook, fetchBooks } from "../../store/slices/booksSlice";
+import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch, RootState } from "../../store/store";
+import { editBook } from "../../store/slices/booksSlice";
+import { fetchRacks } from "../../store/slices/racksSlice";
+import { useEffect } from "react";
 import { BookType, BookCondition, BookStatus } from "../../types/Types";
 import type { Book } from "../../types/Types";
 import print from "../../assets/print.png";
@@ -16,6 +18,11 @@ interface EditNewBookModalProps {
 
 const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) => {
   const dispatch = useDispatch<AppDispatch>();
+  const { racks, isLoading: isLoadingRacks } = useSelector((state: RootState) => state.racks);
+
+  useEffect(() => {
+    dispatch(fetchRacks());
+  }, [dispatch]);
   const [formData, setFormData] = useState({
     title: book.title || '',
     author: book.author || '',
@@ -24,7 +31,7 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
     publishYear: book.publishYear || new Date().getFullYear(),
     edition: book.edition || '',
     language: book.language || '',
-    pages: book.pages || 0,
+    pages: book.pages || 1,
     price: book.price || 0,
     rackNumber: book.rackNumber || book.location || '',
     shelfNumber: book.shelfNumber || '',
@@ -38,10 +45,25 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
   const [isSaving, setIsSaving] = useState(false);
 
   const handleChange = (field: string, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    if (field === "rackNumber") {
+      setFormData(prev => ({ ...prev, rackNumber: value, shelfNumber: "" }));
+    } else {
+      setFormData(prev => ({ ...prev, [field]: value }));
+    }
   };
 
   const handleSave = async () => {
+    if (formData.rackNumber === "NEW_RACK_MODE" || formData.shelfNumber === "NEW_SHELF_MODE") {
+      toast.error("Please enter a valid Rack and Shelf name");
+      return;
+    }
+
+    const pagesCount = Number(formData.pages);
+    if (pagesCount < 1) {
+      toast.error("Pages must be at least 1");
+      return;
+    }
+
     setIsSaving(true);
     try {
       await dispatch(editBook({
@@ -49,25 +71,24 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
         data: {
           ...formData,
           publishYear: Number(formData.publishYear),
-          pages: Number(formData.pages),
+          pages: pagesCount,
           price: Number(formData.price),
           quantity: Number(formData.quantity),
           rating: Number(formData.rating)
         }
       })).unwrap();
-      await dispatch(fetchBooks());
       toast.success("Book updated successfully!");
       onClose();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to update book:", error);
-      toast.error("Failed to update book");
+      toast.error(error || "Failed to update book");
     } finally {
       setIsSaving(false);
     }
   };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-    
+
       <div className="w-full max-w-3xl rounded-3xl bg-white p-6 shadow-lg 
                       max-h-[90vh] overflow-y-auto scrollbar-hide">
 
@@ -81,7 +102,7 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
                 Edit Book
               </h2>
               <p className="text-sm text-gray-500">
-                Update book details and location 
+                Update book details and location
               </p>
             </div>
           </div>
@@ -134,7 +155,7 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
             <label className="text-sm font-medium">
               Category <span className="text-red-500">*</span>
             </label>
-            <select 
+            <select
               value={formData.category}
               onChange={(e) => handleChange('category', e.target.value)}
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm">
@@ -214,21 +235,147 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
 
           <div>
             <label className="text-sm font-medium">Rack Number</label>
-            <input 
-              value={formData.rackNumber}
-              onChange={(e) => handleChange('rackNumber', e.target.value)}
-              placeholder="e.g., R1"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
+            <div className="relative group">
+              {formData.rackNumber === "NEW_RACK_MODE" || (formData.rackNumber && !racks.find((r: any) => r.rackNumber === formData.rackNumber)) ? (
+                <div className="flex gap-2 animate-in slide-in-from-left-2 duration-300">
+                  <input
+                    autoFocus
+                    value={formData.rackNumber === "NEW_RACK_MODE" ? "" : formData.rackNumber}
+                    onChange={(e) => handleChange("rackNumber", e.target.value)}
+                    placeholder="Enter new rack name..."
+                    className="mt-1 flex-1 rounded-lg px-4 py-3 text-sm outline-none border border-[#4F39F6] bg-white shadow-sm"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        const val = (e.target as HTMLInputElement).value;
+                        if (val) handleChange("rackNumber", val);
+                        else handleChange("rackNumber", book.rackNumber || book.location || "");
+                      }
+                      if (e.key === "Escape") {
+                        handleChange("rackNumber", book.rackNumber || book.location || "");
+                      }
+                    }}
+                  />
+                  <button
+                    onClick={() => handleChange("rackNumber", book.rackNumber || book.location || "")}
+                    className="mt-1 px-3 bg-gray-100 text-gray-500 rounded-lg hover:bg-gray-200 transition-colors"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <select
+                    disabled={isLoadingRacks}
+                    value={formData.rackNumber}
+                    onChange={(e) => {
+                      handleChange("rackNumber", e.target.value);
+                    }}
+                    className={`mt-1 w-full rounded-lg px-4 py-3 text-sm appearance-none outline-none border border-transparent transition-all ${isLoadingRacks ? 'bg-gray-50 text-gray-400' : 'bg-[#F9FAFB] focus:border-[#4F39F6] focus:bg-white'}`}
+                  >
+                    <option value="">{isLoadingRacks ? 'Loading Racks...' : 'Select a Rack'}</option>
+                    {racks.map((rack: any) => {
+                      const totalQty = rack.totalQuantity || 0;
+                      const capacity = rack.capacity || 50;
+                      const isFull = totalQty >= capacity;
+                      const isCurrentRack = rack.rackNumber === (book.rackNumber || book.location);
+
+                      return (
+                        <option
+                          key={rack.rackNumber}
+                          value={rack.rackNumber}
+                          disabled={isFull && !isCurrentRack}
+                          className={isFull && !isCurrentRack ? "text-red-400 bg-red-50" : "text-gray-900"}
+                        >
+                          {rack.rackNumber} — {rack.totalBooks || 0} Books, {isFull && !isCurrentRack ? 'FULL' : `${totalQty}/${capacity} Copies Filled`}
+                        </option>
+                      );
+                    })}
+                    <option value="NEW_RACK_MODE" className="text-[#4F39F6] font-bold">+ Create New Rack</option>
+                  </select>
+                  <div className="absolute right-3 top-[18px] pointer-events-none text-gray-400 group-hover:text-gray-600">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
           <div>
             <label className="text-sm font-medium">Shelf Number</label>
-            <input
-              value={formData.shelfNumber}
-              onChange={(e) => handleChange('shelfNumber', e.target.value)}
-              placeholder="e.g., S1"
-              className="mt-1 w-full rounded-lg px-4 py-3 text-sm bg-[#F9FAFB]"
-            />
+            <div className="relative group">
+              {formData.shelfNumber === "NEW_SHELF_MODE" || (formData.shelfNumber && formData.rackNumber && !racks.find((r: any) => r.rackNumber === formData.rackNumber)?.shelves?.[formData.shelfNumber]) ? (
+                <div className="flex gap-2 animate-in slide-in-from-left-2 duration-300">
+                  <input
+                    autoFocus
+                    value={formData.shelfNumber === "NEW_SHELF_MODE" ? "" : formData.shelfNumber}
+                    onChange={(e) => handleChange("shelfNumber", e.target.value)}
+                    placeholder="e.g., S1, Shelf A"
+                    className="mt-1 flex-1 rounded-lg px-4 py-3 text-sm outline-none border border-[#4F39F6] bg-white shadow-sm"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        const val = (e.target as HTMLInputElement).value;
+                        if (val) handleChange("shelfNumber", val);
+                        else handleChange("shelfNumber", book.shelfNumber || "");
+                      }
+                      if (e.key === "Escape") {
+                        handleChange("shelfNumber", book.shelfNumber || "");
+                      }
+                    }}
+                  />
+                  <button
+                    onClick={() => handleChange("shelfNumber", book.shelfNumber || "")}
+                    className="mt-1 px-3 bg-gray-100 text-gray-500 rounded-lg hover:bg-gray-200 transition-colors"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <select
+                    disabled={!formData.rackNumber || formData.rackNumber === "NEW_RACK_MODE" || isLoadingRacks}
+                    value={formData.shelfNumber}
+                    onChange={(e) => {
+                      handleChange("shelfNumber", e.target.value);
+                    }}
+                    className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all appearance-none outline-none border ${!formData.rackNumber || isLoadingRacks ? 'bg-gray-50 text-gray-400 cursor-not-allowed border-transparent' : 'bg-[#F9FAFB] border-transparent focus:border-[#4F39F6] focus:bg-white'
+                      }`}
+                  >
+                    <option value="">{isLoadingRacks ? 'Loading...' : formData.rackNumber ? 'Select a Shelf' : 'Select a Rack first'}</option>
+                    {formData.rackNumber && racks.find((r: any) => r.rackNumber === formData.rackNumber)?.shelves &&
+                      Object.values(racks.find((r: any) => r.rackNumber === formData.rackNumber).shelves).map((shelf: any) => {
+                        const totalQty = shelf.totalQuantity || 0;
+                        const capacity = shelf.capacity || 10;
+                        const isFull = totalQty >= capacity;
+                        const isCurrentShelf = shelf.shelfNumber === book.shelfNumber && formData.rackNumber === (book.rackNumber || book.location);
+
+                        return (
+                          <option
+                            key={shelf.shelfNumber}
+                            value={shelf.shelfNumber}
+                            disabled={isFull && !isCurrentShelf}
+                            className={isFull && !isCurrentShelf ? "text-red-400 bg-red-50" : "text-gray-900"}
+                          >
+                            {shelf.shelfNumber} — {isFull && !isCurrentShelf ? 'FULL' : `${totalQty}/${capacity} Copies Filled`}
+                          </option>
+                        );
+                      })
+                    }
+                    <option value="NEW_SHELF_MODE" className="text-[#4F39F6] font-bold">+ Create New Shelf</option>
+                  </select>
+                  <div className="absolute right-3 top-[18px] pointer-events-none text-gray-400 group-hover:text-gray-600">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </div>
+                </>
+              )}
+            </div>
+            {formData.shelfNumber === "NEW_SHELF_MODE" && (
+              <p className="text-[10px] text-gray-400 mt-1">Press Enter to confirm or Esc to cancel</p>
+            )}
           </div>
 
           <div>
@@ -308,7 +455,7 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
             Cancel
           </button>
 
-          <button 
+          <button
             onClick={handleSave}
             disabled={isSaving}
             className="rounded-lg bg-[#4F39F6] px-4 py-2 text-sm text-white flex items-center justify-center gap-2 w-full sm:w-auto disabled:opacity-50">

@@ -62,7 +62,10 @@ const booksSlice = createSlice({
       })
       .addCase(fetchBooks.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.books = action.payload.data || [];
+        const data = action.payload.data || [];
+        state.books = [...data].sort((a, b) =>
+          new Date(b.createdAt || '').getTime() - new Date(a.createdAt || '').getTime()
+        );
         state.total = action.payload.total || 0;
         state.page = action.payload.page || 1;
         state.limit = action.payload.limit || 10;
@@ -92,7 +95,10 @@ const booksSlice = createSlice({
       })
       .addCase(searchBooksThunk.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.books = action.payload.data || [];
+        const data = action.payload.data || [];
+        state.books = [...data].sort((a, b) =>
+          new Date(b.createdAt || '').getTime() - new Date(a.createdAt || '').getTime()
+        );
         state.total = action.payload.total || 0;
         state.page = action.payload.page || 1;
         state.limit = action.payload.limit || 10;
@@ -109,7 +115,10 @@ const booksSlice = createSlice({
       })
       .addCase(fetchBooksByCategory.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.books = action.payload.data || [];
+        const data = action.payload.data || [];
+        state.books = [...data].sort((a, b) =>
+          new Date(b.createdAt || '').getTime() - new Date(a.createdAt || '').getTime()
+        );
         state.total = action.payload.total || 0;
         state.page = action.payload.page || 1;
         state.limit = action.payload.limit || 10;
@@ -126,7 +135,8 @@ const booksSlice = createSlice({
       })
       .addCase(addBook.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.books.push(action.payload);
+        const newBook = action.payload.data || action.payload;
+        state.books.unshift(newBook);
       })
       .addCase(addBook.rejected, (state, action) => {
         state.isLoading = false;
@@ -139,9 +149,10 @@ const booksSlice = createSlice({
       })
       .addCase(editBook.fulfilled, (state, action) => {
         state.isLoading = false;
-        const index = state.books.findIndex((book) => book._id === action.payload._id);
+        const updatedBook = action.payload.data || action.payload;
+        const index = state.books.findIndex((book) => book._id === updatedBook._id);
         if (index !== -1) {
-          state.books[index] = action.payload;
+          state.books[index] = updatedBook;
         }
       })
       .addCase(editBook.rejected, (state, action) => {

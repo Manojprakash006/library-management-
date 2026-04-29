@@ -44,6 +44,7 @@ export const API_END_POINTS = {
     delete: "/library/books/books/:id",
     createReview: "/library/books/books/reviews",
     getReviews: "/library/books/books/reviews/:bookId",
+    config: "/library/books/config",
   },
 
   bookRequests: {

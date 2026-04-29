@@ -3,18 +3,19 @@ import { useNavigate } from "react-router-dom"
 import { useAppDispatch, useAppSelector } from "../../hooks/redux"
 import { login, clearError } from "../../store/slices/authSlice"
 import { useAuth } from "../../contexts/AuthContext"
-import back from "../../assets/login/back.png"
-import library from "../../assets/login/book.png"
-import shield from "../../assets/login/shield.png"
-import analytics from "../../assets/login/analytics.png"
-import users from "../../assets/login/users.png"
-import settings from "../../assets/login/settings.png"
-import user from "../../assets/login/user.png"
-import lock from "../../assets/login/lock.png"
 import { FONTS } from "../../uiconstants/constants"
 import toast from "react-hot-toast"
-import eyeIcon from "../../assets/login/eyeIcon.png";
-import closedEye from "../../assets/login/closedEyeIcon.png";
+import { 
+  Library, 
+  ShieldCheck, 
+  BarChart3, 
+  Users, 
+  Settings, 
+  User, 
+  Lock, 
+  Eye, 
+  EyeOff 
+} from "lucide-react";
 
 const Login = () => {
   const navigate = useNavigate()
@@ -58,7 +59,7 @@ const Login = () => {
       <div className="lg:w-1/2 w-full bg-linear-to-b from-purple-600 to-purple-800 text-white px-8 py-6">
       
         <div className="flex items-center gap-3 mb-10">
-          <img src={library} alt="library" className="w-10 h-10" />
+          <Library className="w-10 h-10" />
           <div>
             <h1 style={{ ...FONTS.header }}>City Library</h1>
             <p style={{ ...FONTS.signin.normaltext }}>Management System</p>
@@ -72,13 +73,13 @@ const Login = () => {
         </p>
         <div className="space-y-6">
           {[ 
-            { icon: shield, title: "Full System Access", text: "Complete administrative control over all library operations" },
-            { icon: analytics, title: "Analytics & Reports", text: "Comprehensive insights and detailed reporting" },
-            { icon: users, title: "User Management", text: "Manage members, staff and system roles" },
-            { icon: settings, title: "System Configuration", text: "Configure and customize system settings" }
+            { icon: ShieldCheck, title: "Full System Access", text: "Complete administrative control over all library operations" },
+            { icon: BarChart3, title: "Analytics & Reports", text: "Comprehensive insights and detailed reporting" },
+            { icon: Users, title: "User Management", text: "Manage members, staff and system roles" },
+            { icon: Settings, title: "System Configuration", text: "Configure and customize system settings" }
           ].map((item, i) => (
             <div key={i} className="flex gap-4 items-start">
-              <img src={item.icon} alt="" className="w-6 h-6 mt-1" />
+              <item.icon className="w-6 h-6 mt-1" />
               <div>
                 <h3 style={{ ...FONTS.signin.header2 }}>{item.title}</h3>
                 <p style={{ ...FONTS.signin.para2 }}>{item.text}</p>
@@ -92,7 +93,7 @@ const Login = () => {
 
           <div className="flex justify-center mb-4">
             <div className="bg-purple-100 w-12 h-12 rounded-full flex items-center justify-center">
-              <img src={shield} alt="" className="w-6" />
+              <ShieldCheck className="w-6 text-purple-600" />
             </div>
           </div>
 
@@ -112,7 +113,7 @@ const Login = () => {
           <div className="mb-4">
             <label className="block mb-1 text-[#364153]" style={{...FONTS.cards}} >Administrator Email</label>
             <div className="flex items-center border rounded-xl px-3 py-2 border-gray-200">
-              <img src={user} alt="" className="w-4 mr-2" />
+              <User className="w-4 mr-2 text-gray-400" />
               <input
                 type="email"
                 placeholder="Enter your email"
@@ -124,18 +125,18 @@ const Login = () => {
           <div className="mb-6">
             <label className="block mb-1"style={{...FONTS.cards}}>Password</label>
             <div className="flex items-center border rounded-xl px-3 py-2 border-gray-200">
-              <img src={lock} alt="" className="w-4 mr-2" />
+              <Lock className="w-4 mr-2 text-gray-400" />
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
                 className="w-full outline-none"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)} />
-              <img 
-                src={showPassword? eyeIcon : closedEye} 
-                alt="" 
-                className="w-4 ml-2 cursor-pointer"
-                onClick={() => setShowPassword(!showPassword)} />
+              {showPassword ? (
+                <EyeOff className="w-4 ml-2 cursor-pointer text-gray-400" onClick={() => setShowPassword(false)} />
+              ) : (
+                <Eye className="w-4 ml-2 cursor-pointer text-gray-400" onClick={() => setShowPassword(true)} />
+              )}
             </div>
           </div>
           <button

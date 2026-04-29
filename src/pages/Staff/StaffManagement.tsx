@@ -6,21 +6,17 @@ import { setPagination } from "../../store/slices/staffSlice";
 import { FONTS } from "../../uiconstants/constants";
 import Pagination from "../../components/shared/Pagination";
 
-import userIcon from "../../assets/users.png";
-import activeIcon from "../../assets/staff/Icon (2).png";
-import inactiveIcon from "../../assets/staff/Icon (3).png";
-import filterIcon from "../../assets/staff/Icon (5).png";
+import { Eye, Edit2, Trash2, Users, UserCheck, UserMinus } from "lucide-react";
 import Inactivestaff from "../../components/staff/Inactivestaff";
 import EditStaffbook from "../../components/staff/Editstaffbook";
 import Addstafbook from "../../components/staff/Addstaffbook";
 import Viewstaffbook from "../../components/staff/Viewstaffbook";
 import DeleteStaffbooks from "../../components/staff/Deletestaffbook";
-import view from "../../assets/view.png";
-import edit from "../../assets/edit.png";
-import deletei from "../../assets/delete.png";
 import toast from "react-hot-toast";
 import type { Staff } from "../../types/Types";
 import Loader from "../../components/shared/Loader";
+import TableSkeleton from "../../components/shared/TableSkeleton";
+
 import IssueBook from "../../components/IssueBook/IssueBook";
 
 const StaffManagement = () => {
@@ -37,14 +33,12 @@ const StaffManagement = () => {
   const [search, setSearch] = useState("");
   const [showIssueBook, setShowIssueBook] = useState(false);
 
-  const lastFetchRef = useRef<{page:number, limit:number}>({page: 0, limit: 0});
+  const hasFetched = useRef(false);
 
   useEffect(() => {
-    const lastFetch = lastFetchRef.current;
-    if (lastFetch.page !== page || lastFetch.limit !== limit) {
-      dispatch(fetchStaff({ page, limit }));
-      lastFetchRef.current = { page, limit };
-    }
+    dispatch(fetchStaff({ page, limit })).finally(() => {
+      hasFetched.current = true;
+    });
     
     if (!stats) {
       dispatch(fetchStaffStats());
@@ -115,28 +109,28 @@ const StaffManagement = () => {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
 
-        <div className="bg-[#6366F1] p-4 rounded-xl text-white flex justify-between">
+        <div className="bg-[#6366F1] p-4 rounded-xl text-white flex justify-between items-center shadow-lg">
           <div>
-            <p>Total Staff</p>
-            <h2 className="text-2xl font-bold">{totalCount}</h2>
+            <p className="text-white/80 text-sm">Total Staff</p>
+            <h2 className="text-3xl font-bold">{totalCount}</h2>
           </div>
-          <img src={userIcon} className="h-10 w-10" />
+          <Users className="h-10 w-10 text-white/40" />
         </div>
 
-        <div className="bg-[#22C55E] p-4 rounded-xl text-white flex justify-between">
+        <div className="bg-[#22C55E] p-4 rounded-xl text-white flex justify-between items-center shadow-lg">
           <div>
-            <p>Active Staff</p>
-            <h2 className="text-2xl font-bold">{activeCount}</h2>
+            <p className="text-white/80 text-sm">Active Staff</p>
+            <h2 className="text-3xl font-bold">{activeCount}</h2>
           </div>
-          <img src={activeIcon} className="h-10 w-10" />
+          <UserCheck className="h-10 w-10 text-white/40" />
         </div>
 
-        <div className="bg-[#EF4444] p-4 rounded-xl text-white flex justify-between">
+        <div className="bg-[#EF4444] p-4 rounded-xl text-white flex justify-between items-center shadow-lg">
           <div>
-            <p>Inactive Staff</p>
-            <h2 className="text-2xl font-bold">{inactiveCount}</h2>
+            <p className="text-white/80 text-sm">Inactive Staff</p>
+            <h2 className="text-3xl font-bold">{inactiveCount}</h2>
           </div>
-          <img src={inactiveIcon} className="h-10 w-10" />
+          <UserMinus className="h-10 w-10 text-white/40" />
         </div>
 
       </div>
@@ -198,13 +192,16 @@ const StaffManagement = () => {
           </thead>
 
           <tbody className="divide-y divide-gray-200">
-            {isLoading ? (
-              <tr>
-                <td colSpan={9}>
-                  <Loader text="Loading staff records..." className="min-h-[200px]" />
-                </td>
-              </tr>
+            {(isLoading || !hasFetched.current) ? (
+              isLoading || !hasFetched.current ? <TableSkeleton rows={8} columns={9} /> : (
+                <tr>
+                  <td colSpan={9} className="p-12 text-center text-gray-400 bg-gray-50/50">
+                    No staff found in the system.
+                  </td>
+                </tr>
+              )
             ) : (
+
               <>
                 {filtered.map((staffMember) => {
                   const displayName = staffMember.fullName || staffMember.name || 'Unknown';
@@ -250,10 +247,9 @@ const StaffManagement = () => {
                       </td>
 
                       <td className="p-3">
-                        <div className="flex gap-4">
-                          <img
-                            src={view}
-                            className="h-4 w-4 cursor-pointer"
+                        <div className="flex gap-3">
+                          <button
+                            className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 text-gray-600 transition-colors"
                             onClick={() => {
                               setSelectedStaff(staffMember);
                               if (!isActive) {
@@ -262,35 +258,35 @@ const StaffManagement = () => {
                                 setshowviewbook(true);
                               }
                             }}
-                          />
-                          <img
-                            src={edit}
-                            className="h-4 w-4 cursor-pointer"
+                            title="View staff"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </button>
+                          <button
+                            className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 text-gray-600 transition-colors"
                             onClick={() => {
                               setSelectedStaff(staffMember);
                               setshowEditstaffbook(true);
                             }}
-                          />
-                          <img
-                            src={deletei}
-                            className="h-4 w-4 cursor-pointer"
+                            title="Edit staff"
+                          >
+                            <Edit2 className="h-4 w-4" />
+                          </button>
+                          <button
+                            className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 text-red-600 transition-colors"
                             onClick={() => {
                               setSelectedStaff(staffMember);
                               setDeletestaffbook(true);
                             }}
-                          />
+                            title="Delete staff"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
                         </div>
                       </td>
                     </tr>
                   );
                 })}
-                {filtered.length === 0 && (
-                  <tr>
-                    <td colSpan={9} className="p-3 text-center text-gray-500">
-                      No staff found
-                    </td>
-                  </tr>
-                )}
               </>
             )}
           </tbody>

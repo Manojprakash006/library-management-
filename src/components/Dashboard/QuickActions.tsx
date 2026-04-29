@@ -1,18 +1,14 @@
-import { use, useState } from "react";
-import issue from "../../assets/blackissue.png";
-// import download from "../../assets/download.png";
-import addbtn from "../../assets/addbtn.png";
-import quick from "../../assets/speed.png";
+import { useState } from "react";
+import { Zap, PlusCircle, BookPlus } from "lucide-react";
 import { FONTS } from "../../uiconstants/constants";
 import AddNewBookModal from "../Dashboard/QuickAction/AddNewBook";
 import AddNewMemberModal from "./QuickAction/AddNewMember";
 import  IssueBook from "../IssueBook/IssueBook";
 
 const quickActions = [
-  { id: 1, label: "Add New Book", icon: addbtn },
-  { id: 2, label: "Add New Member", icon: addbtn },
-  { id: 3, label: "Issue Book", icon: issue },
-  // { id: 4, label: "Generate Report", icon: download },
+  { id: 1, label: "Add New Book", icon: BookPlus, color: "text-blue-500" },
+  { id: 2, label: "Add New Member", icon: PlusCircle, color: "text-green-500" },
+  { id: 3, label: "Issue Book", icon: Zap, color: "text-purple-500" },
 ];
 
 const QuickActions = () => {
@@ -24,7 +20,7 @@ const QuickActions = () => {
     <>
       <div className="rounded-xl border border-[#C6D2FF] bg-white p-4 h-fit">
         <div className="mb-4 flex items-center gap-2">
-          <img src={quick} alt="quick actions" className="h-5 w-5" />
+          <Zap className="h-5 w-5 text-yellow-500 fill-yellow-500" />
           <p style={{ ...FONTS.model.subheader }}>Quick Actions</p>
         </div>
 
@@ -41,10 +37,10 @@ const QuickActions = () => {
         setShowIssueBook(true);
       }
     }}
-    className="flex items-center gap-3 rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50"
+    className="flex items-center gap-3 rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50 transition-colors w-full text-left"
     style={{ ...FONTS.smalltext }}
   >
-    <img src={action.icon} alt={action.label} className="h-4 w-4" />
+    <action.icon className={`h-4 w-4 ${action.color}`} />
     {action.label}
   </button>
 ))}

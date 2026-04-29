@@ -6,10 +6,12 @@ import { fetchBooks, fetchMembers, fetchStatCards } from "../../store/slices/das
 import { COLORS, FONTS } from "../../uiconstants/constants";
 import toast from "react-hot-toast";
 import Loader from "../../components/shared/Loader";
+import TableSkeleton from "../../components/shared/TableSkeleton";
 import Pagination from "../../components/shared/Pagination";
+
 import IssueBook from "../../components/IssueBook/IssueBook";
 import ReturnBook from "../../components/ReturnBook/ReturnBook";
-import accept from "../../assets/accept.png";
+import { CheckCircle } from "lucide-react";
 
 const IssuedBooks: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -20,14 +22,12 @@ const IssuedBooks: React.FC = () => {
   const [returnModal, setReturnModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'active' | 'returned'>('active');
 
-  const lastFetchRef = useRef<string>("");
+  const hasFetched = useRef(false);
 
   useEffect(() => {
-    const fetchKey = `${page}-${limit}-${activeTab}`;
-    if (lastFetchRef.current !== fetchKey) {
-      lastFetchRef.current = fetchKey;
-      dispatch(fetchAllIssues({ page, limit, status: activeTab }));
-    }
+    dispatch(fetchAllIssues({ page, limit, status: activeTab })).finally(() => {
+      hasFetched.current = true;
+    });
   }, [dispatch, page, limit, activeTab]);
 
   useEffect(() => {
@@ -51,8 +51,8 @@ const IssuedBooks: React.FC = () => {
       // CRITICAL: Refresh all related data to prevent stale state issues
       await Promise.all([
         dispatch(fetchAllIssues({ page, limit, status: activeTab })),
-        dispatch(fetchBooks()),
-        dispatch(fetchMembers()),
+        dispatch(fetchBooks({ page: 1, limit: 1000 })),
+        dispatch(fetchMembers({ page: 1, limit: 1000 })),
         dispatch(fetchStatCards())
       ]);
 
@@ -138,10 +138,10 @@ const IssuedBooks: React.FC = () => {
     }
 
     // 2. Fallback to lookup in map using any available ID
-    const possibleId = (typeof issue.book === "string" ? issue.book : null) || 
-                       (typeof issue.bookId === "string" ? issue.bookId : null) || 
-                       (issue.book?._id) || 
-                       (issue.bookId?._id);
+    const possibleId = (typeof issue.book === "string" ? issue.book : null) ||
+      (typeof issue.bookId === "string" ? issue.bookId : null) ||
+      (issue.book?._id) ||
+      (issue.bookId?._id);
 
     if (possibleId && booksMap[possibleId]) {
       return booksMap[possibleId].title || possibleId;
@@ -160,15 +160,15 @@ const IssuedBooks: React.FC = () => {
     }
 
     // 2. Fallback to lookup in map using any available ID
-    const possibleId = (typeof issue.member === "string" ? issue.member : null) || 
-                       (typeof issue.memberId === "string" ? issue.memberId : null) || 
-                       (issue.member?._id) || 
-                       (issue.memberId?._id);
+    const possibleId = (typeof issue.member === "string" ? issue.member : null) ||
+      (typeof issue.memberId === "string" ? issue.memberId : null) ||
+      (issue.member?._id) ||
+      (issue.memberId?._id);
 
     if (possibleId && membersMap[possibleId]) {
       return membersMap[possibleId].name;
     }
-    
+
     return "Unknown Member";
   };
 
@@ -256,15 +256,12 @@ const IssuedBooks: React.FC = () => {
               </tr>
             </thead>
 
-            {isLoading ? (
-              <tbody>
-                <tr>
-                  <td colSpan={9}>
-                    <Loader text="Loading issued books..." className="min-h-[200px]" />
-                  </td>
-                </tr>
+            {(isLoading || !hasFetched.current) ? (
+              <tbody className="divide-y divide-gray-200">
+                <TableSkeleton rows={8} columns={activeTab === 'returned' ? 10 : 8} />
               </tbody>
             ) : issuesError ? (
+
               <tbody>
                 <tr>
                   <td colSpan={9} className="py-8 text-center text-red-500">{issuesError}</td>
@@ -325,8 +322,9 @@ const IssuedBooks: React.FC = () => {
                             {!issue.returnDate && issue.status !== "Returned" && (
                               <div className="flex flex-col items-center gap-1">
                                 <div
-                                  className="bg-green-500 text-white px-3 py-1 rounded text-xs flex gap-2 disabled:opacity-50">
-                                  <img src={accept} alt="" className="w-4 h-4" />
+                                  className="bg-green-500 text-white px-3 py-1 rounded text-xs flex items-center gap-2 disabled:opacity-50 shadow-sm"
+                                >
+                                  <CheckCircle className="w-3.5 h-3.5" />
                                   Book Issued
                                 </div>
                                 <span className="text-[10px] text-gray-400">ID: {issue._id?.slice(-6)}</span>
@@ -338,7 +336,7 @@ const IssuedBooks: React.FC = () => {
                     </tr>
                   );
                 })}
-                {displayedIssues.length === 0 && (
+                {!isLoading && hasFetched.current && issues !== null && displayedIssues.length === 0 && (
                   <tr>
                     <td colSpan={9} className="py-8 text-center text-gray-500">No issues found</td>
                   </tr>
@@ -357,10 +355,22 @@ const IssuedBooks: React.FC = () => {
           )}
         </div>
         {issuesLoading ? (
-          <Loader text="Loading issued books..." className="md:hidden min-h-[200px]" />
+          <div className="md:hidden space-y-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={`mob-skel-${i}`} className="border rounded-xl p-4 shadow-sm animate-pulse">
+                <div className="h-4 w-3/4 bg-gray-200 rounded mb-2"></div>
+                <div className="h-3 w-1/2 bg-gray-100 rounded mb-4"></div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="h-8 bg-gray-50 rounded"></div>
+                  <div className="h-8 bg-gray-50 rounded"></div>
+                </div>
+              </div>
+            ))}
+          </div>
         ) : issuesError ? (
           <div className="md:hidden py-8 text-center text-red-500">{issuesError}</div>
         ) : (
+
           <div className="md:hidden space-y-4">
             {displayedIssues.map((issue: any, index: number) => {
               const status = getStatusDisplay(issue);

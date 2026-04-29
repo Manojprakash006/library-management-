@@ -1,8 +1,10 @@
 import { X } from "lucide-react";
 import { useState } from "react";
-import { useDispatch } from "react-redux";
-import type { AppDispatch } from "../../../store/store";
-import { addBook, fetchBooks } from "../../../store/slices/booksSlice";
+import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch, RootState } from "../../../store/store";
+import { addBook } from "../../../store/slices/booksSlice";
+import { fetchRacks } from "../../../store/slices/racksSlice";
+import { useEffect } from "react";
 import print from "../../../assets/print.png";
 import add from "../../../assets/addnew.png";
 import toast from "react-hot-toast";
@@ -13,13 +15,19 @@ interface AddNewBookModalProps {
 
 const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
   const dispatch = useDispatch<AppDispatch>();
+  const { racks } = useSelector((state: RootState) => state.racks);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    dispatch(fetchRacks());
+  }, [dispatch]);
 
   const [errors, setErrors] = useState<{
     title?: string;
     author?: string;
     category?: string;
-    rackNumber?: string; 
+    rackNumber?: string;
+    shelfNumber?: string;
   }>({});
   const [formData, setFormData] = useState({
     bookId: "",
@@ -44,24 +52,35 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
   });
 
   const handleChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-
+    if (field === "rackNumber") {
+      setFormData((prev) => ({ ...prev, rackNumber: value, shelfNumber: "" }));
+    } else {
+      setFormData((prev) => ({ ...prev, [field]: value }));
+    }
     setErrors((prev) => ({ ...prev, [field]: "" }));
   };
 
   const handleSubmit = async () => {
     const newErrors: typeof errors = {};
-    if (!formData.rackNumber) newErrors.rackNumber = "Rack Number is required";
+    if (!formData.rackNumber || formData.rackNumber === "NEW_RACK_MODE") newErrors.rackNumber = "Please select or enter a Rack";
+    if (!formData.shelfNumber || formData.shelfNumber === "NEW_SHELF_MODE") newErrors.shelfNumber = "Please select or enter a Shelf";
     if (!formData.title) newErrors.title = "Title is required";
     if (!formData.author) newErrors.author = "Author is required";
     if (!formData.category) newErrors.category = "Category is required";
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
+      toast.error("Please fill in all required fields marked with *");
       return;
     }
 
     setErrors({});
+
+    const pagesCount = formData.pages ? parseInt(formData.pages) : undefined;
+    if (pagesCount !== undefined && pagesCount < 1) {
+      toast.error("Pages must be at least 1");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -70,19 +89,18 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
         publishYear: formData.publishYear
           ? parseInt(formData.publishYear)
           : undefined,
-        pages: formData.pages ? parseInt(formData.pages) : undefined,
+        pages: pagesCount,
         price: formData.price ? parseFloat(formData.price) : undefined,
         quantity: formData.quantity ? parseInt(formData.quantity) : 1,
         rating: formData.rating !== undefined ? Number(formData.rating) : 0,
       };
 
       await dispatch(addBook(bookData)).unwrap();
-      await dispatch(fetchBooks());
       toast.success("Book added successfully!");
       onClose();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to add book:", error);
-      toast.error("Failed to add book");
+      toast.error(error || "Failed to add book");
     } finally {
       setIsSubmitting(false);
     }
@@ -113,24 +131,6 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
           </button>
         </div>
         <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="text-sm font-medium">Book ID</label>
-            <input
-              value={formData.bookId}
-              onChange={(e) => handleChange("bookId", e.target.value)}
-              placeholder="Auto-generated if empty"
-              className="mt-1 w-full rounded-lg bg-[#F3F3F5] px-4 py-3 text-sm"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-medium">ISBN</label>
-            <input
-              value={formData.isbn}
-              onChange={(e) => handleChange("isbn", e.target.value)}
-              placeholder="Enter ISBN"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
-          </div>
           <div className="md:col-span-2">
             <label className="text-sm font-medium">
               Book Title <span className="text-red-500">*</span>
@@ -154,11 +154,21 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               value={formData.author}
               onChange={(e) => handleChange("author", e.target.value)}
               placeholder="Enter author name"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500/20 outline-none transition-all"
             />
             {errors.author && (
               <p className="text-red-500 text-xs mt-1">{errors.author}</p>
             )}
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">ISBN</label>
+            <input
+              value={formData.isbn}
+              onChange={(e) => handleChange("isbn", e.target.value)}
+              placeholder="Enter ISBN (optional)"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500/20 outline-none transition-all"
+            />
           </div>
 
           <div>
@@ -247,24 +257,136 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
             <label className="text-sm font-medium">
               Rack Number <span className="text-red-500">*</span>
             </label>
-            <input
-              value={formData.rackNumber}
-              onChange={(e) => handleChange("rackNumber", e.target.value)}
-              placeholder="e.g., R1, Rack A"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
+            <div className="relative group">
+              {formData.rackNumber === "NEW_RACK_MODE" || (formData.rackNumber && !racks.find((r: any) => r.rackNumber === formData.rackNumber)) ? (
+                <div className="flex gap-2 animate-in slide-in-from-left-2 duration-300">
+                  <input
+                    autoFocus
+                    value={formData.rackNumber === "NEW_RACK_MODE" ? "" : formData.rackNumber}
+                    onChange={(e) => handleChange("rackNumber", e.target.value)}
+                    placeholder="Enter new rack name..."
+                    className="mt-1 flex-1 rounded-lg px-4 py-3 text-sm outline-none border border-[#4F39F6] bg-white shadow-sm"
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") {
+                        handleChange("rackNumber", "");
+                      }
+                    }}
+                  />
+                  <button
+                    onClick={() => handleChange("rackNumber", "")}
+                    className="mt-1 px-3 bg-gray-100 text-gray-500 rounded-lg hover:bg-gray-200 transition-colors"
+                    title="Cancel"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <select
+                    value={formData.rackNumber}
+                    onChange={(e) => {
+                      handleChange("rackNumber", e.target.value);
+                    }}
+                    className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all appearance-none outline-none border ${errors.rackNumber ? 'border-red-500 bg-red-50' : 'bg-[#F9FAFB] border-transparent focus:border-[#4F39F6] focus:bg-white'
+                      }`}
+                  >
+                    <option value="">Select a Rack</option>
+                    {racks.map((rack: any) => {
+                      const bookCount = rack.totalBooks || 0;
+                      const totalQty = rack.totalQuantity || 0;
+                      const capacity = rack.capacity || 50;
+                      const isFull = totalQty >= capacity;
+                      return (
+                        <option
+                          key={rack.rackNumber}
+                          value={rack.rackNumber}
+                          disabled={isFull}
+                          className={isFull ? "text-red-400 bg-red-50" : "text-gray-900"}
+                        >
+                          {rack.rackNumber} — {bookCount} Books, {isFull ? 'FULL' : `${totalQty}/${capacity} Copies Filled`}
+                        </option>
+                      );
+                    })}
+                    <option value="NEW_RACK_MODE" className="text-[#4F39F6] font-bold">+ Create New Rack</option>
+                  </select>
+                  <div className="absolute right-3 top-[18px] pointer-events-none text-gray-400 group-hover:text-gray-600">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </div>
+                </>
+              )}
+            </div>
             {errors.rackNumber && (
-              <p className="text-red-500 text-xs mt-1">{errors.rackNumber}</p>
+              <p className="text-red-500 text-[11px] mt-1 font-medium">{errors.rackNumber}</p>
             )}
           </div>
           <div>
             <label className="text-sm font-medium">Shelf Number</label>
-            <input
-              value={formData.shelfNumber}
-              onChange={(e) => handleChange("shelfNumber", e.target.value)}
-              placeholder="e.g., S1, S2"
-              className="mt-1 w-full rounded-lg px-4 py-3 text-sm bg-[#F9FAFB]"
-            />
+            <div className="relative group">
+              {formData.shelfNumber === "NEW_SHELF_MODE" || (formData.shelfNumber && formData.rackNumber && !racks.find((r: any) => r.rackNumber === formData.rackNumber)?.shelves?.[formData.shelfNumber]) ? (
+                <div className="flex gap-2 animate-in slide-in-from-left-2 duration-300">
+                  <input
+                    autoFocus
+                    value={formData.shelfNumber === "NEW_SHELF_MODE" ? "" : formData.shelfNumber}
+                    onChange={(e) => handleChange("shelfNumber", e.target.value)}
+                    placeholder="e.g., S1, Shelf A"
+                    className="mt-1 flex-1 rounded-lg px-4 py-3 text-sm outline-none border border-[#4F39F6] bg-white shadow-sm"
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") {
+                        handleChange("shelfNumber", "");
+                      }
+                    }}
+                  />
+                  <button
+                    onClick={() => handleChange("shelfNumber", "")}
+                    className="mt-1 px-3 bg-gray-100 text-gray-500 rounded-lg hover:bg-gray-200 transition-colors"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <select
+                    disabled={!formData.rackNumber || formData.rackNumber === "NEW_RACK_MODE"}
+                    value={formData.shelfNumber}
+                    onChange={(e) => {
+                      handleChange("shelfNumber", e.target.value);
+                    }}
+                    className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all appearance-none outline-none border ${!formData.rackNumber ? 'bg-gray-50 text-gray-400 cursor-not-allowed border-transparent' : 'bg-[#F9FAFB] border-transparent focus:border-[#4F39F6] focus:bg-white'
+                      }`}
+                  >
+                    <option value="">{formData.rackNumber ? 'Select a Shelf' : 'Select a Rack first'}</option>
+                    {formData.rackNumber && racks.find((r: any) => r.rackNumber === formData.rackNumber)?.shelves &&
+                      Object.values(racks.find((r: any) => r.rackNumber === formData.rackNumber).shelves).map((shelf: any) => {
+                        const totalQty = shelf.totalQuantity || 0;
+                        const capacity = shelf.capacity || 10;
+                        const isFull = totalQty >= capacity;
+                        return (
+                          <option
+                            key={shelf.shelfNumber}
+                            value={shelf.shelfNumber}
+                            disabled={isFull}
+                            className={isFull ? "text-red-400 bg-red-50" : "text-gray-900"}
+                          >
+                            {shelf.shelfNumber} — {isFull ? 'FULL' : `${totalQty}/${capacity} Copies Filled`}
+                          </option>
+                        );
+                      })
+                    }
+                    <option value="NEW_SHELF_MODE" className="text-[#4F39F6] font-bold">+ Create New Shelf</option>
+                  </select>
+                  <div className="absolute right-3 top-[18px] pointer-events-none text-gray-400 group-hover:text-gray-600">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </div>
+                </>
+              )}
+            </div>
+            {formData.shelfNumber === "NEW_SHELF_MODE" && (
+              <p className="text-[10px] text-gray-400 mt-1">Press Enter to confirm or Esc to cancel</p>
+            )}
           </div>
 
           <div>

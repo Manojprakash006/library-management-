@@ -1,7 +1,6 @@
 import NavBar from "../components/shared/NavBar";
 import { FONTS, GRADIENTS } from "../uiconstants/constants";
-import dash from "../assets/Admin icon.png";
-import users from "../assets/users.png";
+import { LayoutDashboard, User } from "lucide-react";
 import { Link, Outlet, useNavigate } from "react-router-dom";
 import Cards from "../components/Cards/Cards";
 import { Bell, LogOut } from "lucide-react";
@@ -68,7 +67,7 @@ const ProfileButton = () => {
       to="/profile"
       className="flex items-center gap-2 bg-white/20 px-3 sm:px-4 py-2 rounded-lg text-white hover:bg-white/30 transition"
     >
-      <img src={users} alt="Profile" className="h-4 w-4 invert brightness-0" />
+      <User className="h-4 w-4" />
       <span className="text-xs sm:text-sm hidden sm:inline">Profile</span>
     </Link>
   );
@@ -123,15 +122,16 @@ const MainLayout = () => {
   }, [dispatch]);
 
   return (
-    <>
-      <div className="sticky top-0 z-50 bg-white">
-        <div
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      {/* Fixed Top Section with Glassmorphism */}
+<div className="fixed top-0 left-0 right-0 z-[40] bg-white shadow-md"> 
+          <div
           style={{ ...FONTS.header, background: GRADIENTS.primary }}
           className="flex flex-col gap-4 sm:flex-row sm:items-center justify-between px-4 sm:px-8 py-4 sm:py-6 scrollbar-hide"
         >
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="bg-white/20 h-10 w-10 sm:h-14 sm:w-14 rounded-xl flex items-center justify-center shrink-0">
-              <img src={dash} alt="Dashboard" className="h-5 w-5 sm:h-7 sm:w-7" />
+               <LayoutDashboard className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
             </div>
 
             <div>
@@ -149,14 +149,23 @@ const MainLayout = () => {
             <LogoutButton />
           </div>
         </div>
+        <NavBar />
       </div>
 
-      <Cards/>
-      <NavBar />
-      <div className="px-2 sm:px-4 md:ml-3 mt-4 overflow-x-hidden">
-        <Outlet />
+      {/* Content Area with Spacer */}
+      {/* 
+          Approx heights: 
+          Header (Desktop): ~104px (py-6 + content)
+          NavBar (Desktop): ~80px (pt-6 + content)
+          Total: ~184px
+      */}
+      <div className="mt-[220px] sm:mt-[200px] md:mt-[180px] lg:mt-[170px] flex-1 pt-4">
+        <Cards />
+        <div className="px-2 sm:px-4 md:ml-3 mt-4 pb-10">
+          <Outlet />
+        </div>
       </div>
-    </>
+    </div>
   );
 };
 
