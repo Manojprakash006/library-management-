@@ -133,8 +133,7 @@ const MainLayout = () => {
     });
 
     socketService.on('BOOKS_UPDATED', () => {
-      console.log('Books updated in real-time');
-      dispatch(fetchBooks({ page: 1, limit: 10 }));
+      dispatch(fetchBooks({ page: 1, limit: 1000 }));
     });
 
     socketService.on('ISSUES_UPDATED', () => {
@@ -151,7 +150,6 @@ const MainLayout = () => {
 
     socketService.on('DATA_UPDATED', (payload) => {
       // Background sync - no toast needed
-      console.log(`Data Updated: ${payload.event}`);
     });
 
     return () => {

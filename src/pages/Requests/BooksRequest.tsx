@@ -32,32 +32,31 @@ const BooksRequest = () => {
   const [itemsPerPage] = useState(10);
 
   useEffect(() => {
-    const loadData = async () => {
-      const promises = [
-        dispatch(fetchAllRequests({ 
-          page: 1, 
-          limit: 1000, 
-          status: activeTab === 'pending' ? 'pending' : 'history' 
-        })),
-        dispatch(fetchPendingRequestsCount())
-      ];
+    const delayDebounceFn = setTimeout(() => {
+      dispatch(fetchAllRequests({ 
+        page: 1, 
+        limit: 10, 
+        status: activeTab === 'pending' ? 'pending' : undefined,
+        search: searchTerm 
+      }));
+      dispatch(fetchPendingRequestsCount());
+    }, 500);
 
-      if (!books || books.length < 500) {
-        promises.push(dispatch(fetchBooks({ page: 1, limit: 1000 })));
-      }
-      if (!members || members.length < 500) {
-        promises.push(dispatch(fetchMembers({ page: 1, limit: 1000 })));
-      }
-
-      await Promise.all(promises);
-      setHasFetched(true);
-    };
-    loadData();
-  }, [dispatch, activeTab]);
+  }, [dispatch, activeTab, searchTerm]);
 
   useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm, activeTab]);
+    dispatch(fetchBooks({ page: 1, limit: 1000 }));
+    dispatch(fetchMembers({ page: 1, limit: 1000 }));
+  }, [dispatch]);
+
+  const handlePageChange = (newPage: number) => {
+    dispatch(fetchAllRequests({ 
+      page: newPage, 
+      limit: 10, 
+      status: activeTab === 'pending' ? 'pending' : undefined,
+      search: searchTerm 
+    }));
+  };
 
 
 
@@ -259,7 +258,6 @@ const BooksRequest = () => {
       {error && <p className="text-center text-red-500 py-8">{error}</p>}
 
       {!error && (
-
         <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm">
           <div className="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-7 bg-gray-50 border-b border-gray-200 px-2 py-3 text-sm font-medium text-gray-700 items-center">
             <p>Request ID</p>
@@ -271,7 +269,7 @@ const BooksRequest = () => {
             <p className="text-center">Actions / Date</p>
           </div>
           <div className="divide-y divide-gray-200 max-h-150 overflow-y-auto custom-scrollbar">
-            {((isLoading || !hasFetched) && requests.length === 0) ? (
+            {isLoading && requests.length === 0 ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <div key={`skeleton-${i}`} className="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-7 items-start py-5 px-2 gap-3 animate-pulse">
                   <div className="h-4 w-16 bg-gray-200 rounded"></div>
@@ -298,7 +296,7 @@ const BooksRequest = () => {
                 const memberDetails = getMemberDetails(item);
                 const activeIssuesCount = getActiveIssuesCount(item);
                 const requestDate = item.requestDate || item.requestedOn || item.createdAt;
-                const requestId = item.requestId || item._id?.slice(-6) || `REQ${String((currentPage - 1) * itemsPerPage + index + 1).padStart(3, '0')}`;
+                const requestId = item.requestId || item._id?.slice(-6);
 
                 return (
                   <div
@@ -312,7 +310,7 @@ const BooksRequest = () => {
                     </div>
                     <div>
                       <p className="font-semibold text-gray-900">
-                        {memberDetails.name}{" "}
+                         {memberDetails.name}{" "}
                         <span className="text-xs text-gray-500 font-normal">(ID: {memberDetails.memberId})</span>
                       </p>
                       <p className="text-xs text-gray-500">{memberDetails.email}</p>
@@ -330,41 +328,15 @@ const BooksRequest = () => {
                     </div>
                     <p className="text-gray-600 font-medium">{formatDate(requestDate)}</p>
                     <div>
-                      {item.status?.toLowerCase() === "rejected" && (
-                        <span className="rounded-full bg-red-500 px-3 py-1 text-xs text-white">
-                          Rejected
-                        </span>
-                      )}
-
-                      {item.status?.toLowerCase() === "pending" && (
-                        <span className="rounded-full bg-yellow-500 px-3 py-1 text-xs text-white">
-                          Pending
-                        </span>
-                      )}
-
-                      {item.status?.toLowerCase() === "approved" && (
-                        <span className="rounded-full bg-green-500 px-3 py-1 text-xs text-white">
-                          Approved
-                        </span>
-                      )}
-
-                      {item.status?.toLowerCase() === "issued" && (
-                        <span className="rounded-full bg-blue-600 px-3 py-1 text-xs text-white">
-                          Issued
-                        </span>
-                      )}
-
-                      {item.status?.toLowerCase() === "returned" && (
-                        <span className="rounded-full bg-teal-500 px-3 py-1 text-xs text-white">
-                          Returned
-                        </span>
-                      )}
-
-                      {(item.status?.toLowerCase() === "cancelled" || item.status?.toLowerCase() === "canceled") && (
-                        <span className="rounded-full bg-gray-500 px-3 py-1 text-xs text-white">
-                          Cancelled
-                        </span>
-                      )}
+                      <span className={`rounded-full px-3 py-1 text-xs text-white ${
+                        item.status?.toLowerCase() === "rejected" ? "bg-red-500" :
+                        item.status?.toLowerCase() === "pending" ? "bg-yellow-500" :
+                        item.status?.toLowerCase() === "approved" ? "bg-green-500" :
+                        item.status?.toLowerCase() === "issued" ? "bg-blue-600" :
+                        item.status?.toLowerCase() === "returned" ? "bg-teal-500" : "bg-gray-500"
+                      }`}>
+                        {item.status || "Unknown"}
+                      </span>
                     </div>
                     <div className="flex justify-start md:justify-center gap-2">
                       {item.status?.toLowerCase() === "pending" && (
@@ -395,46 +367,12 @@ const BooksRequest = () => {
                         </>
                       )}
 
-                      {item.status?.toLowerCase() === "rejected" && (
+                      {item.status?.toLowerCase() !== "pending" && (
                         <div className="flex flex-col items-center">
-                          <span className="text-[10px] text-gray-400 uppercase font-bold">Rejected On</span>
-                          <span className="rounded-lg bg-red-50 px-3 py-1 text-xs border border-red-100 text-red-600">
-                            {formatDate(item.rejectedDate || item.processedDate || item.updatedAt)}
-                          </span>
-                        </div>
-                      )}
-
-                      {item.status?.toLowerCase() === "approved" && (
-                        <div className="flex flex-col items-center">
-                          <span className="text-[10px] text-gray-400 uppercase font-bold">Approved On</span>
-                          <span className="rounded-lg bg-green-50 px-3 py-1 text-xs border border-green-100 text-green-600">
-                            {formatDate(item.processedDate || item.updatedAt)}
-                          </span>
-                        </div>
-                      )}
-
-                      {item.status?.toLowerCase() === "issued" && (
-                        <div className="flex flex-col items-center">
-                          <span className="text-[10px] text-gray-400 uppercase font-bold">Issued On</span>
-                          <span className="rounded-lg bg-blue-50 px-3 py-1 text-xs border border-blue-100 text-blue-600">
-                            {formatDate(item.processedDate || item.updatedAt)}
-                          </span>
-                        </div>
-                      )}
-
-                      {item.status?.toLowerCase() === "returned" && (
-                        <div className="flex flex-col items-center">
-                          <span className="text-[10px] text-gray-400 uppercase font-bold">Returned On</span>
-                          <span className="rounded-lg bg-teal-50 px-3 py-1 text-xs border border-teal-100 text-teal-600">
-                            {formatDate(item.processedDate || item.updatedAt)}
-                          </span>
-                        </div>
-                      )}
-
-                      {(item.status?.toLowerCase() === "cancelled" || item.status?.toLowerCase() === "canceled") && (
-                        <div className="flex flex-col items-center">
-                          <span className="text-[10px] text-gray-400 uppercase font-bold">Cancelled On</span>
-                          <span className="rounded-lg bg-gray-100 px-3 py-1 text-xs border border-gray-200 text-gray-500">
+                          <span className="text-[10px] text-gray-400 uppercase font-bold">Processed On</span>
+                          <span className={`rounded-lg px-3 py-1 text-xs border ${
+                            item.status?.toLowerCase() === 'rejected' ? 'bg-red-50 border-red-100 text-red-600' : 'bg-green-50 border-green-100 text-green-600'
+                          }`}>
                             {formatDate(item.updatedAt)}
                           </span>
                         </div>
@@ -444,14 +382,14 @@ const BooksRequest = () => {
                 );
               })
             )}
-            {!isLoading && hasFetched && requestsList.length === 0 && (
+            {!isLoading && requestsList.length === 0 && (
               <div className="py-8 text-center text-gray-500">No requests found</div>
             )}
           </div>
           <Pagination
             currentPage={currentPage}
             totalPages={Math.ceil(requestsList.length / itemsPerPage)}
-            onPageChange={(page) => setCurrentPage(page)}
+            onPageChange={(p) => setCurrentPage(p)}
             totalEntries={requestsList.length}
             limit={itemsPerPage}
           />
@@ -480,7 +418,6 @@ const BooksRequest = () => {
       {showIssueBook && (
         <IssueBook onClose={() => setShowIssueBook(false)} />
       )}
-
     </div>
   );
 };

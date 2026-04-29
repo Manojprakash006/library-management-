@@ -7,7 +7,7 @@ import arrivals from "../../assets/araivals.png";
 import request from "../../assets/pending.png";
 import today from "../../assets/clock.png";
 import { FONTS } from "../../uiconstants/constants";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
 import { fetchStatCards } from "../../store/slices/dashboardSlice";
@@ -26,66 +26,66 @@ interface StatCardsData {
 const Cards = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { statCards } = useSelector((state: RootState) => state.dashboard);
-  const hasFetched = useRef(false);
 
   useEffect(() => {
-    if (!hasFetched.current) {
-      hasFetched.current = true;
+    if (!statCards) {
       dispatch(fetchStatCards());
     }
-  }, [dispatch]);
+  }, [dispatch, statCards]);
 
-  const data: StatCardsData | null = statCards;
-  const cardData = [
-    {
-      title: "Total Books",
-      value: data?.totalBooks ?? 0,
-      icon: totalbooks,
-      bg: "bg-blue-50",
-    },
-    {
-      title: "Available Books",
-      value: data?.availableBooks ?? 0,
-      icon: books,
-      bg: "bg-green-50",
-    },
-    {
-      title: "Issued Books",
-      value: data?.issuedBooks ?? 0,
-      icon: issued,
-      bg: "bg-orange-50",
-    },
-    {
-      title: "Overdue Books",
-      value: data?.overdueBooks ?? 0,
-      icon: overdue,
-      bg: "bg-red-50",
-    },
-    {
-      title: "Total Members",
-      value: data?.totalMembers ?? 0,
-      icon: totalmembers,
-      bg: "bg-purple-50",
-    },
-    {
-      title: "New Arrivals",
-      value: data?.newArrivals ?? 0,
-      icon: arrivals,
-      bg: "bg-indigo-50",
-    },
-    {
-      title: "Pending Requests",
-      value: data?.pendingRequests ?? 0,
-      icon: request,
-      bg: "bg-yellow-50",
-    },
-    {
-      title: "Today's Issues",
-      value: data?.todayIssues ?? 0,
-      icon: today,
-      bg: "bg-pink-50",
-    },
-  ];
+  const cardData = useMemo(() => {
+    const data: StatCardsData | null = statCards;
+    return [
+      {
+        title: "Total Books",
+        value: data?.totalBooks ?? 0,
+        icon: totalbooks,
+        bg: "bg-blue-50",
+      },
+      {
+        title: "Available Books",
+        value: data?.availableBooks ?? 0,
+        icon: books,
+        bg: "bg-green-50",
+      },
+      {
+        title: "Issued Books",
+        value: data?.issuedBooks ?? 0,
+        icon: issued,
+        bg: "bg-orange-50",
+      },
+      {
+        title: "Overdue Books",
+        value: data?.overdueBooks ?? 0,
+        icon: overdue,
+        bg: "bg-red-50",
+      },
+      {
+        title: "Total Members",
+        value: data?.totalMembers ?? 0,
+        icon: totalmembers,
+        bg: "bg-purple-50",
+      },
+      {
+        title: "New Arrivals",
+        value: data?.newArrivals ?? 0,
+        icon: arrivals,
+        bg: "bg-indigo-50",
+      },
+      {
+        title: "Pending Requests",
+        value: data?.pendingRequests ?? 0,
+        icon: request,
+        bg: "bg-yellow-50",
+      },
+      {
+        title: "Today's Issues",
+        value: data?.todayIssues ?? 0,
+        icon: today,
+        bg: "bg-pink-50",
+      },
+    ];
+  }, [statCards]);
 
   return (
     <div className="w-full px-2 mt-4">

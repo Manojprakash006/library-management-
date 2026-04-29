@@ -33,41 +33,18 @@ export default function Books() {
   const [showIssueBook, setShowIssueBook] = useState(false);
   const [showReviewsModal, setShowReviewsModal] = useState(false);
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(10);
-  const [hasFetched, setHasFetched] = useState(false);
-
+  // Use a ref to debounce search if needed, or just fetch on effect
   useEffect(() => {
-    const loadData = async () => {
-      await dispatch(fetchBooks({ page: 1, limit: 1000 }));
-      setHasFetched(true);
-    };
-    loadData();
-  }, [dispatch]);
+    const delayDebounceFn = setTimeout(() => {
+      dispatch(fetchBooks({ page: 1, limit: 10, search }));
+    }, 500);
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search]);
+    return () => clearTimeout(delayDebounceFn);
+  }, [dispatch, search]);
 
   const handlePageChange = (newPage: number) => {
-    setCurrentPage(newPage);
+    dispatch(fetchBooks({ page: newPage, limit, search }));
   };
-
-  const filteredBooks = books.filter((book) => {
-    const searchLower = search.toLowerCase();
-    return (
-      book.title?.toLowerCase().includes(searchLower) ||
-      book.author?.toLowerCase().includes(searchLower) ||
-      book.isbn?.toLowerCase().includes(searchLower) ||
-      book.bookId?.toLowerCase().includes(searchLower) ||
-      book._id?.toLowerCase().includes(searchLower)
-    );
-  });
-
-  const paginatedBooks = filteredBooks.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
 
   return (
     <div className="p-8">
@@ -122,7 +99,7 @@ export default function Books() {
               <TableSkeleton rows={8} columns={8} />
             ) : (
               <>
-                {paginatedBooks.map((book) => (
+                {books.map((book) => (
 
                   <tr key={book._id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-4 py-3 text-[#717182]">{book.bookId || book._id}</td>
@@ -211,17 +188,10 @@ export default function Books() {
                     </td>
                   </tr>
                 ))}
-                {!isLoading && hasFetched && books.length > 0 && paginatedBooks.length === 0 && (
+                {!isLoading && books.length === 0 && (
                   <tr>
                     <td colSpan={8} className="px-6 py-8 text-center text-gray-500">
-                      No books matching your search found
-                    </td>
-                  </tr>
-                )}
-                {!isLoading && hasFetched && books.length === 0 && (
-                  <tr>
-                    <td colSpan={8} className="px-6 py-8 text-center text-gray-500">
-                      No books found in the system
+                      No books found
                     </td>
                   </tr>
                 )}
@@ -229,13 +199,13 @@ export default function Books() {
             )}
           </tbody>
         </table>
-        {!isLoading && (
+        {!isLoading && books.length > 0 && (
           <Pagination
-            currentPage={currentPage}
-            totalPages={Math.ceil(filteredBooks.length / itemsPerPage)}
+            currentPage={page}
+            totalPages={totalPages}
             onPageChange={handlePageChange}
-            totalEntries={filteredBooks.length}
-            limit={itemsPerPage}
+            totalEntries={total}
+            limit={limit}
           />
         )}
 

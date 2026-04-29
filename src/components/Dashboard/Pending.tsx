@@ -141,18 +141,18 @@ export const Pending = () => {
                   <div className="h-4 w-32 bg-purple-100 rounded mb-4"></div>
                   {[1, 2].map(j => (
                     <div key={j} className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-100">
-                       <div className="flex gap-3 items-center">
-                          <div className="h-8 w-8 bg-gray-100 rounded"></div>
-                          <div className="space-y-2">
-                             <div className="h-3 w-40 bg-gray-200 rounded"></div>
-                             <div className="h-2 w-24 bg-gray-100 rounded"></div>
-                          </div>
-                       </div>
-                       <div className="flex gap-2">
-                          <div className="h-8 w-8 bg-gray-100 rounded-lg"></div>
-                          <div className="h-8 w-8 bg-gray-100 rounded-lg"></div>
-                          <div className="h-8 w-8 bg-gray-100 rounded-lg"></div>
-                       </div>
+                      <div className="flex gap-3 items-center">
+                        <div className="h-8 w-8 bg-gray-100 rounded"></div>
+                        <div className="space-y-2">
+                          <div className="h-3 w-40 bg-gray-200 rounded"></div>
+                          <div className="h-2 w-24 bg-gray-100 rounded"></div>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <div className="h-8 w-8 bg-gray-100 rounded-lg"></div>
+                        <div className="h-8 w-8 bg-gray-100 rounded-lg"></div>
+                        <div className="h-8 w-8 bg-gray-100 rounded-lg"></div>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -231,12 +231,12 @@ export const Pending = () => {
 
                             <div className="flex items-center">
                               <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${book.status === 'Pending' || book.status === 'PENDING'
-                                  ? 'bg-orange-100 text-orange-700'
-                                  : book.status === 'Approved' || book.status === 'APPROVED'
-                                    ? 'bg-green-100 text-green-700'
-                                    : book.status === 'Rejected' || book.status === 'REJECTED'
-                                      ? 'bg-red-100 text-red-700'
-                                      : 'bg-gray-100 text-gray-700'
+                                ? 'bg-orange-100 text-orange-700'
+                                : book.status === 'Approved' || book.status === 'APPROVED'
+                                  ? 'bg-green-100 text-green-700'
+                                  : book.status === 'Rejected' || book.status === 'REJECTED'
+                                    ? 'bg-red-100 text-red-700'
+                                    : 'bg-gray-100 text-gray-700'
                                 }`}>
                                 {book.status || 'Pending'}
                               </span>
