@@ -71,18 +71,7 @@ export const Pending = () => {
   };
 
 
-  useEffect(() => {
-    if (!pendingRequests) {
-      dispatch(fetchPendingRequests());
-    }
-    if (!books || books.length === 0) {
-      dispatch(fetchBooks({ page: 1, limit: 1000 }));
-    }
-    if (!members || members.length === 0) {
-      dispatch(fetchMembers({ page: 1, limit: 1000 }));
-    }
-  }, [dispatch, pendingRequests]);
-
+  // Data is now fetched by the parent OverView component
   const pendingRequestsList = [...(pendingRequests || [])].sort((a: any, b: any) => {
     const dateA = new Date(a.requestDate || a.createdAt || 0).getTime();
     const dateB = new Date(b.requestDate || b.createdAt || 0).getTime();
@@ -167,7 +156,7 @@ export const Pending = () => {
     </div> */}
       </div>
       <div className="flex flex-col gap-4 max-h-[500px] overflow-y-auto pr-1">
-        {(isLoading && pendingRequests === null) && (
+        {((isLoading || isLoadingBooks || isLoadingMembers) && pendingRequests === null) && (
           <div className="space-y-6">
             {[1, 2].map((i) => (
               <div key={i} className="rounded-lg border border-gray-100 bg-[#FAF5FF]/30 p-4 shadow-sm animate-pulse">

@@ -12,13 +12,7 @@ const RecentIssues = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { recentBooks, isLoading } = useSelector((state: RootState) => state.dashboard);
   
-  useEffect(() => {
-    // Only fetch if data doesn't exist
-    if (!recentBooks) {
-      dispatch(fetchRecentBooks());
-    }
-  }, [dispatch, recentBooks]);
-
+  // Data is now fetched by the parent OverView component
   const recentIssues = recentBooks || [];
 
   const handleViewClick = (issue: any) => {

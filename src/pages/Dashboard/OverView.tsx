@@ -16,13 +16,38 @@ import { Plus } from "lucide-react";
 const OverView = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { recentBooks, overdueBooks, pendingRequests } = useSelector((state: RootState) => state.dashboard);
+  const { books } = useSelector((state: RootState) => state.books);
+  const { members } = useSelector((state: RootState) => state.members);
   const [issueModal, setIssueModal] = useState(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   useEffect(() => {
-    if (!recentBooks) dispatch(fetchRecentBooks());
-    if (!overdueBooks) dispatch(fetchOverdueBooks());
-    if (!pendingRequests) dispatch(fetchPendingRequests());
-  }, [dispatch, recentBooks, overdueBooks, pendingRequests]);
+    const loadDashboardData = async () => {
+      if (hasFetched) return;
+      setHasFetched(true);
+
+      const promises = [];
+      if (!recentBooks) promises.push(dispatch(fetchRecentBooks()));
+      if (!overdueBooks) promises.push(dispatch(fetchOverdueBooks()));
+      if (!pendingRequests) promises.push(dispatch(fetchPendingRequests()));
+      
+      // Fetch lookups if missing
+      if (!books || books.length === 0) {
+        const { fetchBooks } = await import("../../store/slices/booksSlice");
+        promises.push(dispatch(fetchBooks({ page: 1, limit: 100 })));
+      }
+      if (!members || members.length === 0) {
+        const { fetchMembers } = await import("../../store/slices/membersSlice");
+        promises.push(dispatch(fetchMembers({ page: 1, limit: 100 })));
+      }
+
+      if (promises.length > 0) {
+        await Promise.all(promises);
+      }
+    };
+
+    loadDashboardData();
+  }, [dispatch, hasFetched]);
 
   return (
     <>
