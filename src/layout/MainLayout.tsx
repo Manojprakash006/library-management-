@@ -12,6 +12,10 @@ import toast from "react-hot-toast";
 import { useAuth } from "../contexts/AuthContext";
 import { socketService } from "../services/socketService";
 import { addNotification, setUnreadCount } from "../store/slices/notificationsSlice";
+import { fetchBooks } from "../features/Books/thunks";
+import { fetchAllRequests } from "../features/Requests/thunks";
+import { fetchAllSystemFines } from "../features/Payments/thunks";
+import { fetchAllIssues } from "../features/IssuedBooks/thunks";
 
 const LogoutButton = () => {
   const navigate = useNavigate();
@@ -110,6 +114,30 @@ const MainLayout = () => {
 
     socketService.on('unreadCount', (count) => {
       dispatch(setUnreadCount(count));
+    });
+
+    socketService.on('BOOKS_UPDATED', () => {
+      console.log('Books updated in real-time');
+      dispatch(fetchBooks({ page: 1, limit: 10 }));
+    });
+
+    socketService.on('ISSUES_UPDATED', () => {
+      dispatch(fetchAllIssues({ page: 1, limit: 10 }));
+    });
+
+    socketService.on('REQUESTS_UPDATED', () => {
+      dispatch(fetchAllRequests({ page: 1, limit: 10 }));
+    });
+
+    socketService.on('FINES_UPDATED', () => {
+      dispatch(fetchAllSystemFines({ page: 1, limit: 10 }));
+    });
+
+    socketService.on('DATA_UPDATED', (payload) => {
+      toast.success(`Data Updated: ${payload.event.replace('_', ' ')}`, {
+        icon: '🔄',
+        duration: 2000
+      });
     });
 
     return () => {
