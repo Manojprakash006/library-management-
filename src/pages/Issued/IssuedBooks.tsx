@@ -22,12 +22,14 @@ const IssuedBooks: React.FC = () => {
   const [returnModal, setReturnModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'active' | 'returned'>('active');
 
-  const hasFetched = useRef(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   useEffect(() => {
-    dispatch(fetchAllIssues({ page, limit, status: activeTab })).finally(() => {
-      hasFetched.current = true;
-    });
+    const loadData = async () => {
+      await dispatch(fetchAllIssues({ page, limit, status: activeTab }));
+      setHasFetched(true);
+    };
+    loadData();
   }, [dispatch, page, limit, activeTab]);
 
   useEffect(() => {
@@ -256,7 +258,7 @@ const IssuedBooks: React.FC = () => {
               </tr>
             </thead>
 
-            {(isLoading || !hasFetched.current) ? (
+            {(isLoading && issues.length === 0) ? (
               <tbody className="divide-y divide-gray-200">
                 <TableSkeleton rows={8} columns={activeTab === 'returned' ? 10 : 8} />
               </tbody>
@@ -336,7 +338,7 @@ const IssuedBooks: React.FC = () => {
                     </tr>
                   );
                 })}
-                {!isLoading && hasFetched.current && issues !== null && displayedIssues.length === 0 && (
+                {!isLoading && hasFetched && issues !== null && displayedIssues.length === 0 && (
                   <tr>
                     <td colSpan={9} className="py-8 text-center text-gray-500">No issues found</td>
                   </tr>
@@ -354,7 +356,7 @@ const IssuedBooks: React.FC = () => {
             />
           )}
         </div>
-        {issuesLoading ? (
+        {isLoading && issues.length === 0 ? (
           <div className="md:hidden space-y-4">
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={`mob-skel-${i}`} className="border rounded-xl p-4 shadow-sm animate-pulse">

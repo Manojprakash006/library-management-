@@ -54,6 +54,9 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
   const handleChange = (field: string, value: string) => {
     if (field === "rackNumber") {
       setFormData((prev) => ({ ...prev, rackNumber: value, shelfNumber: "" }));
+      if (value && value !== "NEW_RACK_MODE") {
+        toast.success("Rack changed. Please select a shelf.");
+      }
     } else {
       setFormData((prev) => ({ ...prev, [field]: value }));
     }

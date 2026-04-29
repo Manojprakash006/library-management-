@@ -76,7 +76,7 @@ export const FinePayments = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
 
-  const hasFetched = useRef(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   useEffect(() => {
     const currentQuery = searchQuery.trim().toLowerCase();
@@ -84,25 +84,27 @@ export const FinePayments = () => {
     // Reset page when tab or search changes
     setCurrentPage(1);
 
-    // Initial data fetch or search fetch
-    if (!currentQuery) {
-       dispatch(fetchAllSystemFines({ page: 1, limit: 1000 })).finally(() => {
-         hasFetched.current = true;
-       });
-    } else {
-       handleSearch();
-    }
+    const loadData = async () => {
+      // Initial data fetch or search fetch
+      if (!currentQuery) {
+         await dispatch(fetchAllSystemFines({ page: 1, limit: 1000 }));
+         setHasFetched(true);
+      } else {
+         handleSearch();
+      }
 
-    // Initial data fetch for lookups
-    if (!issues || issues.length === 0) {
-      dispatch(fetchAllIssues({ page: 1, limit: 1000 }));
-    }
-    if (!books || books.length === 0) {
-      dispatch(fetchBooks({ page: 1, limit: 1000 }));
-    }
-    if (!members || members.length === 0) {
-      dispatch(fetchMembers({ page: 1, limit: 1000 }));
-    }
+      // Initial data fetch for lookups
+      if (!issues || issues.length === 0) {
+        dispatch(fetchAllIssues({ page: 1, limit: 1000 }));
+      }
+      if (!books || books.length === 0) {
+        dispatch(fetchBooks({ page: 1, limit: 1000 }));
+      }
+      if (!members || members.length === 0) {
+        dispatch(fetchMembers({ page: 1, limit: 1000 }));
+      }
+    };
+    loadData();
 
   }, [dispatch, activeTab, searchQuery === '']); // Reset when cleared or tab changed
 
@@ -176,12 +178,16 @@ export const FinePayments = () => {
 
     const memberObjectId = member._id || member.id;
 
-    dispatch(
-      fetchMemberFines({
-        memberId: memberObjectId,
-        params: { page: 1, limit: 1000 },
-      })
-    );
+    const fetchMemberData = async () => {
+      await dispatch(
+        fetchMemberFines({
+          memberId: memberObjectId,
+          params: { page: 1, limit: 1000 },
+        })
+      );
+      setHasFetched(true);
+    };
+    fetchMemberData();
 
     setSelectedMemberId(null);
   };
@@ -439,7 +445,7 @@ export const FinePayments = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {(isLoading || !hasFetched.current) ? (
+                  {(isLoading && fines.length === 0) ? (
                     <TableSkeleton rows={8} columns={6} />
                   ) : paginatedFines.length === 0 ? (
                     <tr>

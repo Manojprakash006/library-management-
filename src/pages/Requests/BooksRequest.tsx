@@ -27,35 +27,41 @@ const BooksRequest = () => {
   const [activeTab, setActiveTab] = useState<'pending' | 'history'>('pending');
 
   const [searchTerm, setSearchTerm] = useState("");
-  const hasFetched = useRef(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
 
   useEffect(() => {
-    dispatch(fetchAllRequests({ 
-      page: 1, 
-      limit: 1000, 
-      status: activeTab === 'pending' ? 'pending' : 'history' 
-    })).finally(() => {
-      hasFetched.current = true;
-    });
-    dispatch(fetchPendingRequestsCount());
+    const loadData = async () => {
+      const promises = [
+        dispatch(fetchAllRequests({ 
+          page: 1, 
+          limit: 1000, 
+          status: activeTab === 'pending' ? 'pending' : 'history' 
+        })),
+        dispatch(fetchPendingRequestsCount())
+      ];
+
+      // Fetch lookups only if they aren't fully loaded
+      if (!books || books.length < 500) {
+        promises.push(dispatch(fetchBooks({ page: 1, limit: 1000 })));
+      }
+      if (!members || members.length < 500) {
+        promises.push(dispatch(fetchMembers({ page: 1, limit: 1000 })));
+      }
+
+      await Promise.all(promises);
+      setHasFetched(true);
+    };
+    loadData();
   }, [dispatch, activeTab]);
 
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm, activeTab]);
 
-  useEffect(() => {
-    // Fetch a larger set of books/members if we only have a partial list (e.g. from dashboard)
-    if (!books || books.length < 500) {
-      dispatch(fetchBooks({ page: 1, limit: 1000 }));
-    }
-    if (!members || members.length < 500) {
-      dispatch(fetchMembers({ page: 1, limit: 1000 }));
-    }
-  }, [dispatch, books?.length, members?.length]);
+
 
   // Create lookup maps for books and members
   const booksMap = useMemo(() => {
@@ -286,7 +292,7 @@ const BooksRequest = () => {
             <p className="text-center">Actions / Date</p>
           </div>
           <div className="divide-y divide-gray-200 max-h-[600px] overflow-y-auto">
-            {(isLoading || !hasFetched.current) ? (
+            {((isLoading || !hasFetched) && requests.length === 0) ? (
               // Skeleton Rows
               Array.from({ length: 5 }).map((_, i) => (
                 <div key={`skeleton-${i}`} className="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-7 items-start py-5 px-2 gap-3 animate-pulse">
@@ -460,7 +466,7 @@ const BooksRequest = () => {
                 );
               })
             )}
-            {!isLoading && hasFetched.current && paginatedRequests.length === 0 && (
+            {!isLoading && hasFetched && requestsList.length === 0 && (
               <div className="py-8 text-center text-gray-500">No requests found</div>
             )}
           </div>

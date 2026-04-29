@@ -47,14 +47,21 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
   const handleChange = (field: string, value: any) => {
     if (field === "rackNumber") {
       setFormData(prev => ({ ...prev, rackNumber: value, shelfNumber: "" }));
+      if (value && value !== "NEW_RACK_MODE") {
+        toast.success("Rack changed. Please select a shelf for the new rack.");
+      }
     } else {
       setFormData(prev => ({ ...prev, [field]: value }));
     }
   };
 
   const handleSave = async () => {
-    if (formData.rackNumber === "NEW_RACK_MODE" || formData.shelfNumber === "NEW_SHELF_MODE") {
-      toast.error("Please enter a valid Rack and Shelf name");
+    if (!formData.rackNumber || formData.rackNumber === "NEW_RACK_MODE") {
+      toast.error("Please select or enter a valid Rack");
+      return;
+    }
+    if (!formData.shelfNumber || formData.shelfNumber === "NEW_SHELF_MODE") {
+      toast.error("Please select or enter a valid Shelf");
       return;
     }
 
@@ -301,6 +308,9 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
                 </>
               )}
             </div>
+            {(formData.rackNumber === "NEW_RACK_MODE" || (formData.rackNumber && !racks.find((r: any) => r.rackNumber === formData.rackNumber))) && (
+              <p className="text-[10px] text-gray-400 mt-1">Press Enter to confirm or Esc to cancel</p>
+            )}
           </div>
           <div>
             <label className="text-sm font-medium">Shelf Number</label>
@@ -335,12 +345,12 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
               ) : (
                 <>
                   <select
-                    disabled={!formData.rackNumber || formData.rackNumber === "NEW_RACK_MODE" || isLoadingRacks}
+                    disabled={!formData.rackNumber || formData.rackNumber === "NEW_RACK_MODE" || isLoadingRacks || (formData.rackNumber && !racks.find((r: any) => r.rackNumber === formData.rackNumber))}
                     value={formData.shelfNumber}
                     onChange={(e) => {
                       handleChange("shelfNumber", e.target.value);
                     }}
-                    className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all appearance-none outline-none border ${!formData.rackNumber || isLoadingRacks ? 'bg-gray-50 text-gray-400 cursor-not-allowed border-transparent' : 'bg-[#F9FAFB] border-transparent focus:border-[#4F39F6] focus:bg-white'
+                    className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all appearance-none outline-none border ${!formData.rackNumber || isLoadingRacks || (formData.rackNumber && !racks.find((r: any) => r.rackNumber === formData.rackNumber)) ? 'bg-gray-50 text-gray-400 cursor-not-allowed border-transparent' : 'bg-[#F9FAFB] border-transparent focus:border-[#4F39F6] focus:bg-white'
                       }`}
                   >
                     <option value="">{isLoadingRacks ? 'Loading...' : formData.rackNumber ? 'Select a Shelf' : 'Select a Rack first'}</option>

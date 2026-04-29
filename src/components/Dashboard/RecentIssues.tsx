@@ -40,7 +40,7 @@ const RecentIssues = () => {
         </div>
 
         <div className="space-y-4 h-[400px] overflow-y-auto pr-1">
-          {(isLoading || recentBooks === null) && (
+          {(isLoading && recentBooks === null) && (
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="flex flex-col gap-3 rounded-lg border-[#0000001A] bg-[#F9FAFB] border p-4 sm:flex-row sm:items-center sm:justify-between animate-pulse">
