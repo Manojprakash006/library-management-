@@ -37,7 +37,7 @@ const OverdueBooks = () => {
           <AlertTriangle className="h-5 w-5" />
           <p style={{ ...FONTS.model.subheader }}>Overdue Books</p>
         </div>
-        <div className="space-y-4 h-[400px] overflow-y-auto pr-1 ">
+        <div className="space-y-4 h-100 overflow-y-auto pr-1 custom-scrollbar">
           {(isLoading && overdueBooks === null) && (
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (
