@@ -13,7 +13,6 @@ const OverdueBooks = () => {
   const { overdueBooks, isLoading } = useSelector((state: RootState) => state.dashboard);
   
   useEffect(() => {
-    // Only fetch if data doesn't exist
     if (!overdueBooks) {
       dispatch(fetchOverdueBooks());
     }
@@ -38,7 +37,7 @@ const OverdueBooks = () => {
           <AlertTriangle className="h-5 w-5" />
           <p style={{ ...FONTS.model.subheader }}>Overdue Books</p>
         </div>
-        <div className="space-y-4 h-[400px] overflow-y-auto pr-1">
+        <div className="space-y-4 h-[400px] overflow-y-auto pr-1 ">
           {(isLoading && overdueBooks === null) && (
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (

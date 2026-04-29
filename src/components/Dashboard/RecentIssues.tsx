@@ -13,7 +13,6 @@ const RecentIssues = () => {
   const { recentBooks, isLoading } = useSelector((state: RootState) => state.dashboard);
   
   useEffect(() => {
-    // Only fetch if data doesn't exist
     if (!recentBooks) {
       dispatch(fetchRecentBooks());
     }
@@ -39,7 +38,7 @@ const RecentIssues = () => {
           <p style={{ ...FONTS.model.subheader }}>Recent Issues</p>
         </div>
 
-        <div className="space-y-4 h-[400px] overflow-y-auto pr-1">
+        <div className="space-y-4 h-100 overflow-y-auto pr-1 ">
           {(isLoading && recentBooks === null) && (
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (
