@@ -167,7 +167,7 @@ export const Pending = () => {
     </div> */}
       </div>
       <div className="flex flex-col gap-4 max-h-[500px] overflow-y-auto pr-1">
-        {(isLoading || pendingRequests === null) && (
+        {(isLoading && pendingRequests === null) && (
           <div className="space-y-6">
             {[1, 2].map((i) => (
               <div key={i} className="rounded-lg border border-gray-100 bg-[#FAF5FF]/30 p-4 shadow-sm animate-pulse">

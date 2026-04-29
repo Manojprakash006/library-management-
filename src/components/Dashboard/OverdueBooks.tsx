@@ -39,7 +39,7 @@ const OverdueBooks = () => {
           <p style={{ ...FONTS.model.subheader }}>Overdue Books</p>
         </div>
         <div className="space-y-4 h-[400px] overflow-y-auto pr-1">
-          {(isLoading || overdueBooks === null) && (
+          {(isLoading && overdueBooks === null) && (
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="flex flex-col gap-3 rounded-lg border border-red-100 bg-red-50/30 p-4 sm:flex-row sm:items-center sm:justify-between animate-pulse">
