@@ -120,6 +120,7 @@ export const API_END_POINTS = {
     getUnread: "/library/members/notifications/member/unread",
     markAsRead: "/library/members/notifications/:id/read",
     markAllRead: "/library/members/notifications/mark-all-read",
+    subscribePush: "/library/members/notifications/subscribe-push",
   },
 
   Reviews: {

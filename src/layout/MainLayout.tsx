@@ -16,6 +16,7 @@ import { fetchBooks } from "../features/Books/thunks";
 import { fetchAllRequests } from "../features/Requests/thunks";
 import { fetchAllSystemFines } from "../features/Payments/thunks";
 import { fetchAllIssues } from "../features/IssuedBooks/thunks";
+import { registerPushNotifications } from "../services/pushService";
 
 const LogoutButton = () => {
   const navigate = useNavigate();
@@ -105,11 +106,26 @@ const MainLayout = () => {
   const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
+    if ("Notification" in window) {
+      Notification.requestPermission().then(permission => {
+        if (permission === "granted") {
+          registerPushNotifications();
+        }
+      });
+    }
     socketService.connect();
 
     socketService.on('newNotification', (notification) => {
       dispatch(addNotification(notification));
       toast.success(notification.message || "New notification received!");
+      
+      // Browser Desktop Notification
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(notification.title || "Library Update", {
+          body: notification.message,
+          icon: "/favicon.ico"
+        });
+      }
     });
 
     socketService.on('unreadCount', (count) => {
@@ -134,10 +150,8 @@ const MainLayout = () => {
     });
 
     socketService.on('DATA_UPDATED', (payload) => {
-      toast.success(`Data Updated: ${payload.event.replace('_', ' ')}`, {
-        icon: '🔄',
-        duration: 2000
-      });
+      // Background sync - no toast needed
+      console.log(`Data Updated: ${payload.event}`);
     });
 
     return () => {

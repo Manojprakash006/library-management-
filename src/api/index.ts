@@ -126,6 +126,7 @@ class Client {
       getUnread: () => httpClient.get(API_END_POINTS.memberNotifications.getUnread),
       markAsRead: (id: string) => httpClient.post(API_END_POINTS.memberNotifications.markAsRead.replace(":id", id), {}),
       markAllRead: () => httpClient.post(API_END_POINTS.memberNotifications.markAllRead, {}),
+      subscribePush: (subscription: any) => httpClient.post(API_END_POINTS.memberNotifications.subscribePush, subscription),
     },
 
     reviews: {
