@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Calendar, AlertTriangle, MapPin, Users } from "lucide-react";
 import { FONTS } from "../../uiconstants/constants";
@@ -23,17 +23,26 @@ const Reports = () => {
     error,
   } = useSelector((state: RootState) => state.reports);
 
-  const hasFetched = useRef(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   useEffect(() => {
-    if (!hasFetched.current) {
-      hasFetched.current = true;
-      if (!dailyIssueReturn) dispatch(fetchDailyIssueReturn());
-      if (!overdueReport) dispatch(fetchOverdueReport());
-      if (!rackInventory || rackInventory.length === 0) dispatch(fetchRackInventory());
-      if (!memberActivity) dispatch(fetchMemberActivity());
+    const initFetch = async () => {
+      const promises = [];
+      if (!dailyIssueReturn) promises.push(dispatch(fetchDailyIssueReturn()));
+      if (!overdueReport) promises.push(dispatch(fetchOverdueReport()));
+      if (!rackInventory || rackInventory.length === 0) promises.push(dispatch(fetchRackInventory()));
+      if (!memberActivity) promises.push(dispatch(fetchMemberActivity()));
+      
+      if (promises.length > 0) {
+        await Promise.all(promises);
+      }
+      setHasFetched(true);
+    };
+
+    if (!hasFetched) {
+      initFetch();
     }
-  }, [dispatch]);
+  }, [dispatch, hasFetched]);
 
   const today = new Date().toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -49,7 +58,7 @@ const Reports = () => {
 
   return (
     <div className="p-6 min-h-screen">
-      {(isLoading || (!dailyIssueReturn && !overdueReport && rackInventory.length === 0 && !memberActivity)) && (
+      {(isLoading || !hasFetched) && !dailyIssueReturn && !overdueReport && rackInventory.length === 0 && !memberActivity && (
         <CardSkeleton count={4} />
       )}
 
@@ -59,7 +68,7 @@ const Reports = () => {
         </div>
       )}
 
-      {!isLoading && !error && (
+      {!error && (dailyIssueReturn || overdueReport || rackInventory.length > 0 || memberActivity) && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Daily Issue & Return Report */}
