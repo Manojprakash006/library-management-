@@ -81,32 +81,31 @@ export const FinePayments = () => {
   useEffect(() => {
     const currentQuery = searchQuery.trim().toLowerCase();
     
-    // Reset page when tab or search changes
-    setCurrentPage(1);
+    const loadInitialData = async () => {
+      if (hasFetched && !currentQuery) return;
+      if (!currentQuery) setHasFetched(true);
+      
+      try {
+        if (!currentQuery) {
+          await dispatch(fetchAllSystemFines({ page: 1, limit: 100 }));
+        }
 
-    const loadData = async () => {
-      // Initial data fetch or search fetch
-      if (!currentQuery) {
-         await dispatch(fetchAllSystemFines({ page: 1, limit: 1000 }));
-         setHasFetched(true);
-      } else {
-         handleSearch();
-      }
-
-      // Initial data fetch for lookups
-      if (!issues || issues.length === 0) {
-        dispatch(fetchAllIssues({ page: 1, limit: 1000 }));
-      }
-      if (!books || books.length === 0) {
-        dispatch(fetchBooks({ page: 1, limit: 1000 }));
-      }
-      if (!members || members.length === 0) {
-        dispatch(fetchMembers({ page: 1, limit: 1000 }));
+        // Parallel fetch for lookups to save time
+        const lookupPromises = [];
+        if (!issues || issues.length === 0) lookupPromises.push(dispatch(fetchAllIssues({ page: 1, limit: 100 })));
+        if (!books || books.length === 0) lookupPromises.push(dispatch(fetchBooks({ page: 1, limit: 100 })));
+        if (!members || members.length === 0) lookupPromises.push(dispatch(fetchMembers({ page: 1, limit: 100 })));
+        
+        if (lookupPromises.length > 0) {
+          await Promise.all(lookupPromises);
+        }
+      } catch (err) {
+        console.error("Error loading initial payment data:", err);
       }
     };
-    loadData();
 
-  }, [dispatch, activeTab, searchQuery === '']); // Reset when cleared or tab changed
+    loadInitialData();
+  }, [dispatch, searchQuery === '']); // Removed activeTab dependency
 
   useEffect(() => {
     setCurrentPage(1);
