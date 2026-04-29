@@ -35,12 +35,14 @@ export default function Books() {
 
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
-  const hasFetched = useRef(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   useEffect(() => {
-    dispatch(fetchBooks({ page: 1, limit: 1000 })).finally(() => {
-      hasFetched.current = true;
-    });
+    const loadData = async () => {
+      await dispatch(fetchBooks({ page: 1, limit: 1000 }));
+      setHasFetched(true);
+    };
+    loadData();
   }, [dispatch]);
 
   useEffect(() => {
@@ -116,7 +118,7 @@ export default function Books() {
           </thead>
 
           <tbody className="divide-y divide-gray-200">
-            {(isLoading || !hasFetched.current) ? (
+            {(isLoading && books.length === 0) ? (
               <TableSkeleton rows={8} columns={8} />
             ) : (
               <>
@@ -209,14 +211,14 @@ export default function Books() {
                     </td>
                   </tr>
                 ))}
-                {!isLoading && hasFetched.current && books.length > 0 && paginatedBooks.length === 0 && (
+                {!isLoading && hasFetched && books.length > 0 && paginatedBooks.length === 0 && (
                   <tr>
                     <td colSpan={8} className="px-6 py-8 text-center text-gray-500">
                       No books matching your search found
                     </td>
                   </tr>
                 )}
-                {!isLoading && hasFetched.current && books.length === 0 && (
+                {!isLoading && hasFetched && books.length === 0 && (
                   <tr>
                     <td colSpan={8} className="px-6 py-8 text-center text-gray-500">
                       No books found in the system
