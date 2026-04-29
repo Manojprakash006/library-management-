@@ -12,24 +12,37 @@ import toast from "react-hot-toast";
 const System = () => {
   const dispatch = useAppDispatch();
   const [activeTab, setActiveTab] = useState<'logs' | 'config'>('logs');
-  
+
   const { logs, isLoading: logsLoading, error: logsError, total, page, limit, totalPages } = useAppSelector((state) => state.activityLogs);
-  const hasFetchedLogs = useRef(false);
+  const [hasFetchedLogs, setHasFetchedLogs] = useState(false);
 
   const { config, isLoading: configLoading } = useAppSelector((state) => state.config);
-  const { racks } = useAppSelector((state) => state.racks);
+  const { racks, isLoading: racksLoading } = useAppSelector((state) => state.racks);
+  const [hasFetchedConfig, setHasFetchedConfig] = useState(false);
   const [tempConfig, setTempConfig] = useState({ maxRackCapacity: 50, maxShelfCapacity: 10 });
 
   useEffect(() => {
     if (activeTab === 'logs') {
-      dispatch(fetchActivityLogs({ page, limit })).finally(() => {
-        hasFetchedLogs.current = true;
-      });
-    } else {
-      dispatch(fetchLibraryConfig());
-      dispatch(fetchRacks());
+      const loadLogs = async () => {
+        await dispatch(fetchActivityLogs({ page, limit }));
+        setHasFetchedLogs(true);
+      };
+      loadLogs();
     }
   }, [dispatch, page, limit, activeTab]);
+
+  useEffect(() => {
+    if (activeTab === 'config') {
+      const loadConfig = async () => {
+        await Promise.all([
+          dispatch(fetchLibraryConfig()),
+          dispatch(fetchRacks())
+        ]);
+        setHasFetchedConfig(true);
+      };
+      loadConfig();
+    }
+  }, [dispatch, activeTab]);
 
   // Calculate usage stats
   const storageStats = useMemo(() => {
@@ -40,7 +53,7 @@ const System = () => {
     racks.forEach(rack => {
       totalBooks += rack.totalQuantity || 0;
       if ((rack.totalQuantity || 0) > maxBooksInRack) maxBooksInRack = rack.totalQuantity;
-      
+
       if (rack.shelves) {
         Object.values(rack.shelves).forEach(shelf => {
           if ((shelf.totalQuantity || 0) > maxBooksInShelf) maxBooksInShelf = shelf.totalQuantity;
@@ -85,18 +98,16 @@ const System = () => {
       <div className="flex overflow-x-auto no-scrollbar gap-4 md:gap-8 border-b border-gray-200 mb-6 md:mb-8 whitespace-nowrap">
         <button
           onClick={() => setActiveTab('logs')}
-          className={`pb-4 px-2 text-xs md:text-sm font-medium transition-colors relative shrink-0 ${
-            activeTab === 'logs' ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'
-          }`}
+          className={`pb-4 px-2 text-xs md:text-sm font-medium transition-colors relative shrink-0 ${activeTab === 'logs' ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'
+            }`}
         >
           Activity History
           {activeTab === 'logs' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600" />}
         </button>
         <button
           onClick={() => setActiveTab('config')}
-          className={`pb-4 px-2 text-xs md:text-sm font-medium transition-colors relative shrink-0 ${
-            activeTab === 'config' ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'
-          }`}
+          className={`pb-4 px-2 text-xs md:text-sm font-medium transition-colors relative shrink-0 ${activeTab === 'config' ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'
+            }`}
         >
           Storage Settings
           {activeTab === 'config' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600" />}
@@ -105,7 +116,7 @@ const System = () => {
 
       {activeTab === 'logs' ? (
         <div className="animate-in fade-in duration-500">
-          {(logsLoading || !hasFetchedLogs.current) ? (
+          {(logsLoading && logs.length === 0) ? (
             <ListSkeleton count={5} />
           ) : logsError ? (
             <div className="p-4 bg-red-50 text-red-700 rounded-lg border border-red-100 text-sm">
@@ -206,11 +217,10 @@ const System = () => {
                 <span className="text-xs text-gray-400 font-medium italic">/ {tempConfig.maxRackCapacity}</span>
               </div>
               <div className="mt-4 h-1.5 w-full bg-gray-50 rounded-full overflow-hidden">
-                <div 
-                  className={`h-full rounded-full transition-all duration-1000 ${
-                    (storageStats.maxBooksInRack / tempConfig.maxRackCapacity) > 0.9 ? 'bg-red-500' : 'bg-orange-500'
-                  }`} 
-                  style={{ width: `${Math.min((storageStats.maxBooksInRack / tempConfig.maxRackCapacity) * 100, 100)}%` }} 
+                <div
+                  className={`h-full rounded-full transition-all duration-1000 ${(storageStats.maxBooksInRack / tempConfig.maxRackCapacity) > 0.9 ? 'bg-red-500' : 'bg-orange-500'
+                    }`}
+                  style={{ width: `${Math.min((storageStats.maxBooksInRack / tempConfig.maxRackCapacity) * 100, 100)}%` }}
                 />
               </div>
             </div>
