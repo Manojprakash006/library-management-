@@ -33,16 +33,18 @@ const StaffManagement = () => {
   const [search, setSearch] = useState("");
   const [showIssueBook, setShowIssueBook] = useState(false);
 
-  const hasFetched = useRef(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   useEffect(() => {
-    dispatch(fetchStaff({ page, limit })).finally(() => {
-      hasFetched.current = true;
-    });
-    
-    if (!stats) {
-      dispatch(fetchStaffStats());
-    }
+    const loadData = async () => {
+      const promises = [dispatch(fetchStaff({ page, limit }))];
+      if (!stats) {
+        promises.push(dispatch(fetchStaffStats()));
+      }
+      await Promise.all(promises);
+      setHasFetched(true);
+    };
+    loadData();
   }, [dispatch, page, limit]);
 
   const handlePageChange = (newPage: number) => {
@@ -192,14 +194,8 @@ const StaffManagement = () => {
           </thead>
 
           <tbody className="divide-y divide-gray-200">
-            {(isLoading || !hasFetched.current) ? (
-              isLoading || !hasFetched.current ? <TableSkeleton rows={8} columns={9} /> : (
-                <tr>
-                  <td colSpan={9} className="p-12 text-center text-gray-400 bg-gray-50/50">
-                    No staff found in the system.
-                  </td>
-                </tr>
-              )
+            {(isLoading && staff.length === 0) ? (
+              <TableSkeleton rows={8} columns={9} />
             ) : (
 
               <>
