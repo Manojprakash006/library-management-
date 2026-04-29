@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { 
   fetchMemberNotifications, 
@@ -15,12 +15,14 @@ import ListSkeleton from '../../components/shared/ListSkeleton';
 const NotificationsPage = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { notifications, isLoading } = useSelector((state: RootState) => state.notifications);
-  const hasFetched = useRef(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   useEffect(() => {
-    dispatch(fetchMemberNotifications()).finally(() => {
-      hasFetched.current = true;
-    });
+    const loadNotifications = async () => {
+      await dispatch(fetchMemberNotifications());
+      setHasFetched(true);
+    };
+    loadNotifications();
   }, [dispatch]);
 
   const handleMarkAsRead = async (id: string, read: boolean) => {
@@ -82,7 +84,7 @@ const NotificationsPage = () => {
       </div>
 
       <div className="space-y-4">
-        {(isLoading || !hasFetched.current) ? (
+        {(isLoading && notifications.length === 0) ? (
           <ListSkeleton count={4} />
         ) : notifications.length === 0 ? (
           <div className="text-center p-12 bg-white rounded-xl border border-gray-100">

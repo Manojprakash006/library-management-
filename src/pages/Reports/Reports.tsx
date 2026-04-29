@@ -4,10 +4,7 @@ import { Calendar, AlertTriangle, MapPin, Users } from "lucide-react";
 import { FONTS } from "../../uiconstants/constants";
 import type { AppDispatch, RootState } from "../../store/store";
 import {
-  fetchDailyIssueReturn,
-  fetchOverdueReport,
-  fetchRackInventory,
-  fetchMemberActivity,
+  fetchAllReports,
 } from "../../store/slices/reportsSlice";
 import Loader from "../../components/shared/Loader";
 import CardSkeleton from "../../components/shared/CardSkeleton";
@@ -27,21 +24,17 @@ const Reports = () => {
 
   useEffect(() => {
     const initFetch = async () => {
-      const promises = [];
-      if (!dailyIssueReturn) promises.push(dispatch(fetchDailyIssueReturn()));
-      if (!overdueReport) promises.push(dispatch(fetchOverdueReport()));
-      if (!rackInventory || rackInventory.length === 0) promises.push(dispatch(fetchRackInventory()));
-      if (!memberActivity) promises.push(dispatch(fetchMemberActivity()));
-      
-      if (promises.length > 0) {
-        await Promise.all(promises);
-      }
+      if (hasFetched) return;
       setHasFetched(true);
+      
+      try {
+        await dispatch(fetchAllReports());
+      } catch (err) {
+        console.error("Failed to fetch reports:", err);
+      }
     };
 
-    if (!hasFetched) {
-      initFetch();
-    }
+    initFetch();
   }, [dispatch, hasFetched]);
 
   const today = new Date().toLocaleDateString('en-GB', {
@@ -58,21 +51,25 @@ const Reports = () => {
 
   return (
     <div className="p-6 min-h-screen">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-800">System Reports</h1>
+      </div>
+
       {(isLoading || !hasFetched) && !dailyIssueReturn && !overdueReport && rackInventory.length === 0 && !memberActivity && (
         <CardSkeleton count={4} />
       )}
 
       {!isLoading && error && (
         <div className="text-center py-4 mb-4">
-          <p className="text-red-500">Error: {error}</p>
+          <p className="text-red-500 bg-red-50 p-4 rounded-lg border border-red-100">Error: {error}</p>
         </div>
       )}
 
-      {!error && (dailyIssueReturn || overdueReport || rackInventory.length > 0 || memberActivity) && (
+      {(dailyIssueReturn || overdueReport || rackInventory.length > 0 || memberActivity) && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Daily Issue & Return Report */}
-            <div className="bg-white rounded-xl shadow-sm p-5">
+            <div className="bg-white rounded-xl shadow-sm p-5 border border-gray-100">
               <div className="flex items-center gap-2 mb-4">
                 <Calendar className="w-5 h-5 text-blue-600" />
                 <h2 className="font-semibold text-gray-700">
