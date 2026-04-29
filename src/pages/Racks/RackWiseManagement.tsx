@@ -28,15 +28,13 @@ const RackWiseBookManagement = () => {
 
   useEffect(() => {
     const initFetch = async () => {
-      if (!racks || racks.length === 0) {
-        await dispatch(fetchRacks());
-      }
+      await dispatch(fetchRacks());
       setHasFetched(true);
     };
     if (!hasFetched) {
       initFetch();
     }
-  }, [dispatch, racks?.length, hasFetched]);
+  }, [dispatch, hasFetched]);
 
   return (
     <div className="p-6 bg-white">
@@ -62,7 +60,7 @@ const RackWiseBookManagement = () => {
         </div>
       </div>
 
-      {(isLoading || (racks.length === 0 && !hasFetched)) && (
+      {(isLoading && racks.length === 0) && (
         <CardSkeleton count={3} />
       )}
 
