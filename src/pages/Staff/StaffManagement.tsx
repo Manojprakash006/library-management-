@@ -5,6 +5,7 @@ import { fetchStaff, fetchStaffStats, removeStaff } from "../../features/Staff/t
 import { setPagination } from "../../store/slices/staffSlice";
 import { FONTS } from "../../uiconstants/constants";
 import Pagination from "../../components/shared/Pagination";
+import { socketService } from "../../services/socketService";
 
 import { Eye, Edit2, Trash2, Users, UserCheck, UserMinus } from "lucide-react";
 import Inactivestaff from "../../components/staff/Inactivestaff";
@@ -16,7 +17,6 @@ import toast from "react-hot-toast";
 import type { Staff } from "../../types/Types";
 import Loader from "../../components/shared/Loader";
 import TableSkeleton from "../../components/shared/TableSkeleton";
-
 import IssueBook from "../../components/IssueBook/IssueBook";
 
 const StaffManagement = () => {
@@ -48,6 +48,23 @@ const StaffManagement = () => {
 
     return () => clearTimeout(delayDebounceFn);
   }, [dispatch, search, statusFilter, limit]);
+
+  useEffect(() => {
+    const refreshData = () => {
+      dispatch(fetchStaff({ 
+        page, 
+        limit, 
+        search, 
+        status: statusFilter === 'all' ? undefined : statusFilter 
+      }));
+      dispatch(fetchStaffStats());
+    };
+
+    socketService.on("STAFF_UPDATED", refreshData);
+    return () => {
+      socketService.off("STAFF_UPDATED", refreshData);
+    };
+  }, [dispatch, page, limit, search, statusFilter]);
 
   useEffect(() => {
     if (!stats) {

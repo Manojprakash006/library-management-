@@ -15,7 +15,7 @@ import { socketService } from "../../services/socketService";
 
 const BooksRequest = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { requests, pendingCount, isLoading, error, total } = useSelector((state: RootState) => state.requests);
+  const { requests, pendingCount, isLoading, error, total, page, limit, totalPages } = useSelector((state: RootState) => state.requests);
   const { books, isLoading: isLoadingBooks } = useSelector((state: RootState) => state.books);
   const { members, isLoading: isLoadingMembers } = useSelector((state: RootState) => state.members);
 
@@ -29,33 +29,22 @@ const BooksRequest = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [hasFetched, setHasFetched] = useState(false);
 
-  const limit = 1000;
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
-    // Immediate fetch on mount or tab change
+    // Reset page to 1 on tab change or search
+    setCurrentPage(1);
+  }, [activeTab]);
+
+  useEffect(() => {
     dispatch(fetchAllRequests({
-      page: 1,
+      page: currentPage,
       limit: limit,
-      status: activeTab === 'pending' ? 'pending' : undefined,
+      status: activeTab === 'pending' ? 'Pending' : 'Approved,Rejected,Cancelled',
       search: searchTerm
     }));
     dispatch(fetchPendingRequestsCount());
-  }, [dispatch, activeTab]);
-
-  useEffect(() => {
-    if (!searchTerm) return;
-
-    const delayDebounceFn = setTimeout(() => {
-      dispatch(fetchAllRequests({
-        page: 1,
-        limit: limit,
-        status: activeTab === 'pending' ? 'pending' : undefined,
-        search: searchTerm
-      }));
-    }, 500);
-
-    return () => clearTimeout(delayDebounceFn);
-  }, [searchTerm, dispatch, activeTab]);
+  }, [dispatch, activeTab, currentPage, searchTerm]);
 
   useEffect(() => {
     dispatch(fetchBooks({ page: 1, limit: 1000 }));
@@ -66,7 +55,7 @@ const BooksRequest = () => {
       dispatch(fetchAllRequests({
         page: 1,
         limit: limit,
-        status: activeTab === 'pending' ? 'pending' : undefined,
+        status: activeTab === 'pending' ? 'Pending' : 'Approved,Rejected,Cancelled',
         search: searchTerm
       }));
       dispatch(fetchPendingRequestsCount());
@@ -219,29 +208,25 @@ const BooksRequest = () => {
     return dateB - dateA;
   });
 
+
   const requestsList = useMemo(() => {
-    let list = [...rawRequestsList];
-
-    if (activeTab === 'pending') {
-      list = list.filter((item: any) => item.status?.toLowerCase() === 'pending');
-    } else {
-      list = list.filter((item: any) => item.status?.toLowerCase() !== 'pending');
-    }
-
-    if (!searchTerm) return list;
-    const term = searchTerm.toLowerCase();
-    return list.filter((item: any) => {
-      const bookDetails = getBookDetails(item);
-      const memberDetails = getMemberDetails(item);
-      const requestId = item.requestId || item._id?.slice(-6);
-      return (
-        bookDetails.title.toLowerCase().includes(term) ||
-        memberDetails.name.toLowerCase().includes(term) ||
-        memberDetails.memberId.toLowerCase().includes(term) ||
-        requestId.toLowerCase().includes(term)
-      );
+    if (!rawRequestsList) return [];
+    
+    // Safety Net: Client-side filtering in case server returns mixed data
+    return rawRequestsList.filter((item: any) => {
+      const status = item.status?.toLowerCase();
+      if (activeTab === 'pending') {
+        return status === 'pending';
+      } else {
+        // History tab: show everything EXCEPT pending
+        return status !== 'pending';
+      }
     });
-  }, [rawRequestsList, searchTerm, activeTab, booksMap, membersMap]);
+  }, [rawRequestsList, activeTab]);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
 
   const displayPendingCount = pendingCount || 0;
 
@@ -424,6 +409,18 @@ const BooksRequest = () => {
               <div className="py-8 text-center text-gray-500">No requests found</div>
             )}
           </div>
+        </div>
+      )}
+
+      {total > 0 && (
+        <div className="mt-4">
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+            totalEntries={total}
+            limit={limit}
+          />
         </div>
       )}
 
