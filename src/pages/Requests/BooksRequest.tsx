@@ -29,19 +29,33 @@ const BooksRequest = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [hasFetched, setHasFetched] = useState(false);
 
+  const limit = 1000;
+
   useEffect(() => {
+    // Immediate fetch on mount or tab change
+    dispatch(fetchAllRequests({
+      page: 1,
+      limit: limit,
+      status: activeTab === 'pending' ? 'pending' : undefined,
+      search: searchTerm
+    }));
+    dispatch(fetchPendingRequestsCount());
+  }, [dispatch, activeTab]);
+
+  useEffect(() => {
+    if (!searchTerm) return;
+    
     const delayDebounceFn = setTimeout(() => {
       dispatch(fetchAllRequests({
         page: 1,
-        limit: 1000,
+        limit: limit,
         status: activeTab === 'pending' ? 'pending' : undefined,
         search: searchTerm
       }));
-      dispatch(fetchPendingRequestsCount());
     }, 500);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [dispatch, activeTab, searchTerm]);
+  }, [searchTerm, dispatch, activeTab]);
 
   useEffect(() => {
     dispatch(fetchBooks({ page: 1, limit: 1000 }));
@@ -51,7 +65,7 @@ const BooksRequest = () => {
     const refreshData = () => {
       dispatch(fetchAllRequests({
         page: 1,
-        limit: 1000,
+        limit: limit,
         status: activeTab === 'pending' ? 'pending' : undefined,
         search: searchTerm
       }));
