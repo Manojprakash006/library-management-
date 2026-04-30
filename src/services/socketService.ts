@@ -14,7 +14,10 @@ class SocketService {
 
     if (this.socket?.connected) return;
 
-    this.socket = io(`${this.gatewayUrl}/notifications`, {
+    const baseUrl = this.gatewayUrl.endsWith('/') ? this.gatewayUrl : `${this.gatewayUrl}/`;
+    const url = `${baseUrl}notifications`;
+
+    this.socket = io(url, {
       path: '/library/members/socket.io',
       auth: {
         token: token,
