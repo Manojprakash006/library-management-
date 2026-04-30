@@ -44,7 +44,7 @@ const BooksRequest = () => {
 
   useEffect(() => {
     if (!searchTerm) return;
-    
+
     const delayDebounceFn = setTimeout(() => {
       dispatch(fetchAllRequests({
         page: 1,
@@ -121,7 +121,16 @@ const BooksRequest = () => {
   };
 
   const getBookDetails = (item: any) => {
-    const bookObj = item.book || item.bookId;
+    // 1. Prioritize enriched book object from backend
+    if (item.book && typeof item.book === 'object') {
+      return {
+        title: item.book.title || item.book.bookTitle || "N/A",
+        author: item.book.author || "N/A"
+      };
+    }
+
+    // 2. Fallback to existing logic
+    const bookObj = item.bookId;
     if (bookObj && typeof bookObj === 'object' && bookObj.title) {
       return {
         title: bookObj.title,
@@ -135,7 +144,7 @@ const BooksRequest = () => {
     if (id && booksMap[id]) {
       return {
         title: booksMap[id].title || "N/A",
-        author: booksMap[id].author || "author" in booksMap[id] ? booksMap[id].author : "N/A"
+        author: booksMap[id].author || "N/A"
       };
     }
 
@@ -146,7 +155,18 @@ const BooksRequest = () => {
   };
 
   const getMemberDetails = (item: any) => {
-    const memberObj = item.member || item.memberId;
+    // 1. Prioritize enriched member object from backend
+    if (item.member && typeof item.member === 'object') {
+      return {
+        name: item.member.name || item.member.fullName || "N/A",
+        memberId: item.member.memberId || "N/A",
+        email: item.member.email || "N/A",
+        phone: item.member.phoneNumber || item.member.phone || "N/A"
+      };
+    }
+
+    // 2. Fallback to existing logic
+    const memberObj = item.memberId;
     if (memberObj && typeof memberObj === 'object' && memberObj.name) {
       return {
         name: memberObj.name,
@@ -192,7 +212,7 @@ const BooksRequest = () => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ /g, '-');
   };
-  
+
   const rawRequestsList = [...(requests || [])].sort((a: any, b: any) => {
     const dateA = new Date(a.requestDate || a.createdAt || 0).getTime();
     const dateB = new Date(b.requestDate || b.createdAt || 0).getTime();
