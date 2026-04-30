@@ -13,6 +13,7 @@ import Pagination from "../../components/shared/Pagination";
 import IssueBook from "../../components/IssueBook/IssueBook";
 import ReturnBook from "../../components/ReturnBook/ReturnBook";
 import { CheckCircle } from "lucide-react";
+import { socketService } from "../../services/socketService";
 
 const IssuedBooks: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -28,6 +29,20 @@ const IssuedBooks: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
+    // Initial fetch
+    dispatch(fetchAllIssues({ 
+      page: 1, 
+      limit: 10, 
+      status: activeTab,
+      search: searchTerm 
+    }));
+    dispatch(fetchBooks({ page: 1, limit: 100 }));
+    dispatch(fetchMembers({ page: 1, limit: 100 }));
+  }, [dispatch, activeTab]);
+
+  useEffect(() => {
+    if (!searchTerm) return;
+    
     const delayDebounceFn = setTimeout(() => {
       dispatch(fetchAllIssues({ 
         page: 1, 
@@ -41,9 +56,30 @@ const IssuedBooks: React.FC = () => {
   }, [dispatch, activeTab, searchTerm]);
 
   useEffect(() => {
-    dispatch(fetchBooks({ page: 1, limit: 1000 }));
-    dispatch(fetchMembers({ page: 1, limit: 1000 }));
-  }, [dispatch]);
+    const refreshIssues = () => {
+      dispatch(fetchAllIssues({ 
+        page: 1, 
+        limit: 10, 
+        status: activeTab,
+        search: searchTerm 
+      }));
+      dispatch(fetchStatCards());
+    };
+
+    socketService.on('ISSUES_UPDATED', refreshIssues);
+    socketService.on('BOOKS_UPDATED', () => dispatch(fetchBooks({ page: 1, limit: 100 })));
+    socketService.on('newNotification', (notification: any) => {
+      if (notification.type?.includes('ISSUE') || notification.type?.includes('BOOK')) {
+        refreshIssues();
+      }
+    });
+
+    return () => {
+      socketService.off('ISSUES_UPDATED');
+      socketService.off('BOOKS_UPDATED');
+      socketService.off('newNotification');
+    };
+  }, [dispatch, activeTab, searchTerm]);
 
   const handlePageChange = (newPage: number) => {
     dispatch(fetchAllIssues({ 
@@ -60,8 +96,6 @@ const IssuedBooks: React.FC = () => {
 
       await Promise.all([
         dispatch(fetchAllIssues({ page, limit, status: activeTab })),
-        dispatch(fetchBooks({ page: 1, limit: 1000 })),
-        dispatch(fetchMembers({ page: 1, limit: 1000 })),
         dispatch(fetchStatCards())
       ]);
 

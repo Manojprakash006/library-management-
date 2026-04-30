@@ -195,10 +195,12 @@ const issuedBooksSlice = createSlice({
       })
       .addCase(returnBookIssue.fulfilled, (state, action) => {
         state.isLoading = false;
-        const index = state.issues.findIndex((issue) => issue._id === action.payload._id);
-        if (index !== -1) {
-          state.issues[index] = action.payload;
-        }
+        // Filter out the returned issue from the current list so it disappears immediately
+        // Especially useful when viewing "Active" issues
+        state.issues = state.issues.filter((issue) => issue._id !== (action.payload._id || action.payload.data?._id));
+        
+        // Also update the total count
+        state.total = Math.max(0, state.total - 1);
       })
       .addCase(returnBookIssue.rejected, (state, action) => {
         state.isLoading = false;
