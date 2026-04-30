@@ -10,7 +10,7 @@ import { fetchAllRequests, setPagination, fetchPendingRequestsCount } from "../.
 import { fetchBooks } from "../../store/slices/booksSlice";
 import { fetchMembers } from "../../store/slices/membersSlice";
 import IssueBook from "../../components/IssueBook/IssueBook";
-import Pagination from "../../components/shared/Pagination"; 
+import Pagination from "../../components/shared/Pagination";
 
 const BooksRequest = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -28,37 +28,24 @@ const BooksRequest = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [hasFetched, setHasFetched] = useState(false);
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(10);
-
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
-      dispatch(fetchAllRequests({ 
-        page: 1, 
-        limit: 10, 
+      dispatch(fetchAllRequests({
+        page: 1,
+        limit: 1000,
         status: activeTab === 'pending' ? 'pending' : undefined,
-        search: searchTerm 
+        search: searchTerm
       }));
       dispatch(fetchPendingRequestsCount());
     }, 500);
 
+    return () => clearTimeout(delayDebounceFn);
   }, [dispatch, activeTab, searchTerm]);
 
   useEffect(() => {
     dispatch(fetchBooks({ page: 1, limit: 1000 }));
     dispatch(fetchMembers({ page: 1, limit: 1000 }));
   }, [dispatch]);
-
-  const handlePageChange = (newPage: number) => {
-    dispatch(fetchAllRequests({ 
-      page: newPage, 
-      limit: 10, 
-      status: activeTab === 'pending' ? 'pending' : undefined,
-      search: searchTerm 
-    }));
-  };
-
-
 
   const booksMap = useMemo(() => {
     const map: Record<string, any> = {};
@@ -91,8 +78,6 @@ const BooksRequest = () => {
     setshowPendingbook(true);
   };
 
-
-
   const getBookDetails = (item: any) => {
     const bookObj = item.book || item.bookId;
     if (bookObj && typeof bookObj === 'object' && bookObj.title) {
@@ -103,7 +88,7 @@ const BooksRequest = () => {
     }
 
     const id = (typeof item?.book === 'string' ? item.book : null) ||
-               (typeof item?.bookId === 'string' ? item.bookId : null);
+      (typeof item?.bookId === 'string' ? item.bookId : null);
 
     if (id && booksMap[id]) {
       return {
@@ -130,7 +115,7 @@ const BooksRequest = () => {
     }
 
     const id = (typeof item?.member === 'string' ? item.member : null) ||
-               (typeof item?.memberId === 'string' ? item.memberId : null);
+      (typeof item?.memberId === 'string' ? item.memberId : null);
 
     if (id && membersMap[id]) {
       const found = membersMap[id];
@@ -165,6 +150,7 @@ const BooksRequest = () => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ /g, '-');
   };
+  
   const rawRequestsList = [...(requests || [])].sort((a: any, b: any) => {
     const dateA = new Date(a.requestDate || a.createdAt || 0).getTime();
     const dateB = new Date(b.requestDate || b.createdAt || 0).getTime();
@@ -195,11 +181,6 @@ const BooksRequest = () => {
     });
   }, [rawRequestsList, searchTerm, activeTab, booksMap, membersMap]);
 
-  const paginatedRequests = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    return requestsList.slice(startIndex, startIndex + itemsPerPage);
-  }, [requestsList, currentPage, itemsPerPage]);
-
   const displayPendingCount = pendingCount || 0;
 
   return (
@@ -229,9 +210,8 @@ const BooksRequest = () => {
         <div className="flex items-center border-b border-gray-100">
           <button
             onClick={() => setActiveTab('pending')}
-            className={`px-6 py-3 text-sm font-semibold transition-all relative ${
-              activeTab === 'pending' ? 'text-pink-600' : 'text-gray-500 hover:text-gray-700'
-            }`}
+            className={`px-6 py-3 text-sm font-semibold transition-all relative ${activeTab === 'pending' ? 'text-pink-600' : 'text-gray-500 hover:text-gray-700'
+              }`}
           >
             Pending Requests
             <span className="ml-2 rounded-full bg-pink-100 px-2 py-0.5 text-[11px] font-bold text-pink-700">
@@ -243,9 +223,8 @@ const BooksRequest = () => {
           </button>
           <button
             onClick={() => setActiveTab('history')}
-            className={`px-6 py-3 text-sm font-semibold transition-all relative ${
-              activeTab === 'history' ? 'text-pink-600' : 'text-gray-500 hover:text-gray-700'
-            }`}
+            className={`px-6 py-3 text-sm font-semibold transition-all relative ${activeTab === 'history' ? 'text-pink-600' : 'text-gray-500 hover:text-gray-700'
+              }`}
           >
             Request History
             {activeTab === 'history' && (
@@ -291,7 +270,7 @@ const BooksRequest = () => {
                 </div>
               ))
             ) : (
-              paginatedRequests.map((item: any, index: number) => {
+              requestsList.map((item: any, index: number) => {
                 const bookDetails = getBookDetails(item);
                 const memberDetails = getMemberDetails(item);
                 const activeIssuesCount = getActiveIssuesCount(item);
@@ -310,7 +289,7 @@ const BooksRequest = () => {
                     </div>
                     <div>
                       <p className="font-semibold text-gray-900">
-                         {memberDetails.name}{" "}
+                        {memberDetails.name}{" "}
                         <span className="text-xs text-gray-500 font-normal">(ID: {memberDetails.memberId})</span>
                       </p>
                       <p className="text-xs text-gray-500">{memberDetails.email}</p>
@@ -320,29 +299,27 @@ const BooksRequest = () => {
                       </span>
                     </div>
                     <div>
-                      <span className={`px-2 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider ${
-                        item.requestType?.includes("Home") ? "bg-purple-100 text-purple-700" : "bg-cyan-100 text-cyan-700"
-                      }`}>
+                      <span className={`px-2 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider ${item.requestType?.includes("Home") ? "bg-purple-100 text-purple-700" : "bg-cyan-100 text-cyan-700"
+                        }`}>
                         {item.requestType || "N/A"}
                       </span>
                     </div>
                     <p className="text-gray-600 font-medium">{formatDate(requestDate)}</p>
                     <div>
-                      <span className={`rounded-full px-3 py-1 text-xs text-white ${
-                        item.status?.toLowerCase() === "rejected" ? "bg-red-500" :
+                      <span className={`rounded-full px-3 py-1 text-xs text-white ${item.status?.toLowerCase() === "rejected" ? "bg-red-500" :
                         item.status?.toLowerCase() === "pending" ? "bg-yellow-500" :
-                        item.status?.toLowerCase() === "approved" ? "bg-green-500" :
-                        item.status?.toLowerCase() === "issued" ? "bg-blue-600" :
-                        item.status?.toLowerCase() === "returned" ? "bg-teal-500" : "bg-gray-500"
-                      }`}>
+                          item.status?.toLowerCase() === "approved" ? "bg-green-500" :
+                            item.status?.toLowerCase() === "issued" ? "bg-blue-600" :
+                              item.status?.toLowerCase() === "returned" ? "bg-teal-500" : "bg-gray-500"
+                        }`}>
                         {item.status || "Unknown"}
                       </span>
                     </div>
                     <div className="flex justify-start md:justify-center gap-2">
                       {item.status?.toLowerCase() === "pending" && (
                         <>
-                          <button 
-                            className="rounded-lg border border-gray-200 p-2 hover:bg-gray-100 text-gray-600 transition-colors" 
+                          <button
+                            className="rounded-lg border border-gray-200 p-2 hover:bg-gray-100 text-gray-600 transition-colors"
                             onClick={() => handleViewPending(item._id)}
                             title="View request"
                           >
@@ -370,9 +347,8 @@ const BooksRequest = () => {
                       {item.status?.toLowerCase() !== "pending" && (
                         <div className="flex flex-col items-center">
                           <span className="text-[10px] text-gray-400 uppercase font-bold">Processed On</span>
-                          <span className={`rounded-lg px-3 py-1 text-xs border ${
-                            item.status?.toLowerCase() === 'rejected' ? 'bg-red-50 border-red-100 text-red-600' : 'bg-green-50 border-green-100 text-green-600'
-                          }`}>
+                          <span className={`rounded-lg px-3 py-1 text-xs border ${item.status?.toLowerCase() === 'rejected' ? 'bg-red-50 border-red-100 text-red-600' : 'bg-green-50 border-green-100 text-green-600'
+                            }`}>
                             {formatDate(item.updatedAt)}
                           </span>
                         </div>
@@ -386,13 +362,6 @@ const BooksRequest = () => {
               <div className="py-8 text-center text-gray-500">No requests found</div>
             )}
           </div>
-          <Pagination
-            currentPage={currentPage}
-            totalPages={Math.ceil(requestsList.length / itemsPerPage)}
-            onPageChange={(p) => setCurrentPage(p)}
-            totalEntries={requestsList.length}
-            limit={itemsPerPage}
-          />
         </div>
       )}
 

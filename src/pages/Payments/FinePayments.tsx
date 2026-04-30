@@ -72,9 +72,6 @@ export const FinePayments = () => {
     }
   }, [createReason, bookPrice]);
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(10);
-
   const [hasFetched, setHasFetched] = useState(false);
 
   useEffect(() => {
@@ -82,31 +79,28 @@ export const FinePayments = () => {
       if (searchQuery.trim()) {
         handleSearch();
       } else {
-        dispatch(fetchAllSystemFines({ page: 1, limit: 10 }));
+        dispatch(fetchAllSystemFines({ page: 1, limit: 1000 }));
       }
     }, 500);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [dispatch, searchQuery, limit]);
+  }, [dispatch, searchQuery]);
 
   useEffect(() => {
     dispatch(fetchBooks({ page: 1, limit: 1000 }));
     dispatch(fetchMembers({ page: 1, limit: 1000 }));
   }, [dispatch]);
 
-  const handlePageChange = (newPage: number) => {
-    dispatch(fetchAllSystemFines({ page: newPage, limit }));
-  };
 
   const handleSearch = () => {
     if (searchQuery.trim()) {
-      dispatch(fetchAllSystemFines({ page: 1, limit: 10, search: searchQuery }));
+      dispatch(fetchAllSystemFines({ page: 1, limit: 1000, search: searchQuery }));
     }
   };
 
   const handleClearSearch = () => {
     setSearchQuery('');
-    dispatch(fetchAllSystemFines({ page: 1, limit: 10 }));
+    dispatch(fetchAllSystemFines({ page: 1, limit: 1000 }));
   };
 
   const getBookTitle = (fine: any) => {
@@ -392,17 +386,6 @@ export const FinePayments = () => {
                 </tbody>
             </table>
           </div>
-          {!isLoading && fines.length > 0 && (
-            <div className="mt-4">
-              <Pagination
-                currentPage={page}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
-                totalEntries={total}
-                limit={limit}
-              />
-            </div>
-          )}
         </div>
 
         {/* Right Panel: Payment Panel */}
