@@ -4,7 +4,8 @@ import type { RootState, AppDispatch } from "../../store/store";
 import { 
   fetchRecentBooks, 
   fetchOverdueBooks, 
-  fetchPendingRequests 
+  fetchPendingRequests,
+  fetchStatCards
 } from "../../store/slices/dashboardSlice";
 import { COLORS, FONTS } from "../../uiconstants/constants";
 import RecentIssues from "../../components/Dashboard/RecentIssues";
@@ -12,6 +13,8 @@ import OverdueBooks from "../../components/Dashboard/OverdueBooks";
 import QuickActions from "../../components/Dashboard/QuickActions";
 import { Pending } from "../../components/Dashboard/Pending";
 import { Plus } from "lucide-react";
+import { socketService } from "../../services/socketService";
+import IssueBook from "../../components/IssueBook/IssueBook";
 
 const OverView = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -48,6 +51,29 @@ const OverView = () => {
 
     loadDashboardData();
   }, [dispatch, hasFetched]);
+
+  useEffect(() => {
+    // Real-time updates for dashboard
+    const handleBooksUpdate = () => {
+      dispatch(fetchRecentBooks());
+      dispatch(fetchOverdueBooks());
+      dispatch(fetchPendingRequests());
+      dispatch(fetchStatCards());
+    };
+
+    socketService.on('BOOKS_UPDATED', handleBooksUpdate);
+    socketService.on('newNotification', (notification: any) => {
+      // Also refresh if a new request is received
+      if (notification.type?.includes('REQUEST')) {
+        handleBooksUpdate();
+      }
+    });
+
+    return () => {
+      socketService.off('BOOKS_UPDATED');
+      socketService.off('newNotification');
+    };
+  }, [dispatch]);
 
   return (
     <>
