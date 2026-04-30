@@ -28,16 +28,17 @@ const Members = () => {
 
   const [hasFetched, setHasFetched] = useState(false);
 
+  // Debounced search effect
   useEffect(() => {
-    const loadData = async () => {
-      await dispatch(fetchMembers({ page, limit }));
-      setHasFetched(true);
-    };
-    loadData();
-  }, [dispatch, page, limit]);
+    const delayDebounceFn = setTimeout(() => {
+      dispatch(fetchMembers({ page: 1, limit, search }));
+    }, 500);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [dispatch, search, limit]);
 
   const handlePageChange = (newPage: number) => {
-    dispatch(setPagination({ page: newPage, limit }));
+    dispatch(fetchMembers({ page: newPage, limit, search }));
   };
 
   const handleDeleteMember = async (member: Member) => {
@@ -49,12 +50,6 @@ const Members = () => {
       toast.error("Failed to delete member");
     }
   };
-
-  const filtered = members.filter(
-    (m) =>
-      m.name?.toLowerCase().includes(search.toLowerCase()) ||
-      m.email?.toLowerCase().includes(search.toLowerCase())
-  );
 
   return (
     <div className="p-8">
@@ -105,7 +100,7 @@ const Members = () => {
               <TableSkeleton rows={8} columns={7} />
             ) : (
               <>
-                {filtered.map((member) => {
+                {members.map((member) => {
 
                 const activeCount = member.currentlyBorrowed ?? member.booksHeld ?? 0;
                 const joinedDate = member.membershipDate || member.createdAt;
@@ -159,17 +154,10 @@ const Members = () => {
                   </tr>
                 );
                 })}
-                {!isLoading && hasFetched && members.length > 0 && filtered.length === 0 && (
+                {!isLoading && members.length === 0 && (
                   <tr>
                     <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
-                      No members matching your search found
-                    </td>
-                  </tr>
-                )}
-                {!isLoading && hasFetched && members.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
-                      No members found in the system
+                      No members found
                     </td>
                   </tr>
                 )}

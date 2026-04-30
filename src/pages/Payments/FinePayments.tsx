@@ -21,7 +21,6 @@ export const FinePayments = () => {
   const { issues } = useSelector((state: RootState) => state.issuedBooks);
   const { books } = useSelector((state: RootState) => state.books);
   const { members } = useSelector((state: RootState) => state.members);
-  // console.log("from payment :", members);
   
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState<'Member ID' | 'Email'>('Member ID');
@@ -79,168 +78,63 @@ export const FinePayments = () => {
   const [hasFetched, setHasFetched] = useState(false);
 
   useEffect(() => {
-    const currentQuery = searchQuery.trim().toLowerCase();
-    
-    const loadInitialData = async () => {
-      if (hasFetched && !currentQuery) return;
-      if (!currentQuery) setHasFetched(true);
-      
-      try {
-        if (!currentQuery) {
-          await dispatch(fetchAllSystemFines({ page: 1, limit: 100 }));
-        }
-
-        // Parallel fetch for lookups to save time
-        const lookupPromises = [];
-        if (!issues || issues.length === 0) lookupPromises.push(dispatch(fetchAllIssues({ page: 1, limit: 100 })));
-        if (!books || books.length === 0) lookupPromises.push(dispatch(fetchBooks({ page: 1, limit: 100 })));
-        if (!members || members.length === 0) lookupPromises.push(dispatch(fetchMembers({ page: 1, limit: 100 })));
-        
-        if (lookupPromises.length > 0) {
-          await Promise.all(lookupPromises);
-        }
-      } catch (err) {
-        console.error("Error loading initial payment data:", err);
+    const delayDebounceFn = setTimeout(() => {
+      if (searchQuery.trim()) {
+        handleSearch();
+      } else {
+        dispatch(fetchAllSystemFines({ page: 1, limit: 10 }));
       }
-    };
+    }, 500);
 
-    loadInitialData();
-  }, [dispatch, searchQuery === '']); // Removed activeTab dependency
+    return () => clearTimeout(delayDebounceFn);
+  }, [dispatch, searchQuery, limit]);
 
   useEffect(() => {
-    setCurrentPage(1);
-  }, [activeTab, searchQuery]);
+    dispatch(fetchBooks({ page: 1, limit: 1000 }));
+    dispatch(fetchMembers({ page: 1, limit: 1000 }));
+  }, [dispatch]);
 
-  const booksMap = useMemo(() => {
-    const map: Record<string, string> = {};
-    books.forEach((b: any) => {
-      const id = b._id || b.id;
-      if (id) map[id] = b.title;
-    });
-    return map;
-  }, [books]);
+  const handlePageChange = (newPage: number) => {
+    dispatch(fetchAllSystemFines({ page: newPage, limit }));
+  };
 
-  const membersMap = useMemo(() => {
-    const map: Record<string, { name: string; memberId: string; email?: string; phone?: string }> = {};
-    members.forEach((m: any) => {
-      const id = m._id || m.id;
-      if (id) {
-        map[id] = { 
-          name: m.fullName || m.name, 
-          memberId: m.memberId,
-          email: m.email,
-          phone: m.phoneNumber || m.phone
-        };
-      }
-    });
-    return map;
-  }, [members]);
+  const handleSearch = () => {
+    if (searchQuery.trim()) {
+      dispatch(fetchAllSystemFines({ page: 1, limit: 10, search: searchQuery }));
+    }
+  };
+
+  const handleClearSearch = () => {
+    setSearchQuery('');
+    dispatch(fetchAllSystemFines({ page: 1, limit: 10 }));
+  };
+
+  const getBookTitle = (fine: any) => {
+    if (fine.bookName) return fine.bookName;
+    if (fine.bookTitle) return fine.bookTitle;
+    const bookId = (typeof fine.bookId === 'object' ? fine.bookId?._id : fine.bookId) || fine.book;
+    const book = books.find((b: any) => (b._id || b.id) === bookId);
+    return book ? book.title : "N/A";
+  };
+
+  const getMemberInfo = (fine: any) => {
+    if (fine.memberName) return { name: fine.memberName, id: fine.memberId || "N/A" };
+    const memberId = (typeof fine.memberId === 'object' ? fine.memberId?._id : fine.memberId) || fine.member;
+    const member = members.find((m: any) => (m._id || m.id) === memberId || m.memberId === memberId);
+    return member ? { name: member.fullName || member.name, id: member.memberId } : { name: "Unknown", id: "N/A" };
+  };
 
   const getMemberFromId = (id: string) => {
     return members.find(m => (m._id || m.id) === id || m.memberId === id);
   };
 
-  const handlePageChange = (newPage: number) => {
-    dispatch(setPagination({ page: newPage, limit }));
-  };
-
-  const handleSearch = () => {
-    dispatch(setPagination({ page: 1, limit }));
-
-    const query = searchQuery.trim().toLowerCase();
-
-    if (!query) {
-      dispatch(fetchAllSystemFines({ page: 1, limit }));
-      setSelectedMemberId(null);
-      return;
-    }
-
-    let member = null;
-
-    if (searchType === 'Member ID') {
-      member = members.find(
-        (m: any) =>
-          m.memberId?.toLowerCase() === query
-      );
-    } else if (searchType === 'Email') {
-      member = members.find(
-        (m: any) =>
-          m.email?.toLowerCase() === query
-      );
-    }
-
-    if (!member) {
-      toast.error(`No member found with this ${searchType}`);
-      dispatch(clearFines());
-      return;
-    }
-
-    const memberObjectId = member._id || member.id;
-
-    const fetchMemberData = async () => {
-      await dispatch(
-        fetchMemberFines({
-          memberId: memberObjectId,
-          params: { page: 1, limit: 1000 },
-        })
-      );
-      setHasFetched(true);
-    };
-    fetchMemberData();
-
-    setSelectedMemberId(null);
-  };
-
-  const handleClearSearch = () => {
-    setSearchQuery('');
-    setSelectedMemberId(null);
-    setCurrentPage(1);
-    dispatch(fetchAllSystemFines({ page: 1, limit: 1000 }));
-  };
-
-  const [memberRecentBooks, setMemberRecentBooks] = useState<any[]>([]);
-
-  useEffect(() => {
-    const activeMemberId = getMemberFromId(createMemberId)?._id || getMemberFromId(createMemberId)?.id || createMemberId;
-    
-    if (showCreateModal && activeMemberId && activeMemberId.length > 10) {
-      const fetchHistory = async () => {
-        try {
-          const api = new Client();
-          const response = await api.admin.issueBooks.getByMember(activeMemberId);
-          const history = response.data?.data || response.data || [];
-          // Filter for valid statuses in frontend as well
-          const filtered = history.filter((issue: any) => 
-            ['issued', 'overdue', 'returned'].includes((issue.status || '').toLowerCase())
-          );
-          setMemberRecentBooks(filtered);
-        } catch (err) {
-          console.error("Error fetching member history:", err);
-          setMemberRecentBooks([]);
-        }
-      };
-      fetchHistory();
-    } else if (!showCreateModal) {
-      setMemberRecentBooks([]);
-    }
-  }, [showCreateModal, createMemberId]);
-
-  const pendingFines = fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID');
-  const paidFines = fines.filter((f: Fine) => f.status === 'paid' || f.status === 'PAID');
-  const displayedFines = activeTab === 'pending' ? pendingFines : paidFines;
-
-  const paginatedFines = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    return displayedFines.slice(startIndex, startIndex + itemsPerPage);
-  }, [displayedFines, currentPage, itemsPerPage]);
-
   const selectedMemberFines = selectedMemberId
-    ? pendingFines.filter((f: Fine) => f.memberId === selectedMemberId)
+    ? fines.filter((f: Fine) => f.memberId === selectedMemberId && (f.status === 'pending' || f.status === 'UNPAID'))
     : [];
 
-  const selectedMemberPaidFines = selectedMemberId
-    ? paidFines.filter((f: Fine) => f.memberId === selectedMemberId)
-    : [];
+  const handleManualPay = async (fineId: string, amount: number) => {
+    // Logic for individual pay
+  };
 
   const totalPendingAmount = selectedMemberFines.reduce((sum: number, f: Fine) => sum + f.amount, 0);
 
@@ -300,15 +194,21 @@ export const FinePayments = () => {
 
   // Get display member info - API only returns memberId, not name/email/phone
   // Get display member info
-  const displayMember = selectedMemberId ? {
-      memberId: membersMap[selectedMemberId]?.memberId || '', 
-      name: membersMap[selectedMemberId]?.name || 'Unknown Member',
-      email: membersMap[selectedMemberId]?.email || '',
-      phone: membersMap[selectedMemberId]?.phone || '',
-    }
-  : null;
+  const displayMember = selectedMemberId ? (() => {
+    const m = members.find((member: any) => (member._id || member.id) === selectedMemberId || member.memberId === selectedMemberId);
+    return m ? {
+      memberId: m.memberId || '',
+      name: m.fullName || m.name || 'Unknown Member',
+      email: m.email || '',
+      phone: m.phoneNumber || m.phone || '',
+    } : null;
+  })() : null;
   
-    // console.log("log from payment for name, id :", displayMember);
+  
+
+  const pendingFines = fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID');
+  const paidFines = fines.filter((f: Fine) => f.status === 'paid' || f.status === 'PAID');
+  const displayedFines = activeTab === 'pending' ? pendingFines : paidFines;
 
   return (
     <div className="p-4 sm:p-6 min-h-screen pb-20">
@@ -335,7 +235,7 @@ export const FinePayments = () => {
                 </div>
                 <div
                   className="px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 cursor-pointer"
-                  onClick={() => { setSearchType('Email'); setIsDropdownOpen(false); }}
+                onClick={() => { setSearchType('Email'); setIsDropdownOpen(false); }}
                 >
                   Email
                 </div>
@@ -391,13 +291,13 @@ export const FinePayments = () => {
         <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A]">
           <p className="text-xs sm:text-sm text-gray-500">Pending Fines</p>
           <p className="text-xl sm:text-2xl font-bold text-orange-600">
-            {fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID').length}
+            {pendingFines.length}
           </p>
         </div>
         <div className="bg-white rounded-xl shadow-sm p-4 border border-[#0000001A] sm:col-span-2 md:col-span-1">
           <p className="text-xs sm:text-sm text-gray-500">Total Amount</p>
           <p className="text-xl sm:text-2xl font-bold text-red-600">
-            ₹{fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID').reduce((sum: number, f: Fine) => sum + f.amount, 0).toFixed(2)}
+            ₹{pendingFines.reduce((sum: number, f: Fine) => sum + f.amount, 0).toFixed(2)}
           </p>
         </div>
       </div>
@@ -446,17 +346,17 @@ export const FinePayments = () => {
                 <tbody>
                   {(isLoading && fines.length === 0) ? (
                     <TableSkeleton rows={8} columns={6} />
-                  ) : paginatedFines.length === 0 ? (
+                  ) : displayedFines.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="py-12 text-center text-xs sm:text-sm text-gray-400 bg-gray-50/50 rounded-lg">
                         {searchQuery ? 'No fines found matching search.' : 'No fines found in system.'}
                       </td>
                     </tr>
                   ) : (
-                    paginatedFines.map((fine: Fine) => {
+                    displayedFines.map((fine: Fine) => {
                       const status = getStatusDisplay(fine.status);
-                      const member = membersMap[fine.memberId] || { name: 'Unknown', memberId: fine.memberId };
-                      const bookTitle = booksMap[fine.bookId || ''] || fine.bookId || 'Manual Fine';
+                      const memberInfo = getMemberInfo(fine);
+                      const bookTitle = getBookTitle(fine);
 
                       return (
                         <tr
@@ -467,9 +367,9 @@ export const FinePayments = () => {
                           <td className="py-4 text-xs sm:text-sm text-gray-800 font-medium">{fine.fineId || 'Manual'}</td>
                           <td className="py-4">
                             <div className="flex flex-col">
-                              <span className="text-xs sm:text-sm text-blue-600 font-semibold">{member.name}</span>
-                              {member.memberId && member.memberId.length <= 20 && (
-                                <span className="text-[10px] text-gray-500">{member.memberId}</span>
+                              <span className="text-xs sm:text-sm text-blue-600 font-semibold">{memberInfo.name}</span>
+                              {memberInfo.id && memberInfo.id.length <= 20 && (
+                                <span className="text-[10px] text-gray-500">{memberInfo.id}</span>
                               )}
                             </div>
                           </td>
@@ -492,14 +392,14 @@ export const FinePayments = () => {
                 </tbody>
             </table>
           </div>
-          {!isLoading && !error && (
+          {!isLoading && fines.length > 0 && (
             <div className="mt-4">
               <Pagination
-                currentPage={currentPage}
-                totalPages={Math.ceil(displayedFines.length / itemsPerPage)}
-                onPageChange={(p) => setCurrentPage(p)}
-                totalEntries={displayedFines.length}
-                limit={itemsPerPage}
+                currentPage={page}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+                totalEntries={total}
+                limit={limit}
               />
             </div>
           )}

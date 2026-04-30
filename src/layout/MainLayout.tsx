@@ -12,6 +12,11 @@ import toast from "react-hot-toast";
 import { useAuth } from "../contexts/AuthContext";
 import { socketService } from "../services/socketService";
 import { addNotification, setUnreadCount } from "../store/slices/notificationsSlice";
+import { fetchBooks } from "../features/Books/thunks";
+import { fetchAllRequests } from "../features/Requests/thunks";
+import { fetchAllSystemFines } from "../features/Payments/thunks";
+import { fetchAllIssues } from "../features/IssuedBooks/thunks";
+import { registerPushNotifications } from "../services/pushService";
 
 const LogoutButton = () => {
   const navigate = useNavigate();
@@ -101,15 +106,50 @@ const MainLayout = () => {
   const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
+    if ("Notification" in window) {
+      Notification.requestPermission().then(permission => {
+        if (permission === "granted") {
+          registerPushNotifications();
+        }
+      });
+    }
     socketService.connect();
 
     socketService.on('newNotification', (notification) => {
       dispatch(addNotification(notification));
       toast.success(notification.message || "New notification received!");
+      
+      // Browser Desktop Notification
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(notification.title || "Library Update", {
+          body: notification.message,
+          icon: "/favicon.ico"
+        });
+      }
     });
 
     socketService.on('unreadCount', (count) => {
       dispatch(setUnreadCount(count));
+    });
+
+    socketService.on('BOOKS_UPDATED', () => {
+      dispatch(fetchBooks({ page: 1, limit: 1000 }));
+    });
+
+    socketService.on('ISSUES_UPDATED', () => {
+      dispatch(fetchAllIssues({ page: 1, limit: 10 }));
+    });
+
+    socketService.on('REQUESTS_UPDATED', () => {
+      dispatch(fetchAllRequests({ page: 1, limit: 10 }));
+    });
+
+    socketService.on('FINES_UPDATED', () => {
+      dispatch(fetchAllSystemFines({ page: 1, limit: 10 }));
+    });
+
+    socketService.on('DATA_UPDATED', (payload) => {
+      // Background sync - no toast needed
     });
 
     return () => {

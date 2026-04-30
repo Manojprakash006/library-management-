@@ -35,20 +35,33 @@ const StaffManagement = () => {
 
   const [hasFetched, setHasFetched] = useState(false);
 
+  // Debounced search and filter effect
   useEffect(() => {
-    const loadData = async () => {
-      const promises = [dispatch(fetchStaff({ page, limit }))];
-      if (!stats) {
-        promises.push(dispatch(fetchStaffStats()));
-      }
-      await Promise.all(promises);
-      setHasFetched(true);
-    };
-    loadData();
-  }, [dispatch, page, limit]);
+    const delayDebounceFn = setTimeout(() => {
+      dispatch(fetchStaff({ 
+        page: 1, 
+        limit, 
+        search, 
+        status: statusFilter === 'all' ? undefined : statusFilter 
+      }));
+    }, 500);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [dispatch, search, statusFilter, limit]);
+
+  useEffect(() => {
+    if (!stats) {
+      dispatch(fetchStaffStats());
+    }
+  }, [dispatch, stats]);
 
   const handlePageChange = (newPage: number) => {
-    dispatch(setPagination({ page: newPage, limit }));
+    dispatch(fetchStaff({ 
+      page: newPage, 
+      limit, 
+      search, 
+      status: statusFilter === 'all' ? undefined : statusFilter 
+    }));
   };
 
   const handleDeleteStaff = async (staffMember: Staff) => {
@@ -60,27 +73,6 @@ const StaffManagement = () => {
       toast.error("Failed to delete staff");
     }
   };
-
-  const filtered = staff.filter(
-    (s) => {
-      const matchesSearch = 
-        s.fullName?.toLowerCase().includes(search.toLowerCase()) ||
-        s.name?.toLowerCase().includes(search.toLowerCase()) ||
-        s.email?.toLowerCase().includes(search.toLowerCase()) ||
-        s.staffId?.toLowerCase().includes(search.toLowerCase());
-      
-      const isActive = s.status 
-        ? s.status.toLowerCase() === 'active'
-        : s.isActive;
-
-      const matchesStatus = 
-        statusFilter === "all" || 
-        (statusFilter === "active" && isActive) || 
-        (statusFilter === "inactive" && !isActive);
-
-      return matchesSearch && matchesStatus;
-    }
-  );
 
   const totalCount = stats?.totalStaff ?? 0;
   const activeCount = stats?.activeStaff ?? 0;
@@ -199,7 +191,7 @@ const StaffManagement = () => {
             ) : (
 
               <>
-                {filtered.map((staffMember) => {
+                {staff.map((staffMember) => {
                   const displayName = staffMember.fullName || staffMember.name || 'Unknown';
                   const initials = displayName?.split(' ').map((n: string) => n[0]).join('').toUpperCase() || '?';
                   const joinDate = staffMember.joinDate || staffMember.createdAt;
@@ -231,9 +223,6 @@ const StaffManagement = () => {
 
                       <td className="p-3 text-gray-500">
                         {staffMember.lastActive || '-'}
-                        {/* <span className="flex bg-black text-white px-2 py-1 rounded-full text-xs">
-                          Today
-                        </span> */}
                       </td>
 
                       <td className="p-3">
@@ -283,6 +272,13 @@ const StaffManagement = () => {
                     </tr>
                   );
                 })}
+                {!isLoading && staff.length === 0 && (
+                  <tr>
+                    <td colSpan={9} className="px-6 py-8 text-center text-gray-500">
+                      No staff members found
+                    </td>
+                  </tr>
+                )}
               </>
             )}
           </tbody>

@@ -117,7 +117,8 @@ const requestsSlice = createSlice({
       })
       .addCase(addRequest.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.requests.unshift(action.payload);
+        const newRequest = action.payload.data || action.payload;
+        state.requests.unshift(newRequest);
       })
       .addCase(addRequest.rejected, (state, action) => {
         state.isLoading = false;
@@ -130,9 +131,10 @@ const requestsSlice = createSlice({
       })
       .addCase(editRequest.fulfilled, (state, action) => {
         state.isLoading = false;
-        const index = state.requests.findIndex((r) => r._id === action.payload._id);
+        const updatedRequest = action.payload.data || action.payload;
+        const index = state.requests.findIndex((r) => r._id === updatedRequest._id);
         if (index !== -1) {
-          state.requests[index] = action.payload;
+          state.requests[index] = updatedRequest;
         }
       })
       .addCase(editRequest.rejected, (state, action) => {
@@ -159,9 +161,10 @@ const requestsSlice = createSlice({
       })
       .addCase(approveBookRequest.fulfilled, (state, action) => {
         state.isLoading = false;
-        const index = state.requests.findIndex((r) => r._id === action.payload._id);
+        const updatedRequest = action.payload.data || action.payload;
+        const index = state.requests.findIndex((r) => r._id === updatedRequest._id);
         if (index !== -1) {
-          state.requests[index] = action.payload;
+          state.requests[index] = updatedRequest;
         }
       })
       .addCase(approveBookRequest.rejected, (state, action) => {
@@ -175,9 +178,10 @@ const requestsSlice = createSlice({
       })
       .addCase(rejectBookRequest.fulfilled, (state, action) => {
         state.isLoading = false;
-        const index = state.requests.findIndex((r) => r._id === action.payload._id);
+        const updatedRequest = action.payload.data || action.payload;
+        const index = state.requests.findIndex((r) => r._id === updatedRequest._id);
         if (index !== -1) {
-          state.requests[index] = action.payload;
+          state.requests[index] = updatedRequest;
         }
       })
       .addCase(rejectBookRequest.rejected, (state, action) => {
