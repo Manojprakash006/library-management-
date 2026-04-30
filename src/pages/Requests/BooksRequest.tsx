@@ -47,7 +47,6 @@ const BooksRequest = () => {
     dispatch(fetchBooks({ page: 1, limit: 1000 }));
     dispatch(fetchMembers({ page: 1, limit: 1000 }));
 
-    // Real-time updates via WebSocket
     const refreshData = () => {
       dispatch(fetchAllRequests({
         page: 1,
@@ -59,7 +58,6 @@ const BooksRequest = () => {
     };
 
     socketService.on('newNotification', (notification: any) => {
-      // Refresh if notification is about a request
       if (notification.type?.includes('REQUEST')) {
         refreshData();
       }

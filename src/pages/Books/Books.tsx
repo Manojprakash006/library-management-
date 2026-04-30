@@ -99,7 +99,7 @@ export default function Books() {
               <TableSkeleton rows={8} columns={8} />
             ) : (
               <>
-                {books.map((book) => (
+                {books.map((book) => ( 
 
                   <tr key={book._id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-4 py-3 text-[#717182]">{book.bookId || book._id}</td>
