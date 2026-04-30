@@ -11,6 +11,7 @@ import { fetchBooks } from "../../store/slices/booksSlice";
 import { fetchMembers } from "../../store/slices/membersSlice";
 import IssueBook from "../../components/IssueBook/IssueBook";
 import Pagination from "../../components/shared/Pagination";
+import { socketService } from "../../services/socketService";
 
 const BooksRequest = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -45,7 +46,29 @@ const BooksRequest = () => {
   useEffect(() => {
     dispatch(fetchBooks({ page: 1, limit: 1000 }));
     dispatch(fetchMembers({ page: 1, limit: 1000 }));
-  }, [dispatch]);
+
+    // Real-time updates via WebSocket
+    const refreshData = () => {
+      dispatch(fetchAllRequests({
+        page: 1,
+        limit: 1000,
+        status: activeTab === 'pending' ? 'pending' : undefined,
+        search: searchTerm
+      }));
+      dispatch(fetchPendingRequestsCount());
+    };
+
+    socketService.on('newNotification', (notification: any) => {
+      // Refresh if notification is about a request
+      if (notification.type?.includes('REQUEST')) {
+        refreshData();
+      }
+    });
+
+    return () => {
+      socketService.off('newNotification');
+    };
+  }, [dispatch, activeTab, searchTerm]);
 
   const booksMap = useMemo(() => {
     const map: Record<string, any> = {};
