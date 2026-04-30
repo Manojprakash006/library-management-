@@ -63,8 +63,13 @@ const BooksRequest = () => {
       }
     });
 
+    socketService.on('REQUEST_CREATED', refreshData);
+    socketService.on('REQUESTS_UPDATED', refreshData);
+
     return () => {
       socketService.off('newNotification');
+      socketService.off('REQUEST_CREATED');
+      socketService.off('REQUESTS_UPDATED');
     };
   }, [dispatch, activeTab, searchTerm]);
 
