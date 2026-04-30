@@ -62,15 +62,16 @@ const OverView = () => {
     };
 
     socketService.on('BOOKS_UPDATED', handleBooksUpdate);
+    socketService.on('REQUESTS_UPDATED', handleBooksUpdate);
+    socketService.on('REQUEST_CREATED', handleBooksUpdate);
     socketService.on('newNotification', (notification: any) => {
-      // Also refresh if a new request is received
-      if (notification.type?.includes('REQUEST')) {
-        handleBooksUpdate();
-      }
+      handleBooksUpdate();
     });
 
     return () => {
       socketService.off('BOOKS_UPDATED');
+      socketService.off('REQUESTS_UPDATED');
+      socketService.off('REQUEST_CREATED');
       socketService.off('newNotification');
     };
   }, [dispatch]);

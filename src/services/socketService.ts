@@ -7,7 +7,10 @@ class SocketService {
 
   connect() {
     const token = secureStorage.getItem('authToken');
-    if (!token) return;
+    if (!token) {
+      console.warn('SocketService: No authToken found, skipping connection');
+      return;
+    }
 
     if (this.socket?.connected) return;
 
@@ -16,7 +19,19 @@ class SocketService {
       auth: {
         token: token,
       },
-      transports: ['websocket'],
+      reconnection: true,
+      reconnectionAttempts: 10,
+      reconnectionDelay: 2000,
+      timeout: 10000,
+    });
+
+    this.socket.on('connect', () => {
+    });
+
+    this.socket.on('connect_error', () => {
+    });
+
+    this.socket.on('disconnect', () => {
     });
   }
 
