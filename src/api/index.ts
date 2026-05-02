@@ -47,6 +47,7 @@ class Client {
       delete: (id: string) => httpClient.delete(API_END_POINTS.books.delete.replace(":id", id)),
       createReview: (data: any) => httpClient.post(API_END_POINTS.books.createReview, data),
       getReviews: (bookId: string) => httpClient.get(API_END_POINTS.books.getReviews.replace(":bookId", bookId)),
+      getCategories: () => httpClient.get(API_END_POINTS.books.categories),
       getConfig: () => httpClient.get(API_END_POINTS.books.config),
       updateConfig: (data: any) => httpClient.patch(API_END_POINTS.books.config, data),
     },

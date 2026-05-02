@@ -7,7 +7,20 @@ import {
   createBook,
   updateBook,
   deleteBook,
+  getAllCategories,
 } from '../services';
+
+export const fetchCategories = createAsyncThunk(
+  'books/fetchCategories',
+  async (_, { rejectWithValue }) => {
+    try {
+      const data = await getAllCategories();
+      return data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch categories');
+    }
+  }
+);
 
 export const fetchBooks = createAsyncThunk(
   'books/fetchBooks',
