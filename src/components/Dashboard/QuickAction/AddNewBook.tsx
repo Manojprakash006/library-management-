@@ -145,10 +145,8 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
   };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div
-        className="w-full max-w-3xl rounded-3xl bg-white p-6 shadow-lg 
-                      max-h-[90vh] overflow-y-auto scrollbar-hide"
-      >
+      <div className="w-full max-w-3xl rounded-3xl bg-white shadow-lg max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="p-6 overflow-y-auto custom-scrollbar">
         <div className="flex items-center justify-between pb-3">
           <div className="flex gap-4">
             <div className="bg-[#4F39F6] w-9 h-9 rounded-xl flex items-center justify-center">
@@ -641,6 +639,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
             <img src={print} alt="" className="h-5 w-5" />
             {isSubmitting ? "Adding..." : "Add Book"}
           </button>
+        </div>
         </div>
       </div>
     </div>

@@ -131,8 +131,8 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
 
-      <div className="w-full max-w-3xl rounded-3xl bg-white p-6 shadow-lg 
-                      max-h-[90vh] overflow-y-auto scrollbar-hide">
+      <div className="w-full max-w-3xl rounded-3xl bg-white shadow-lg max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="p-6 overflow-y-auto custom-scrollbar">
 
         <div className="flex items-center justify-between pb-3">
           <div className="flex gap-4">
@@ -647,6 +647,7 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
             <img src={print} alt="" className="h-5 w-5" />
             {isSaving ? 'Saving...' : 'Save Changes'}
           </button>
+        </div>
         </div>
       </div>
     </div>

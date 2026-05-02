@@ -180,7 +180,7 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose, currentPage = 1, limit =
           </button>
         </div>
 
-        <div className="overflow-y-auto px-6 py-5 space-y-6 scrollbar-hide">
+        <div className="overflow-y-auto px-6 py-5 space-y-6 custom-scrollbar">
           {/* Member Selection */}
           <div className="space-y-2">
             <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Step 1: Select Member</label>
