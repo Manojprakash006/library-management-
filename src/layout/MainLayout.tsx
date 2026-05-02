@@ -13,7 +13,8 @@ import toast from "react-hot-toast";
 import { useAuth } from "../contexts/AuthContext";
 import { socketService } from "../services/socketService";
 import { addNotification, setUnreadCount } from "../store/slices/notificationsSlice";
-import { fetchBooks } from "../features/Books/thunks";
+import { fetchBooks, fetchCategories } from "../features/Books/thunks";
+import { fetchRacks } from "../features/Racks/thunks";
 import { fetchAllRequests } from "../features/Requests/thunks";
 import { fetchAllSystemFines } from "../features/Payments/thunks";
 import { fetchAllIssues } from "../features/IssuedBooks/thunks";
@@ -118,7 +119,9 @@ const MainLayout = () => {
 
     socketService.on('newNotification', (notification) => {
       dispatch(addNotification(notification));
-      toast.success(notification.message || "New notification received!");
+      if (notification.message) {
+        toast.success(notification.message, { id: notification.message });
+      }
       
       // Browser Desktop Notification
       if ("Notification" in window && Notification.permission === "granted") {
@@ -135,6 +138,8 @@ const MainLayout = () => {
 
     socketService.on('BOOKS_UPDATED', () => {
       dispatch(fetchBooks({ page: 1, limit: 1000 }));
+      dispatch(fetchCategories());
+      dispatch(fetchRacks());
       dispatch(fetchStatCards());
     });
 
