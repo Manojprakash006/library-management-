@@ -25,6 +25,9 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
   const [showCatList, setShowCatList] = useState(false);
   const [showRackList, setShowRackList] = useState(false);
   const [showShelfList, setShowShelfList] = useState(false);
+  const [isCreatingCategory, setIsCreatingCategory] = useState(false);
+  const [isCreatingRack, setIsCreatingRack] = useState(false);
+  const [isCreatingShelf, setIsCreatingShelf] = useState(false);
 
   useEffect(() => {
     dispatch(fetchRacks());
@@ -63,8 +66,8 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
   const handleChange = (field: string, value: string) => {
     if (field === "rackNumber") {
       setFormData((prev) => ({ ...prev, rackNumber: value, shelfNumber: "" }));
-      if (value && value !== "NEW_RACK_MODE") {
-        toast.success("Rack changed. Please select a shelf.");
+      if (!isCreatingRack && value && value !== "NEW_RACK_MODE") {
+        toast.success("Rack selected. Please select a shelf.");
       }
     } else {
       setFormData((prev) => ({ ...prev, [field]: value }));
@@ -192,25 +195,24 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               Category <span className="text-red-500">*</span>
             </label>
             <div className="relative">
-              {formData.category === "NEW_CATEGORY_MODE" ? (
+              {isCreatingCategory ? (
                 <div className="flex gap-2 animate-in slide-in-from-left-2 duration-300">
                   <input
                     autoFocus
-                    value={formData.category === "NEW_CATEGORY_MODE" ? "" : formData.category}
+                    value={formData.category}
                     onChange={(e) => handleChange("category", e.target.value)}
                     placeholder="Enter new category..."
                     className="mt-1 flex-1 rounded-lg px-4 py-3 text-sm outline-none border border-[#4F39F6] bg-white shadow-sm"
                     onKeyDown={(e) => {
-                      if (e.key === "Escape") {
-                        handleChange("category", "");
-                        setCatSearch("");
+                      if (e.key === "Escape" || e.key === "Enter") {
+                        setIsCreatingCategory(false);
                       }
                     }}
                   />
                   <button
                     onClick={() => {
+                      setIsCreatingCategory(false);
                       handleChange("category", "");
-                      setCatSearch("");
                     }}
                     className="mt-1 px-3 bg-gray-100 text-gray-500 rounded-lg hover:bg-gray-200 transition-colors"
                   >
@@ -241,11 +243,12 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
                       <div 
                         className="px-4 py-2 text-sm text-[#4F39F6] font-bold hover:bg-gray-50 cursor-pointer border-b border-gray-100"
                         onClick={() => {
-                          handleChange("category", "NEW_CATEGORY_MODE");
+                          setIsCreatingCategory(true);
+                          if (catSearch) handleChange("category", catSearch);
                           setShowCatList(false);
                         }}
                       >
-                        + Create New Category
+                        + Create New Category {catSearch ? `"${catSearch}"` : ""}
                       </div>
                       {categories
                         .filter(cat => cat.toLowerCase().includes(catSearch.toLowerCase()))
@@ -337,25 +340,24 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               Rack Number <span className="text-red-500">*</span>
             </label>
             <div className="relative">
-              {formData.rackNumber === "NEW_RACK_MODE" ? (
+              {isCreatingRack ? (
                 <div className="flex gap-2 animate-in slide-in-from-left-2 duration-300">
                   <input
                     autoFocus
-                    value={formData.rackNumber === "NEW_RACK_MODE" ? "" : formData.rackNumber}
+                    value={formData.rackNumber}
                     onChange={(e) => handleChange("rackNumber", e.target.value)}
                     placeholder="Enter new rack name..."
                     className="mt-1 flex-1 rounded-lg px-4 py-3 text-sm outline-none border border-[#4F39F6] bg-white shadow-sm"
                     onKeyDown={(e) => {
-                      if (e.key === "Escape") {
-                        handleChange("rackNumber", "");
-                        setRackSearch("");
+                      if (e.key === "Escape" || e.key === "Enter") {
+                        setIsCreatingRack(false);
                       }
                     }}
                   />
                   <button
                     onClick={() => {
+                      setIsCreatingRack(false);
                       handleChange("rackNumber", "");
-                      setRackSearch("");
                     }}
                     className="mt-1 px-3 bg-gray-100 text-gray-500 rounded-lg hover:bg-gray-200 transition-colors"
                   >
@@ -386,11 +388,12 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
                       <div 
                         className="px-4 py-2 text-sm text-[#4F39F6] font-bold hover:bg-gray-50 cursor-pointer border-b border-gray-100"
                         onClick={() => {
-                          handleChange("rackNumber", "NEW_RACK_MODE");
+                          setIsCreatingRack(true);
+                          if (rackSearch) handleChange("rackNumber", rackSearch);
                           setShowRackList(false);
                         }}
                       >
-                        + Create New Rack
+                        + Create New Rack {rackSearch ? `"${rackSearch}"` : ""}
                       </div>
                       {racks
                         .filter(rack => rack.rackNumber.toLowerCase().includes(rackSearch.toLowerCase()))
@@ -429,25 +432,24 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
           <div>
             <label className="text-sm font-medium">Shelf Number</label>
             <div className="relative">
-              {formData.shelfNumber === "NEW_SHELF_MODE" ? (
+              {isCreatingShelf ? (
                 <div className="flex gap-2 animate-in slide-in-from-left-2 duration-300">
                   <input
                     autoFocus
-                    value={formData.shelfNumber === "NEW_SHELF_MODE" ? "" : formData.shelfNumber}
+                    value={formData.shelfNumber}
                     onChange={(e) => handleChange("shelfNumber", e.target.value)}
                     placeholder="e.g., S1, Shelf A"
                     className="mt-1 flex-1 rounded-lg px-4 py-3 text-sm outline-none border border-[#4F39F6] bg-white shadow-sm"
                     onKeyDown={(e) => {
-                      if (e.key === "Escape") {
-                        handleChange("shelfNumber", "");
-                        setShelfSearch("");
+                      if (e.key === "Escape" || e.key === "Enter") {
+                        setIsCreatingShelf(false);
                       }
                     }}
                   />
                   <button
                     onClick={() => {
+                      setIsCreatingShelf(false);
                       handleChange("shelfNumber", "");
-                      setShelfSearch("");
                     }}
                     className="mt-1 px-3 bg-gray-100 text-gray-500 rounded-lg hover:bg-gray-200 transition-colors"
                   >
@@ -479,11 +481,12 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
                       <div 
                         className="px-4 py-2 text-sm text-[#4F39F6] font-bold hover:bg-gray-50 cursor-pointer border-b border-gray-100"
                         onClick={() => {
-                          handleChange("shelfNumber", "NEW_SHELF_MODE");
+                          setIsCreatingShelf(true);
+                          if (shelfSearch) handleChange("shelfNumber", shelfSearch);
                           setShowShelfList(false);
                         }}
                       >
-                        + Create New Shelf
+                        + Create New Shelf {shelfSearch ? `"${shelfSearch}"` : ""}
                       </div>
                       {(() => {
                         const selectedRack = racks.find((r: any) => r.rackNumber === formData.rackNumber);
