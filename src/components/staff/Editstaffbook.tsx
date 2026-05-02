@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
@@ -28,6 +28,12 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
   });
   const [errors, setErrors] = useState<any>({});
 
+  const fullNameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const shiftRef = useRef<HTMLSelectElement>(null);
+
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     if (errors[field]) {
@@ -54,6 +60,13 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       toast.error("Please fill in all required fields", { id: "edit-staff-val" });
+      
+      if (newErrors.fullName) fullNameRef.current?.focus();
+      else if (newErrors.email) emailRef.current?.focus();
+      else if (newErrors.phone) phoneRef.current?.focus();
+      else if (newErrors.password) passwordRef.current?.focus();
+      else if (newErrors.shift) shiftRef.current?.focus();
+      
       return;
     }
 
@@ -100,6 +113,7 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
 
           <label className="text-sm">Full Name *</label>
           <input
+            ref={fullNameRef}
             type="text"
             value={formData.fullName}
             onChange={(e) => handleChange('fullName', e.target.value)}
@@ -110,6 +124,7 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
 
           <label className="text-sm">Email *</label>
           <input
+            ref={emailRef}
             type="email"
             value={formData.email}
             onChange={(e) => handleChange('email', e.target.value)}
@@ -120,6 +135,7 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
 
           <label className="text-sm">Phone *</label>
           <input
+            ref={phoneRef}
             type="tel"
             value={formData.phone}
             onChange={(e) => handleChange('phone', e.target.value)}
@@ -131,6 +147,7 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
           <label className="text-sm">Password</label>
           <div className="relative mb-3">
             <input
+              ref={passwordRef}
               type={showPassword ? "text" : "password"}
               value={formData.password}
               onChange={(e) => handleChange('password', e.target.value)}
@@ -168,6 +185,7 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
 
           <label className="text-sm">Shift *</label>
           <select
+            ref={shiftRef}
             value={formData.shift}
             onChange={(e) => handleChange('shift', e.target.value)}
             className={`w-full border rounded-lg p-2 mb-1 transition-all ${errors.shift ? 'bg-red-50 border-red-500' : 'bg-gray-100 border-gray-300'}`}

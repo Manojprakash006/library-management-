@@ -1,10 +1,9 @@
 import { X, Search, ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../store/store";
 import { editBook, fetchCategories } from "../../store/slices/booksSlice";
 import { fetchRacks } from "../../store/slices/racksSlice";
-import { useEffect } from "react";
 import { BookType, BookCondition, BookStatus } from "../../types/Types";
 import type { Book } from "../../types/Types";
 import print from "../../assets/print.png";
@@ -64,9 +63,16 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
     shelfNumber?: string;
     quantity?: string;
     price?: string;
-    pages?: string;
     rating?: string;
   }>({});
+
+  // Input refs for auto-focus
+  const titleRef = useRef<HTMLInputElement>(null);
+  const authorRef = useRef<HTMLInputElement>(null);
+  const isbnRef = useRef<HTMLInputElement>(null);
+  const categoryRef = useRef<HTMLInputElement>(null);
+  const rackRef = useRef<HTMLInputElement>(null);
+  const shelfRef = useRef<HTMLInputElement>(null);
 
   const handleChange = (field: string, value: any) => {
     if (field === "rackNumber") {
@@ -103,6 +109,15 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       toast.error("Please correct the errors in the form", { id: "edit-book-val" });
+      
+      // Auto-focus the first error field
+      if (newErrors.title) titleRef.current?.focus();
+      else if (newErrors.author) authorRef.current?.focus();
+      else if (newErrors.isbn) isbnRef.current?.focus();
+      else if (newErrors.category) categoryRef.current?.focus();
+      else if (newErrors.rackNumber) rackRef.current?.focus();
+      else if (newErrors.shelfNumber) shelfRef.current?.focus();
+      
       return;
     }
 
