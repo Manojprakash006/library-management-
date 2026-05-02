@@ -8,6 +8,7 @@ import { useSelector, useDispatch } from "react-redux";
 import type { RootState, AppDispatch } from "../store/store";
 import { fetchMemberNotifications } from "../features/Notifications/thunks";
 import { useEffect, useState } from "react";
+import { fetchStatCards } from "../store/slices/dashboardSlice";
 import toast from "react-hot-toast";
 import { useAuth } from "../contexts/AuthContext";
 import { socketService } from "../services/socketService";
@@ -134,22 +135,30 @@ const MainLayout = () => {
 
     socketService.on('BOOKS_UPDATED', () => {
       dispatch(fetchBooks({ page: 1, limit: 1000 }));
+      dispatch(fetchStatCards());
     });
 
     socketService.on('ISSUES_UPDATED', () => {
       dispatch(fetchAllIssues({ page: 1, limit: 10 }));
+      dispatch(fetchStatCards());
     });
 
     socketService.on('REQUESTS_UPDATED', () => {
       dispatch(fetchAllRequests({ page: 1, limit: 10 }));
+      dispatch(fetchStatCards());
+    });
+
+    socketService.on('MEMBERS_UPDATED', () => {
+      dispatch(fetchStatCards());
     });
 
     socketService.on('FINES_UPDATED', () => {
       dispatch(fetchAllSystemFines({ page: 1, limit: 10 }));
+      dispatch(fetchStatCards());
     });
 
     socketService.on('DATA_UPDATED', (payload) => {
-      // Background sync - no toast needed
+      dispatch(fetchStatCards());
     });
 
     return () => {
