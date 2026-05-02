@@ -55,10 +55,15 @@ const OverView = () => {
   useEffect(() => {
     // Real-time updates for dashboard
     const handleBooksUpdate = () => {
-      dispatch(fetchRecentBooks());
-      dispatch(fetchOverdueBooks());
-      dispatch(fetchPendingRequests());
+      // Prioritize the stats and the specific list being viewed
       dispatch(fetchStatCards());
+      dispatch(fetchPendingRequests());
+      
+      // Secondary updates
+      setTimeout(() => {
+        dispatch(fetchRecentBooks());
+        dispatch(fetchOverdueBooks());
+      }, 100);
     };
 
     socketService.on('BOOKS_UPDATED', handleBooksUpdate);

@@ -14,6 +14,7 @@ import TableSkeleton from "../../components/shared/TableSkeleton";
 import IssueBook from "../../components/IssueBook/IssueBook";
 
 import Pagination from "../../components/shared/Pagination";
+import { socketService } from "../../services/socketService";
 
 const Members = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -36,6 +37,17 @@ const Members = () => {
 
     return () => clearTimeout(delayDebounceFn);
   }, [dispatch, search, limit]);
+
+  useEffect(() => {
+    const refreshData = () => {
+      dispatch(fetchMembers({ page, limit, search }));
+    };
+
+    socketService.on("MEMBERS_UPDATED", refreshData);
+    return () => {
+      socketService.off("MEMBERS_UPDATED", refreshData);
+    };
+  }, [dispatch, page, limit, search]);
 
   const handlePageChange = (newPage: number) => {
     dispatch(fetchMembers({ page: newPage, limit, search }));

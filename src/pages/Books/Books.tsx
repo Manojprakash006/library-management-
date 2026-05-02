@@ -13,10 +13,9 @@ import DeleteBookModal from "../../components/books/DeleteModal";
 // import Loader from "../../components/shared/Loader";
 import TableSkeleton from "../../components/shared/TableSkeleton";
 import IssueBook from "../../components/IssueBook/IssueBook";
-
 import Pagination from "../../components/shared/Pagination";
-// import  { FaStar } from "react-icons/fa";
 import ReviewsModal from "../../components/books/ReviewsModal";
+import { socketService } from "../../services/socketService";
 
 // ... (Book type remains same)
 
@@ -41,6 +40,18 @@ export default function Books() {
 
     return () => clearTimeout(delayDebounceFn);
   }, [dispatch, search]);
+
+  useEffect(() => {
+    const refreshData = () => {
+      dispatch(fetchBooks({ page, limit, search }));
+    };
+
+    socketService.on('BOOKS_UPDATED', refreshData);
+    
+    return () => {
+      socketService.off('BOOKS_UPDATED', refreshData);
+    };
+  }, [dispatch, page, limit, search]);
 
   const handlePageChange = (newPage: number) => {
     dispatch(fetchBooks({ page: newPage, limit, search }));
@@ -135,9 +146,9 @@ export default function Books() {
 
                     <td className="px-4 py-3">
                       <span
-                        className={`px-2 py-1 rounded-full text-xs text-white ${book.status === "Available"
-                          ? "bg-[#00C950]"
-                          : "bg-[#FB2C36]"
+                        className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider text-white ${book.status?.toLowerCase() === "available"
+                          ? "bg-green-500"
+                          : "bg-red-500"
                           }`}>
                         {book.status}
                       </span>
@@ -151,7 +162,7 @@ export default function Books() {
                           setShowReviewsModal(true);
                         }}
                       >
-                        View Reviews
+                        View Reviews {book.totalReviews > 0 && `(${book.totalReviews})`}
                       </button>
                     </td>
 

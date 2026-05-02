@@ -15,7 +15,7 @@ import { socketService } from "../../services/socketService";
 
 const BooksRequest = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { requests, pendingCount, isLoading, error, total } = useSelector((state: RootState) => state.requests);
+  const { requests, pendingCount, isLoading, error, total, page, limit, totalPages } = useSelector((state: RootState) => state.requests);
   const { books, isLoading: isLoadingBooks } = useSelector((state: RootState) => state.books);
   const { members, isLoading: isLoadingMembers } = useSelector((state: RootState) => state.members);
 
@@ -29,19 +29,22 @@ const BooksRequest = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [hasFetched, setHasFetched] = useState(false);
 
-  useEffect(() => {
-    const delayDebounceFn = setTimeout(() => {
-      dispatch(fetchAllRequests({
-        page: 1,
-        limit: 1000,
-        status: activeTab === 'pending' ? 'pending' : undefined,
-        search: searchTerm
-      }));
-      dispatch(fetchPendingRequestsCount());
-    }, 500);
+  const [currentPage, setCurrentPage] = useState(1);
 
-    return () => clearTimeout(delayDebounceFn);
-  }, [dispatch, activeTab, searchTerm]);
+  useEffect(() => {
+    // Reset page to 1 on tab change or search
+    setCurrentPage(1);
+  }, [activeTab]);
+
+  useEffect(() => {
+    dispatch(fetchAllRequests({
+      page: currentPage,
+      limit: limit,
+      status: activeTab === 'pending' ? 'Pending' : 'Approved,Rejected,Cancelled',
+      search: searchTerm
+    }));
+    dispatch(fetchPendingRequestsCount());
+  }, [dispatch, activeTab, currentPage, searchTerm]);
 
   useEffect(() => {
     dispatch(fetchBooks({ page: 1, limit: 1000 }));
@@ -50,8 +53,8 @@ const BooksRequest = () => {
     const refreshData = () => {
       dispatch(fetchAllRequests({
         page: 1,
-        limit: 1000,
-        status: activeTab === 'pending' ? 'pending' : undefined,
+        limit: limit,
+        status: activeTab === 'pending' ? 'Pending' : 'Approved,Rejected,Cancelled',
         search: searchTerm
       }));
       dispatch(fetchPendingRequestsCount());
@@ -105,7 +108,16 @@ const BooksRequest = () => {
   };
 
   const getBookDetails = (item: any) => {
-    const bookObj = item.book || item.bookId;
+    // 1. Prioritize enriched book object from backend
+    if (item.book && typeof item.book === 'object') {
+      return {
+        title: item.book.title || item.book.bookTitle || "N/A",
+        author: item.book.author || "N/A"
+      };
+    }
+
+    // 2. Fallback to existing logic
+    const bookObj = item.bookId;
     if (bookObj && typeof bookObj === 'object' && bookObj.title) {
       return {
         title: bookObj.title,
@@ -119,7 +131,7 @@ const BooksRequest = () => {
     if (id && booksMap[id]) {
       return {
         title: booksMap[id].title || "N/A",
-        author: booksMap[id].author || "author" in booksMap[id] ? booksMap[id].author : "N/A"
+        author: booksMap[id].author || "N/A"
       };
     }
 
@@ -130,7 +142,18 @@ const BooksRequest = () => {
   };
 
   const getMemberDetails = (item: any) => {
-    const memberObj = item.member || item.memberId;
+    // 1. Prioritize enriched member object from backend
+    if (item.member && typeof item.member === 'object') {
+      return {
+        name: item.member.name || item.member.fullName || "N/A",
+        memberId: item.member.memberId || "N/A",
+        email: item.member.email || "N/A",
+        phone: item.member.phoneNumber || item.member.phone || "N/A"
+      };
+    }
+
+    // 2. Fallback to existing logic
+    const memberObj = item.memberId;
     if (memberObj && typeof memberObj === 'object' && memberObj.name) {
       return {
         name: memberObj.name,
@@ -176,36 +199,32 @@ const BooksRequest = () => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ /g, '-');
   };
-  
+
   const rawRequestsList = [...(requests || [])].sort((a: any, b: any) => {
     const dateA = new Date(a.requestDate || a.createdAt || 0).getTime();
     const dateB = new Date(b.requestDate || b.createdAt || 0).getTime();
     return dateB - dateA;
   });
 
+
   const requestsList = useMemo(() => {
-    let list = [...rawRequestsList];
-
-    if (activeTab === 'pending') {
-      list = list.filter((item: any) => item.status?.toLowerCase() === 'pending');
-    } else {
-      list = list.filter((item: any) => item.status?.toLowerCase() !== 'pending');
-    }
-
-    if (!searchTerm) return list;
-    const term = searchTerm.toLowerCase();
-    return list.filter((item: any) => {
-      const bookDetails = getBookDetails(item);
-      const memberDetails = getMemberDetails(item);
-      const requestId = item.requestId || item._id?.slice(-6);
-      return (
-        bookDetails.title.toLowerCase().includes(term) ||
-        memberDetails.name.toLowerCase().includes(term) ||
-        memberDetails.memberId.toLowerCase().includes(term) ||
-        requestId.toLowerCase().includes(term)
-      );
+    if (!rawRequestsList) return [];
+    
+    // Safety Net: Client-side filtering in case server returns mixed data
+    return rawRequestsList.filter((item: any) => {
+      const status = item.status?.toLowerCase();
+      if (activeTab === 'pending') {
+        return status === 'pending';
+      } else {
+        // History tab: show everything EXCEPT pending
+        return status !== 'pending';
+      }
     });
-  }, [rawRequestsList, searchTerm, activeTab, booksMap, membersMap]);
+  }, [rawRequestsList, activeTab]);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
 
   const displayPendingCount = pendingCount || 0;
 
@@ -388,6 +407,18 @@ const BooksRequest = () => {
               <div className="py-8 text-center text-gray-500">No requests found</div>
             )}
           </div>
+        </div>
+      )}
+
+      {total > 0 && (
+        <div className="mt-4">
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+            totalEntries={total}
+            limit={limit}
+          />
         </div>
       )}
 
