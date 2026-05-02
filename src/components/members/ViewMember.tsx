@@ -8,7 +8,7 @@ import type { Member } from "../../types/Types";
 
 type ViewMemberModalProps = { 
   member: Member;
-  onClose: () => void;
+  onClose: () => void; 
   finePerDay?: number;    
 };
 
