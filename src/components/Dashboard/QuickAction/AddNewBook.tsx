@@ -40,6 +40,10 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
     category?: string;
     rackNumber?: string;
     shelfNumber?: string;
+    quantity?: string;
+    price?: string;
+    pages?: string;
+    rating?: string;
   }>({});
   const [formData, setFormData] = useState({
     bookId: "",
@@ -77,15 +81,33 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
 
   const handleSubmit = async () => {
     const newErrors: typeof errors = {};
-    if (!formData.rackNumber || formData.rackNumber === "NEW_RACK_MODE") newErrors.rackNumber = "Please select or enter a Rack";
-    if (!formData.shelfNumber || formData.shelfNumber === "NEW_SHELF_MODE") newErrors.shelfNumber = "Please select or enter a Shelf";
-    if (!formData.title) newErrors.title = "Title is required";
-    if (!formData.author) newErrors.author = "Author is required";
-    if (!formData.category) newErrors.category = "Category is required";
+    if (!formData.title.trim()) newErrors.title = "Title is required";
+    if (!formData.author.trim()) newErrors.author = "Author is required";
+    if (!formData.category.trim()) newErrors.category = "Category is required";
+    if (!formData.rackNumber || formData.rackNumber === "NEW_RACK_MODE") newErrors.rackNumber = "Rack is required";
+    if (!formData.shelfNumber || formData.shelfNumber === "NEW_SHELF_MODE") newErrors.shelfNumber = "Shelf is required";
+    
+    const qty = parseInt(formData.quantity);
+    if (isNaN(qty) || qty < 1) newErrors.quantity = "Quantity must be at least 1";
+    
+    if (formData.price) {
+      const price = parseFloat(formData.price);
+      if (isNaN(price) || price < 0) newErrors.price = "Price cannot be negative";
+    }
+
+    if (formData.pages) {
+      const pages = parseInt(formData.pages);
+      if (isNaN(pages) || pages < 1) newErrors.pages = "Pages must be at least 1";
+    }
+
+    if (formData.rating !== undefined) {
+      const rating = Number(formData.rating);
+      if (isNaN(rating) || rating < 0 || rating > 5) newErrors.rating = "Rating must be between 0 and 5";
+    }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      toast.error("Please fill in all required fields marked with *");
+      toast.error("Please correct the errors in the form");
       return;
     }
 
@@ -158,7 +180,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               value={formData.title}
               onChange={(e) => handleChange("title", e.target.value)}
               placeholder="Enter book title"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className={`mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm border ${errors.title ? 'border-red-500 bg-red-50' : 'border-transparent focus:border-[#4F39F6]'} transition-all outline-none`}
             />
             {errors.title && (
               <p className="text-red-500 text-xs mt-1">{errors.title}</p>
@@ -173,7 +195,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               value={formData.author}
               onChange={(e) => handleChange("author", e.target.value)}
               placeholder="Enter author name"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500/20 outline-none transition-all"
+              className={`mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm border ${errors.author ? 'border-red-500 bg-red-50' : 'border-transparent focus:border-[#4F39F6]'} transition-all outline-none`}
             />
             {errors.author && (
               <p className="text-red-500 text-xs mt-1">{errors.author}</p>
@@ -222,7 +244,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               ) : (
                 <div className="relative">
                   <div 
-                    className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm flex items-center justify-between cursor-pointer border border-transparent focus-within:border-[#4F39F6] transition-all"
+                    className={`mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm flex items-center justify-between cursor-pointer border ${errors.category ? 'border-red-500 bg-red-50' : 'border-transparent focus-within:border-[#4F39F6]'} transition-all`}
                     onClick={() => setShowCatList(!showCatList)}
                   >
                     <input
@@ -281,7 +303,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               value={formData.publisher}
               onChange={(e) => handleChange("publisher", e.target.value)}
               placeholder="Enter publisher"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm border border-transparent focus:border-[#4F39F6] transition-all outline-none"
             />
           </div>
 
@@ -291,7 +313,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               value={formData.publishYear}
               onChange={(e) => handleChange("publishYear", e.target.value)}
               placeholder="e.g., 2024"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm border border-transparent focus:border-[#4F39F6] transition-all outline-none"
             />
           </div>
 
@@ -301,7 +323,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               value={formData.edition}
               onChange={(e) => handleChange("edition", e.target.value)}
               placeholder="e.g., 1st, 2nd"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm border border-transparent focus:border-[#4F39F6] transition-all outline-none"
             />
           </div>
 
@@ -311,7 +333,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               value={formData.language}
               onChange={(e) => handleChange("language", e.target.value)}
               placeholder="e.g., English"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm border border-transparent focus:border-[#4F39F6] transition-all outline-none"
             />
           </div>
 
@@ -321,8 +343,11 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               value={formData.pages}
               onChange={(e) => handleChange("pages", e.target.value)}
               placeholder="e.g., 300"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className={`mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm border ${errors.pages ? 'border-red-500 bg-red-50' : 'border-transparent focus:border-[#4F39F6]'} transition-all outline-none`}
             />
+            {errors.pages && (
+              <p className="text-red-500 text-xs mt-1">{errors.pages}</p>
+            )}
           </div>
 
           <div>
@@ -331,8 +356,11 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               value={formData.price}
               onChange={(e) => handleChange("price", e.target.value)}
               placeholder="e.g., 45.00"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className={`mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm border ${errors.price ? 'border-red-500 bg-red-50' : 'border-transparent focus:border-[#4F39F6]'} transition-all outline-none`}
             />
+            {errors.price && (
+              <p className="text-red-500 text-xs mt-1">{errors.price}</p>
+            )}
           </div>
 
           <div>
@@ -367,7 +395,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               ) : (
                 <div className="relative">
                   <div 
-                    className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm flex items-center justify-between cursor-pointer border border-transparent focus-within:border-[#4F39F6] transition-all"
+                    className={`mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm flex items-center justify-between cursor-pointer border ${errors.rackNumber ? 'border-red-500 bg-red-50' : 'border-transparent focus-within:border-[#4F39F6]'} transition-all`}
                     onClick={() => setShowRackList(!showRackList)}
                   >
                     <input
@@ -426,7 +454,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               )}
             </div>
             {errors.rackNumber && (
-              <p className="text-red-500 text-[11px] mt-1 font-medium">{errors.rackNumber}</p>
+              <p className="text-red-500 text-xs mt-1">{errors.rackNumber}</p>
             )}
           </div>
           <div>
@@ -459,7 +487,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               ) : (
                 <div className="relative">
                   <div 
-                    className={`mt-1 w-full rounded-lg px-4 py-3 text-sm flex items-center justify-between cursor-pointer border border-transparent focus-within:border-[#4F39F6] transition-all ${!formData.rackNumber ? 'bg-gray-100 cursor-not-allowed opacity-50' : 'bg-[#F9FAFB]'}`}
+                    className={`mt-1 w-full rounded-lg px-4 py-3 text-sm flex items-center justify-between cursor-pointer border transition-all ${!formData.rackNumber ? 'bg-gray-100 cursor-not-allowed opacity-50 border-transparent' : errors.shelfNumber ? 'border-red-500 bg-red-50' : 'bg-[#F9FAFB] border-transparent focus-within:border-[#4F39F6]'}`}
                     onClick={() => formData.rackNumber && setShowShelfList(!showShelfList)}
                   >
                     <input
@@ -523,17 +551,20 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
                 </div>
               )}
             </div>
+            {errors.shelfNumber && (
+              <p className="text-red-500 text-xs mt-1">{errors.shelfNumber}</p>
+            )}
             {formData.shelfNumber === "NEW_SHELF_MODE" && (
               <p className="text-[10px] text-gray-400 mt-1">Press Enter to confirm or Esc to cancel</p>
             )}
           </div>
 
           <div>
-            <label className="text-sm font-medium">Book Type</label>
+            <label className="text-sm font-medium">Book Type <span className="text-red-500">*</span></label>
             <select
               value={formData.bookType}
               onChange={(e) => handleChange("bookType", e.target.value)}
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm border border-transparent focus:border-[#4F39F6] outline-none"
             >
               <option value="Issue Book">Issue Book</option>
               <option value="Reference Book">Reference Book</option>
@@ -541,11 +572,11 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
           </div>
 
           <div>
-            <label className="text-sm font-medium">Condition</label>
+            <label className="text-sm font-medium">Condition <span className="text-red-500">*</span></label>
             <select
               value={formData.condition}
               onChange={(e) => handleChange("condition", e.target.value)}
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm border border-transparent focus:border-[#4F39F6] outline-none"
             >
               <option value="New">New</option>
               <option value="Good">Good</option>
@@ -555,13 +586,18 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
           </div>
 
           <div>
-            <label className="text-sm font-medium">Quantity</label>
+            <label className="text-sm font-medium">
+              Quantity <span className="text-red-500">*</span>
+            </label>
             <input
               value={formData.quantity}
               onChange={(e) => handleChange("quantity", e.target.value)}
               placeholder="e.g., 5"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className={`mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm border ${errors.quantity ? 'border-red-500 bg-red-50' : 'border-transparent focus:border-[#4F39F6]'} transition-all outline-none`}
             />
+            {errors.quantity && (
+              <p className="text-red-500 text-xs mt-1">{errors.quantity}</p>
+            )}
           </div>
 
           <div>
@@ -570,11 +606,15 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               type="number"
               min="0"
               max="5"
+              step="0.1"
               value={formData.rating}
               onChange={(e) => handleChange("rating", e.target.value)}
               placeholder="0 to 5"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className={`mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm border ${errors.rating ? 'border-red-500 bg-red-50' : 'border-transparent focus:border-[#4F39F6]'} transition-all outline-none`}
             />
+            {errors.rating && (
+              <p className="text-red-500 text-xs mt-1">{errors.rating}</p>
+            )}
           </div>
 
           <div className="md:col-span-2">
@@ -584,7 +624,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               onChange={(e) => handleChange("description", e.target.value)}
               placeholder="Enter book description"
               rows={3}
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm border border-transparent focus:border-[#4F39F6] outline-none transition-all"
             />
           </div>
         </div>
