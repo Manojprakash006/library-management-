@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../../store/store";
 import { addMember, fetchMembers } from "../../../store/slices/membersSlice";
@@ -21,6 +21,10 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
     password: "member123",
   });
   const [errors, setErrors] = useState<any>({});
+
+  const fullNameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
 
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -46,6 +50,11 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       toast.error("Please fill in all required fields", { id: "add-member-val" });
+      
+      if (newErrors.fullName) fullNameRef.current?.focus();
+      else if (newErrors.email) emailRef.current?.focus();
+      else if (newErrors.phoneNumber) phoneRef.current?.focus();
+      
       return;
     }
 
@@ -96,6 +105,7 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
               Full Name <span className="text-red-500">*</span>
             </label>
             <input
+              ref={fullNameRef}
               value={formData.fullName}
               onChange={(e) => handleChange('fullName', e.target.value)}
               placeholder="Enter full name"
@@ -108,6 +118,7 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
               Email <span className="text-red-500">*</span>
             </label>
             <input
+              ref={emailRef}
               type="email"
               value={formData.email}
               onChange={(e) => handleChange('email', e.target.value)}
@@ -121,6 +132,7 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
               Phone Number <span className="text-red-500">*</span>
             </label>
             <input
+              ref={phoneRef}
               type="tel"
               value={formData.phoneNumber}
               onChange={(e) => handleChange('phoneNumber', e.target.value)}

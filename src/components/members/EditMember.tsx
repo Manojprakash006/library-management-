@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
 import { editMember, fetchMembers } from "../../store/slices/membersSlice";
@@ -22,6 +22,10 @@ const EditMember: React.FC<EditMemberModalProps> = ({ member, onClose }) => {
     address: member.address || '',
   });
   const [errors, setErrors] = useState<any>({});
+
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   const handleChange = (field: string, value: string) => {
@@ -48,6 +52,11 @@ const EditMember: React.FC<EditMemberModalProps> = ({ member, onClose }) => {
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       toast.error("Please fill in all required fields", { id: "edit-member-val" });
+      
+      if (newErrors.name) nameRef.current?.focus();
+      else if (newErrors.email) emailRef.current?.focus();
+      else if (newErrors.phone) phoneRef.current?.focus();
+      
       return;
     }
 
@@ -101,6 +110,7 @@ const EditMember: React.FC<EditMemberModalProps> = ({ member, onClose }) => {
           <div className="md:col-span-2">
             <label className="text-sm font-medium">Full Name <span className="text-red-500">*</span></label>
             <input
+              ref={nameRef}
               value={formData.name}
               onChange={(e) => handleChange('name', e.target.value)}
               placeholder="Enter full name"
@@ -113,6 +123,7 @@ const EditMember: React.FC<EditMemberModalProps> = ({ member, onClose }) => {
               Email<span className="text-red-500">*</span>
             </label>
             <input
+              ref={emailRef}
               value={formData.email}
               onChange={(e) => handleChange('email', e.target.value)}
               placeholder="Enter email"
@@ -126,6 +137,7 @@ const EditMember: React.FC<EditMemberModalProps> = ({ member, onClose }) => {
               Phone Number <span className="text-red-500">*</span>
             </label>
             <input
+              ref={phoneRef}
               value={formData.phone}
               onChange={(e) => handleChange('phone', e.target.value)}
               placeholder="Enter phone number"

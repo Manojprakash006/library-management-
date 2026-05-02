@@ -1,5 +1,5 @@
 import { X, Search, ChevronDown } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../../store/store";
 import { addBook, fetchCategories } from "../../../store/slices/booksSlice";
@@ -45,6 +45,14 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
     pages?: string;
     rating?: string;
   }>({});
+
+  // Input refs for auto-focus
+  const titleRef = useRef<HTMLInputElement>(null);
+  const authorRef = useRef<HTMLInputElement>(null);
+  const isbnRef = useRef<HTMLInputElement>(null);
+  const categoryRef = useRef<HTMLInputElement>(null);
+  const rackRef = useRef<HTMLInputElement>(null);
+  const shelfRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState({
     bookId: "",
     isbn: "",
@@ -172,6 +180,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               Book Title <span className="text-red-500">*</span>
             </label>
             <input
+              ref={titleRef}
               value={formData.title}
               onChange={(e) => handleChange("title", e.target.value)}
               placeholder="Enter book title"
@@ -187,6 +196,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
               Author <span className="text-red-500">*</span>
             </label>
             <input
+              ref={authorRef}
               value={formData.author}
               onChange={(e) => handleChange("author", e.target.value)}
               placeholder="Enter author name"
@@ -200,6 +210,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
           <div>
             <label className="text-sm font-medium">ISBN</label>
             <input
+              ref={isbnRef}
               value={formData.isbn}
               onChange={(e) => handleChange("isbn", e.target.value)}
               placeholder="Enter ISBN (optional)"
@@ -243,6 +254,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
                     onClick={() => setShowCatList(!showCatList)}
                   >
                     <input
+                      ref={categoryRef}
                       type="text"
                       className="bg-transparent outline-none w-full cursor-pointer"
                       placeholder={formData.category || "Select or Search category"}
@@ -394,6 +406,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
                     onClick={() => setShowRackList(!showRackList)}
                   >
                     <input
+                      ref={rackRef}
                       type="text"
                       className="bg-transparent outline-none w-full cursor-pointer"
                       placeholder={formData.rackNumber || "Select or Search Rack"}
@@ -486,6 +499,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
                     onClick={() => formData.rackNumber && setShowShelfList(!showShelfList)}
                   >
                     <input
+                      ref={shelfRef}
                       type="text"
                       disabled={!formData.rackNumber}
                       className="bg-transparent outline-none w-full cursor-pointer disabled:cursor-not-allowed"

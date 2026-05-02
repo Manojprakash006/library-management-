@@ -1,5 +1,5 @@
 import { X, Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
 import { addStaff, fetchStaff } from "../../features/Staff/thunks";
@@ -28,6 +28,13 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
   });
   const [errors, setErrors] = useState<any>({});
 
+  // Input refs for auto-focus
+  const fullNameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const shiftRef = useRef<HTMLSelectElement>(null);
+
   const handleChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
@@ -55,6 +62,14 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       toast.error("Please fill in all required fields", { id: "add-staff-val" });
+      
+      // Auto-focus the first error field
+      if (newErrors.fullName) fullNameRef.current?.focus();
+      else if (newErrors.email) emailRef.current?.focus();
+      else if (newErrors.phone) phoneRef.current?.focus();
+      else if (newErrors.password) passwordRef.current?.focus();
+      else if (newErrors.shift) shiftRef.current?.focus();
+      
       return;
     }
 
@@ -101,6 +116,7 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               Full Name <span className="text-red-500">*</span>
             </label>
             <input
+              ref={fullNameRef}
               value={formData.fullName}
               onChange={(e) => handleChange("fullName", e.target.value)}
               placeholder="Enter full name"
@@ -114,6 +130,7 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               Email <span className="text-red-500">*</span>
             </label>
             <input
+              ref={emailRef}
               type="email"
               value={formData.email}
               onChange={(e) => handleChange("email", e.target.value)}
@@ -128,6 +145,7 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               Phone <span className="text-red-500">*</span>
             </label>
             <input
+              ref={phoneRef}
               type="tel"
               value={formData.phone}
               onChange={(e) => handleChange("phone", e.target.value)}
@@ -143,6 +161,7 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
             </label>
             <div className="relative mt-1">
               <input
+                ref={passwordRef}
                 type={showPassword ? "text" : "password"}
                 value={formData.password}
                 onChange={(e) => handleChange("password", e.target.value)}
@@ -211,6 +230,7 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               Shift <span className="text-red-500">*</span>
             </label>
             <select
+              ref={shiftRef}
               value={formData.shift}
               onChange={(e) => handleChange("shift", e.target.value)}
               className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all ${errors.shift ? 'bg-red-50 border border-red-500' : 'bg-[#F9FAFB]'}`}
