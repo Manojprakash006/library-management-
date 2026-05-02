@@ -226,7 +226,7 @@ const BooksRequest = () => {
     setCurrentPage(page);
   };
 
-  const displayPendingCount = pendingCount || 0;
+  const displayPendingCount = typeof pendingCount === 'object' ? (pendingCount as any)?.count : (pendingCount || 0);
 
   return (
     <div className="w-full rounded-xl bg-white p-4 overflow-x-auto">

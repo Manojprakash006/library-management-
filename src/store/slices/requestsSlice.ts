@@ -104,7 +104,7 @@ const requestsSlice = createSlice({
       })
       .addCase(fetchPendingRequestsCount.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.pendingCount = action.payload?.count || action.payload || 0;
+        state.pendingCount = action.payload?.count ?? action.payload ?? 0;
       })
       .addCase(fetchPendingRequestsCount.rejected, (state, action) => {
         state.isLoading = false;
