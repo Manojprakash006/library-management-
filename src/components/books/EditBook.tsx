@@ -71,9 +71,6 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
   const handleChange = (field: string, value: any) => {
     if (field === "rackNumber") {
       setFormData(prev => ({ ...prev, rackNumber: value, shelfNumber: "" }));
-      if (value && value !== "NEW_RACK_MODE") {
-        toast.success("Rack changed. Please select a shelf for the new rack.");
-      }
     } else {
       setFormData(prev => ({ ...prev, [field]: value }));
     }
@@ -105,7 +102,7 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      toast.error("Please correct the errors in the form");
+      toast.error("Please correct the errors in the form", { id: "edit-book-val" });
       return;
     }
 

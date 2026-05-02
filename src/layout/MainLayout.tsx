@@ -119,7 +119,9 @@ const MainLayout = () => {
 
     socketService.on('newNotification', (notification) => {
       dispatch(addNotification(notification));
-      toast.success(notification.message || "New notification received!");
+      if (notification.message) {
+        toast.success(notification.message, { id: notification.message });
+      }
       
       // Browser Desktop Notification
       if ("Notification" in window && Notification.permission === "granted") {

@@ -70,9 +70,6 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
   const handleChange = (field: string, value: string) => {
     if (field === "rackNumber") {
       setFormData((prev) => ({ ...prev, rackNumber: value, shelfNumber: "" }));
-      if (!isCreatingRack && value && value !== "NEW_RACK_MODE") {
-        toast.success("Rack selected. Please select a shelf.");
-      }
     } else {
       setFormData((prev) => ({ ...prev, [field]: value }));
     }
@@ -107,7 +104,7 @@ const AddNewBookModal: React.FC<AddNewBookModalProps> = ({ onClose }) => {
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      toast.error("Please correct the errors in the form");
+      toast.error("Please correct the errors in the form", { id: "add-book-val" });
       return;
     }
 

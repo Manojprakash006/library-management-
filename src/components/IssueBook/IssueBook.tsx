@@ -125,7 +125,7 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose, currentPage = 1, limit =
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      toast.error("Please select a member and add books");
+      toast.error("Please select a member and add books", { id: "issue-val" });
       return;
     }
 
