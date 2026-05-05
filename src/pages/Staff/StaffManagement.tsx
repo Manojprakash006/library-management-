@@ -67,6 +67,13 @@ const StaffManagement = () => {
     }
   }, [dispatch, stats]);
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      dispatch(fetchStaffStats());
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [dispatch]);
+
   const handlePageChange = (newPage: number) => {
     dispatch(fetchStaff({ 
       page: newPage, 
@@ -89,6 +96,28 @@ const StaffManagement = () => {
   const totalCount = stats?.totalStaff ?? 0;
   const activeCount = stats?.activeStaff ?? 0;
   const inactiveCount = stats?.inactiveStaff ?? 0;
+
+  const filteredStaff = staff.filter((staffMember) => {
+    const isActive = staffMember.status
+      ? staffMember.status.toLowerCase() === "active"
+      : staffMember.isActive;
+
+    const searchText = search.toLowerCase();
+
+    const matchesSearch =
+      staffMember.fullName?.toLowerCase().includes(searchText) ||
+      staffMember.name?.toLowerCase().includes(searchText) ||
+      staffMember.email?.toLowerCase().includes(searchText) ||
+      staffMember.phoneNumber?.includes(searchText) ||
+      staffMember.phone?.includes(searchText) ||
+      staffMember.staffId?.toLowerCase().includes(searchText) ||
+      staffMember._id?.toLowerCase().includes(searchText);
+
+    if (statusFilter === "active" && !isActive) return false;
+    if (statusFilter === "inactive" && isActive) return false;
+
+    return matchesSearch;
+  });
 
   return (
     <div className="p-6 min-h-screen bg-white" >
@@ -147,9 +176,6 @@ const StaffManagement = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        
-
-          
 
           <input
             type="text"
@@ -198,20 +224,18 @@ const StaffManagement = () => {
           </thead>
 
           <tbody className="divide-y divide-gray-200">
-            {(isLoading && staff.length === 0) ? (
+            {(isLoading && filteredStaff.length === 0) ? (
               <TableSkeleton rows={8} columns={9} />
             ) : (
 
               <>
-                {staff.map((staffMember) => {
-                  console.log("log from staff :", staffMember);
+                {filteredStaff.map((staffMember) => {
                   const displayName = staffMember.fullName || staffMember.name || 'Unknown';
                   const initials = displayName?.split(' ').map((n: string) => n[0]).join('').toUpperCase() || '?';
                   const joinDate = staffMember.joinDate || staffMember.createdAt;
                   const isActive = staffMember.status 
                     ? staffMember.status.toLowerCase() === 'active'
                     : staffMember.isActive;
-                  const lastActive = staffMember.lastActive || staffMember.updatedAt;
 
                   return (
                     <tr key={staffMember._id} className="hover:bg-gray-50 transition-colors">
@@ -247,7 +271,7 @@ const StaffManagement = () => {
 
                       <td className="p-3">
                         <span className={`px-2 py-1 rounded-full text-xs ${isActive ? 'bg-green-500 text-white' : 'bg-gray-500 text-white'}`}>
-                          {isActive ? 'Active' : `Inactive •${getTimeAgo(staffMember.lastActive)}`}
+                          {isActive ? 'Active' : `Inactive • ${getTimeAgo(staffMember.lastActive)}`}
                         </span>
                       </td>
 
@@ -292,7 +316,7 @@ const StaffManagement = () => {
                     </tr>
                   );
                 })}
-                {!isLoading && staff.length === 0 && (
+                {!isLoading && filteredStaff.length === 0 && (
                   <tr>
                     <td colSpan={9} className="px-6 py-8 text-center text-gray-500">
                       No staff members found

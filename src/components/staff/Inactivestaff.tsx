@@ -1,10 +1,7 @@
 import React from "react";
 import type { Staff } from "../../types/Types";
-import add from "../../assets/addnew.png";
 import email from "../../assets/email.png";
 import phone from "../../assets/phone.png";
-import location from "../../assets/viewstaff/Icon (8).png"
-import qualification from"../../assets/viewstaff/Icon (2).png";
 import shiftIcon from "../../assets/viewstaff/Icon (3).png";
 import role from "../../assets/viewstaff/Icon (4).png";
 import date from "../../assets/viewstaff/Icon (5).png";
@@ -17,9 +14,38 @@ type InactivestaffProps = {
 };
 
 const Inactivestaff: React.FC<InactivestaffProps> = ({ staff, onClose }) => {
+
   const initials = staff.fullName?.split(' ').map((n: string) => n[0]).join('').toUpperCase() || '?';
   const joinDate = staff.joinDate || staff.createdAt;
-  const isActive = staff.isActive || staff.status?.toLowerCase() === 'active';
+  const isActive = staff.status
+        ? staff.status.toLowerCase() === "active"
+        : staff.isActive;
+
+  const getWorkDurationDetailed = (date?: string | Date) => {
+    if (!date) return "-";
+
+    const join = new Date(date);
+    const now = new Date();
+
+    const diffTime = now.getTime() - join.getTime();
+    const totalDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+    const months = Math.floor(totalDays / 30);
+    const remainingDays = totalDays % 30;
+
+    if (months === 0) {
+      return `${totalDays} ${totalDays === 1 ? "Day" : "Days"}`;
+    }
+
+    if (remainingDays === 0) {
+      return `${months} ${months === 1 ? "Month" : "Months"}`;
+    }
+
+    return `${months} ${months === 1 ? "Month" : "Months"} ${remainingDays} ${remainingDays === 1 ? "Day" : "Days"}`;
+  };
+
+  const workDuration = getWorkDurationDetailed(joinDate);
+
   return (
     <div className=" fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-1">
 
@@ -97,7 +123,13 @@ const Inactivestaff: React.FC<InactivestaffProps> = ({ staff, onClose }) => {
               <div>
                 <img src={active} alt="last active" className="h-4 w-4 mx-auto mb-1" />
                 <p className="text-gray-400 text-xs">Last Active</p>
-                <p>{staff.lastActive || '-'}</p>
+                <p className="mb-2 mt-1">{staff.lastActive ? new Date(staff.lastActive).toLocaleString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        }) : '-'}</p>
                 <span className={`${isActive ? 'bg-green-500' : 'bg-gray-500'} text-white px-2 py-1 rounded-full text-xs`}>
                   {isActive ? 'Active' : 'Inactive'}
                 </span>
@@ -118,8 +150,8 @@ const Inactivestaff: React.FC<InactivestaffProps> = ({ staff, onClose }) => {
 
             <div className="grid grid-cols-3 text-center">
               <div>
-                <p className="text-blue-600 text-xl font-bold">36</p>
-                <p className="text-xs text-gray-400">Months</p>
+                <p className="text-blue-600 text-xl font-bold">{workDuration}</p>
+                <p className="text-xs text-gray-400">Worked Duration</p>
               </div>
 
               <div>
@@ -128,7 +160,7 @@ const Inactivestaff: React.FC<InactivestaffProps> = ({ staff, onClose }) => {
               </div>
 
               <div>
-                <p className="text-pink-600 text-xl font-bold">E</p>
+                <p className="text-pink-600 text-xl font-bold">{staff.shift?.[0] || '-'}</p>
                 <p className="text-xs text-gray-400">Shift</p>
               </div>
             </div>
