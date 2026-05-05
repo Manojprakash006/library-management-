@@ -102,7 +102,11 @@ export const sendReply = createAsyncThunk(
 const contactSlice = createSlice({
   name: 'contact',
   initialState,
-  reducers: {},
+  reducers: {
+    setLibraryInfo: (state, action) => {
+      state.libraryInfo = action.payload;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchContactMessages.pending, (state) => {
@@ -139,4 +143,5 @@ const contactSlice = createSlice({
   },
 });
 
+export const { setLibraryInfo } = contactSlice.actions;
 export default contactSlice.reducer;

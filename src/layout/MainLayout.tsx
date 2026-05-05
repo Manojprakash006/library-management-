@@ -104,10 +104,19 @@ const NotificationsButton = () => {
   );
 };
 
+import { fetchLibraryInfo, setLibraryInfo } from "../store/slices/contactSlice";
+import { fetchProfile } from "../features/Profile/thunks";
+
 const MainLayout = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const { libraryInfo } = useSelector((state: RootState) => state.contact);
+  const { profile } = useSelector((state: RootState) => state.profile);
+
+  const adminName = profile?.name || profile?.admin?.name || profile?.data?.name || "Admin";
 
   useEffect(() => {
+    dispatch(fetchLibraryInfo());
+    dispatch(fetchProfile());
     if ("Notification" in window) {
       Notification.requestPermission().then(permission => {
         if (permission === "granted") {
@@ -166,6 +175,10 @@ const MainLayout = () => {
       dispatch(fetchStatCards());
     });
 
+    socketService.on('library_info_updated', (updatedConfig) => {
+      dispatch(setLibraryInfo(updatedConfig));
+    });
+
     return () => {
     };
   }, [dispatch]);
@@ -183,11 +196,11 @@ const MainLayout = () => {
             </div>
 
             <div>
-              <h1 className="text-white text-lg sm:text-xl font-semibold">
-                Admin Dashboard
+              <h1 className="text-white text-xl sm:text-2xl font-bold">
+                {libraryInfo?.libraryName || "Admin Dashboard"}
               </h1>
-              <p className="text-white/80 text-xs sm:text-sm">
-                Library Management System
+              <p className="text-white/90 text-sm sm:text-base font-semibold mt-1">
+                Welcome, {adminName}
               </p>
             </div>
           </div>

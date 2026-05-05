@@ -21,6 +21,7 @@ const Login = () => {
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const { isLoading, error } = useAppSelector((state) => state.auth)
+  const { libraryInfo } = useAppSelector((state) => state.contact)
   const { login: authLogin, isAuthenticated } = useAuth()
   
   const [email, setEmail] = useState("")
@@ -28,6 +29,7 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false)
 
   useEffect(() => {
+    dispatch(fetchLibraryInfo());
     if (isAuthenticated) {
       navigate("/")
     }
@@ -61,7 +63,7 @@ const Login = () => {
         <div className="flex items-center gap-3 mb-10">
           <Library className="w-10 h-10" />
           <div>
-            <h1 style={{ ...FONTS.header }}>City Library</h1>
+            <h1 style={{ ...FONTS.header }}>{libraryInfo?.libraryName || "City Library"}</h1>
             <p style={{ ...FONTS.signin.normaltext }}>Management System</p>
           </div>
         </div>
