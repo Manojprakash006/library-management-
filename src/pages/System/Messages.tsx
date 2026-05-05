@@ -302,7 +302,7 @@ const Messages = () => {
                               <ExternalLink size={20} />
                             </a>
                             <button className="p-3.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-2xl transition-all border border-transparent hover:border-red-100 group">
-                              <Trash2 size={20} className="group-hover:scale-110 transition-transform" />
+                              
                             </button>
                         </div>
                       </div>
