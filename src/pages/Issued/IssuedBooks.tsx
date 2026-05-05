@@ -196,6 +196,24 @@ const IssuedBooks: React.FC = () => {
 
   const isLoading = issuesLoading;
 
+  const filteredIssues = useMemo(() => {
+    if (!searchTerm.trim()) return issues;
+
+    const lowerSearch = searchTerm.toLowerCase();
+
+    return issues.filter((issue: any) => {
+      const bookTitle = getBookTitle(issue).toLowerCase();
+      const memberName = getMemberName(issue).toLowerCase();
+      const statusText = getStatusDisplay(issue).text.toLowerCase();
+
+      return (
+        bookTitle.includes(lowerSearch) ||
+        memberName.includes(lowerSearch) ||
+        statusText.includes(lowerSearch)
+      );
+    });
+  }, [issues, searchTerm]);
+
   return (
     <>
       <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
@@ -283,7 +301,7 @@ const IssuedBooks: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {issues.map((issue: any, index: number) => {
+              {filteredIssues.map((issue: any, index: number) => {
                 const status = getStatusDisplay(issue);
                 const bookTitle = getBookTitle(issue);
                 const memberName = getMemberName(issue);
@@ -350,9 +368,11 @@ const IssuedBooks: React.FC = () => {
                   </tr>
                 );
               })}
-              {!isLoading && issues.length === 0 && (
+              {!isLoading && filteredIssues.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="py-8 text-center text-gray-500">No issues found</td>
+                  <td colSpan={10} className="py-8 text-center text-gray-500">
+                    {searchTerm ? "No matching books or members found" : "No issues found"}
+                  </td>
                 </tr>
               )}
             </tbody>
