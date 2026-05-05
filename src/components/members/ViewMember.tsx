@@ -4,7 +4,7 @@ import phone from "../../assets/phone.png";
 import date from "../../assets/dateblue.png";
 import book from "../../assets/open book.png";
 import user from "../../assets/userblue.png"
-import type { Member } from "../../types/Types";
+import type { Member } from "../../types/Types"; 
 
 type ViewMemberModalProps = { 
   member: Member;
