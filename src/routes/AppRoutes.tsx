@@ -10,6 +10,7 @@ import BooksRequest from "../pages/Requests/BooksRequest"
 import RackWiseManagement from "../pages/Racks/RackWiseManagement"
 import Reports from "../pages/Reports/Reports"
 import System from "../pages/System/System"
+import Messages from "../pages/System/Messages"
 import Login from "../pages/Profile/Login"
 import Profile from "../pages/Profile/Profile"
 import NotificationsPage from "../pages/Notifications/Notifications"
@@ -38,6 +39,7 @@ const AppRoutes = () => {
         <Route path="reports" element={<Reports />} />
         <Route path="payments" element={<FinePayments />} />
         <Route path="system" element={<System />} />
+        <Route path="messages" element={<Messages />} />
         <Route path="profile" element={<Profile />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="logout" element={<Logout />} />

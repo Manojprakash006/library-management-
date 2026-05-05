@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from "../../hooks/redux";
 import { fetchActivityLogs } from "../../features/ActivityLogs/thunks";
 import { setPagination } from "../../store/slices/activityLogsSlice";
 import { fetchLibraryConfig, updateLibraryConfig } from "../../store/slices/configSlice";
+import { fetchLibraryInfo, updateLibraryInfo as updatePublicInfo } from "../../store/slices/contactSlice";
 import { fetchRacks } from "../../store/slices/racksSlice";
 import ListSkeleton from "../../components/shared/ListSkeleton";
 import Pagination from "../../components/shared/Pagination";
@@ -11,15 +12,18 @@ import toast from "react-hot-toast";
 
 const System = () => {
   const dispatch = useAppDispatch();
-  const [activeTab, setActiveTab] = useState<'logs' | 'config'>('logs');
+  const [activeTab, setActiveTab] = useState<'logs' | 'config' | 'info'>('logs');
 
   const { logs, isLoading: logsLoading, error: logsError, total, page, limit, totalPages } = useAppSelector((state) => state.activityLogs);
   const [hasFetchedLogs, setHasFetchedLogs] = useState(false);
 
   const { config, isLoading: configLoading } = useAppSelector((state) => state.config);
+  const { libraryInfo, isLoading: infoLoading } = useAppSelector((state) => state.contact);
   const { racks, isLoading: racksLoading } = useAppSelector((state) => state.racks);
   const [hasFetchedConfig, setHasFetchedConfig] = useState(false);
+  const [hasFetchedInfo, setHasFetchedInfo] = useState(false);
   const [tempConfig, setTempConfig] = useState({ maxRackCapacity: 50, maxShelfCapacity: 10 });
+  const [tempInfo, setTempInfo] = useState<any>({});
 
   useEffect(() => {
     if (activeTab === 'logs') {
@@ -43,6 +47,22 @@ const System = () => {
       loadConfig();
     }
   }, [dispatch, activeTab]);
+
+  useEffect(() => {
+    if (activeTab === 'info') {
+      const loadInfo = async () => {
+        await dispatch(fetchLibraryInfo());
+        setHasFetchedInfo(true);
+      };
+      loadInfo();
+    }
+  }, [dispatch, activeTab]);
+
+  useEffect(() => {
+    if (libraryInfo) {
+      setTempInfo(libraryInfo);
+    }
+  }, [libraryInfo]);
 
   // Calculate usage stats
   const storageStats = useMemo(() => {
@@ -112,6 +132,14 @@ const System = () => {
           Storage Settings
           {activeTab === 'config' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600" />}
         </button>
+        <button
+          onClick={() => setActiveTab('info')}
+          className={`pb-4 px-2 text-xs md:text-sm font-medium transition-colors relative shrink-0 ${activeTab === 'info' ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'
+            }`}
+        >
+          Library Info
+          {activeTab === 'info' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600" />}
+        </button>
       </div>
 
       {activeTab === 'logs' ? (
@@ -170,7 +198,7 @@ const System = () => {
             </div>
           )}
         </div>
-      ) : (
+      ) : activeTab === 'config' ? (
         <div className="max-w-4xl animate-in slide-in-from-bottom-2 duration-500">
           {/* Storage Usage Summary Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mb-10">
@@ -325,6 +353,148 @@ const System = () => {
                     <span className="font-bold text-gray-900">{storageStats.maxBooksInShelf} books</span>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="max-w-4xl animate-in slide-in-from-bottom-2 duration-500">
+          <div className="bg-white border border-gray-100 rounded-3xl p-6 md:p-8 shadow-sm">
+            <div className="flex items-center gap-3 mb-8">
+              <div className="p-2 bg-blue-600 text-white rounded-lg">
+                <Info size={20} />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">Library Contact Information</h3>
+                <p className="text-xs text-gray-500">This information will be displayed on the public Contact Us page</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-4 md:col-span-2">
+                <label className="text-sm font-bold text-gray-700">Library Name</label>
+                <input
+                  type="text"
+                  value={tempInfo.libraryName || ""}
+                  onChange={(e) => setTempInfo({ ...tempInfo, libraryName: e.target.value })}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
+                />
+              </div>
+
+              <div className="space-y-4 md:col-span-2">
+                <label className="text-sm font-bold text-gray-700">Address</label>
+                <textarea
+                  value={tempInfo.address || ""}
+                  onChange={(e) => setTempInfo({ ...tempInfo, address: e.target.value })}
+                  rows={2}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all resize-none"
+                />
+              </div>
+
+              <div className="space-y-4">
+                <label className="text-sm font-bold text-gray-700">Phone (Main)</label>
+                <input
+                  type="text"
+                  value={tempInfo.phone || ""}
+                  onChange={(e) => setTempInfo({ ...tempInfo, phone: e.target.value })}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
+                />
+              </div>
+
+              <div className="space-y-4">
+                <label className="text-sm font-bold text-gray-700">Phone (Reference)</label>
+                <input
+                  type="text"
+                  value={tempInfo.referencePhone || ""}
+                  onChange={(e) => setTempInfo({ ...tempInfo, referencePhone: e.target.value })}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
+                />
+              </div>
+
+              <div className="space-y-4">
+                <label className="text-sm font-bold text-gray-700">Email (General)</label>
+                <input
+                  type="email"
+                  value={tempInfo.email || ""}
+                  onChange={(e) => setTempInfo({ ...tempInfo, email: e.target.value })}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
+                />
+              </div>
+
+              <div className="space-y-4">
+                <label className="text-sm font-bold text-gray-700">Email (Membership)</label>
+                <input
+                  type="email"
+                  value={tempInfo.membershipEmail || ""}
+                  onChange={(e) => setTempInfo({ ...tempInfo, membershipEmail: e.target.value })}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
+                />
+              </div>
+
+              <div className="space-y-4">
+                <label className="text-sm font-bold text-gray-700">Weekday Hours</label>
+                <input
+                  type="text"
+                  value={tempInfo.weekdaysHours || ""}
+                  onChange={(e) => setTempInfo({ ...tempInfo, weekdaysHours: e.target.value })}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
+                />
+              </div>
+
+              <div className="space-y-4">
+                <label className="text-sm font-bold text-gray-700">Weekend Hours</label>
+                <input
+                  type="text"
+                  value={tempInfo.weekendHours || ""}
+                  onChange={(e) => setTempInfo({ ...tempInfo, weekendHours: e.target.value })}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
+                />
+              </div>
+
+              <div className="space-y-4 md:col-span-2">
+                <label className="text-sm font-bold text-gray-700">Privacy Policy</label>
+                <textarea
+                  value={tempInfo.privacyPolicy || ""}
+                  onChange={(e) => setTempInfo({ ...tempInfo, privacyPolicy: e.target.value })}
+                  rows={4}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
+                  placeholder="Enter library privacy policy..."
+                />
+              </div>
+
+              <div className="space-y-4 md:col-span-2">
+                <label className="text-sm font-bold text-gray-700">Terms of Service</label>
+                <textarea
+                  value={tempInfo.termsOfService || ""}
+                  onChange={(e) => setTempInfo({ ...tempInfo, termsOfService: e.target.value })}
+                  rows={4}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
+                  placeholder="Enter library terms and conditions..."
+                />
+              </div>
+
+              <div className="md:col-span-2 pt-6">
+                <button
+                  disabled={infoLoading}
+                  onClick={async () => {
+                    try {
+                      await dispatch(updatePublicInfo(tempInfo)).unwrap();
+                      toast.success("Library info updated successfully");
+                    } catch (err: any) {
+                      toast.error(err || "Update failed");
+                    }
+                  }}
+                  className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white text-sm font-bold py-4 rounded-2xl transition-all shadow-lg shadow-blue-100 flex items-center justify-center gap-3"
+                >
+                  {infoLoading ? (
+                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  ) : (
+                    <>
+                      <Save size={18} />
+                      Update Public Info
+                    </>
+                  )}
+                </button>
               </div>
             </div>
           </div>

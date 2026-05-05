@@ -4,6 +4,7 @@ import {
   Book,
   Users,
   UserCog,
+  MessageSquare,
   ClipboardList,
   Send,
   Grid,
@@ -23,6 +24,7 @@ const navItems = [
   { name: "Racks", path: "/racks", icon: Grid },
   { name: "Reports", path: "/reports", icon: FileBarChart },
   { name: "Payments", path: "/payments", icon: Banknote },
+  { name: "Messages", path: "/messages", icon: MessageSquare },
   { name: "System", path: "/system", icon: Settings },
 ];
 

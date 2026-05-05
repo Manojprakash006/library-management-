@@ -142,6 +142,13 @@ class Client {
       payFine: (id: string, data: any) => httpClient.post(API_END_POINTS.payment.cashpayment.replace(":id", id), data),
     },
 
+    contact: {
+      getAllMessages: () => httpClient.get(API_END_POINTS.contact.messages),
+      updateMessageStatus: (id: string, status: string) => httpClient.patch(API_END_POINTS.contact.updateStatus.replace(":id", id), { status }),
+      getLibraryInfo: () => httpClient.get(API_END_POINTS.contact.getInfo),
+      updateLibraryInfo: (data: any) => httpClient.patch(API_END_POINTS.contact.updateInfo, data),
+      sendReply: (id: string, message: string) => httpClient.post(API_END_POINTS.contact.reply.replace(":id", id), { message }),
+    },
   };
 }
 
