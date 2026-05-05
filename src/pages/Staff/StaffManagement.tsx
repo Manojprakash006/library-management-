@@ -1,12 +1,10 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
 import { fetchStaff, fetchStaffStats, removeStaff } from "../../features/Staff/thunks";
-import { setPagination } from "../../store/slices/staffSlice";
 import { FONTS } from "../../uiconstants/constants";
 import Pagination from "../../components/shared/Pagination";
 import { socketService } from "../../services/socketService";
-
 import { Eye, Edit2, Trash2, Users, UserCheck, UserMinus } from "lucide-react";
 import Inactivestaff from "../../components/staff/Inactivestaff";
 import EditStaffbook from "../../components/staff/Editstaffbook";
@@ -15,9 +13,9 @@ import Viewstaffbook from "../../components/staff/Viewstaffbook";
 import DeleteStaffbooks from "../../components/staff/Deletestaffbook";
 import toast from "react-hot-toast";
 import type { Staff } from "../../types/Types";
-import Loader from "../../components/shared/Loader";
 import TableSkeleton from "../../components/shared/TableSkeleton";
 import IssueBook from "../../components/IssueBook/IssueBook";
+import { getTimeAgo } from "../../utils/timeAgo";
 
 const StaffManagement = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -33,9 +31,6 @@ const StaffManagement = () => {
   const [search, setSearch] = useState("");
   const [showIssueBook, setShowIssueBook] = useState(false);
 
-  const [hasFetched, setHasFetched] = useState(false);
-
-  // Debounced search and filter effect
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
       dispatch(fetchStaff({ 
@@ -209,12 +204,14 @@ const StaffManagement = () => {
 
               <>
                 {staff.map((staffMember) => {
+                  console.log("log from staff :", staffMember);
                   const displayName = staffMember.fullName || staffMember.name || 'Unknown';
                   const initials = displayName?.split(' ').map((n: string) => n[0]).join('').toUpperCase() || '?';
                   const joinDate = staffMember.joinDate || staffMember.createdAt;
                   const isActive = staffMember.status 
                     ? staffMember.status.toLowerCase() === 'active'
                     : staffMember.isActive;
+                  const lastActive = staffMember.lastActive || staffMember.updatedAt;
 
                   return (
                     <tr key={staffMember._id} className="hover:bg-gray-50 transition-colors">
@@ -239,12 +236,18 @@ const StaffManagement = () => {
                       <td className="p-3 text-gray-500">{joinDate ? new Date(joinDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}</td>
 
                       <td className="p-3 text-gray-500">
-                        {staffMember.lastActive || '-'}
+                        {staffMember.lastActive ? new Date(staffMember.lastActive).toLocaleString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        }) : '-'}
                       </td>
 
                       <td className="p-3">
                         <span className={`px-2 py-1 rounded-full text-xs ${isActive ? 'bg-green-500 text-white' : 'bg-gray-500 text-white'}`}>
-                          {isActive ? 'Active' : 'Inactive'}
+                          {isActive ? 'Active' : `Inactive •${getTimeAgo(staffMember.lastActive)}`}
                         </span>
                       </td>
 
