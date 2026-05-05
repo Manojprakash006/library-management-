@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useMemo } from "react";
-import { History, Settings as SettingsIcon, Save, Info, LayoutGrid, Layers, Database } from "lucide-react";
+import { History, Settings as SettingsIcon, Save, Info, LayoutGrid, Layers, Database, Phone, Mail, MapPin, Clock, ShieldAlert, Edit3, X } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../hooks/redux";
 import { fetchActivityLogs } from "../../features/ActivityLogs/thunks";
 import { setPagination } from "../../store/slices/activityLogsSlice";
@@ -24,6 +24,7 @@ const System = () => {
   const [hasFetchedInfo, setHasFetchedInfo] = useState(false);
   const [tempConfig, setTempConfig] = useState({ maxRackCapacity: 50, maxShelfCapacity: 10 });
   const [tempInfo, setTempInfo] = useState<any>({});
+  const [isEditingInfo, setIsEditingInfo] = useState(false);
 
   useEffect(() => {
     if (activeTab === 'logs') {
@@ -358,143 +359,254 @@ const System = () => {
           </div>
         </div>
       ) : (
-        <div className="max-w-4xl animate-in slide-in-from-bottom-2 duration-500">
-          <div className="bg-white border border-gray-100 rounded-3xl p-6 md:p-8 shadow-sm">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="p-2 bg-blue-600 text-white rounded-lg">
-                <Info size={20} />
+        <div className="max-w-4xl animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20">
+          {/* Header Section */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 px-2">
+            <div className="flex items-center gap-5">
+              <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-blue-100 ring-4 ring-white">
+                <LayoutGrid size={32} />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Library Contact Information</h3>
-                <p className="text-xs text-gray-500">This information will be displayed on the public Contact Us page</p>
+                <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Library Identity</h2>
+                <p className="text-gray-500 font-medium mt-1">Configure your library's public presence and contact details</p>
               </div>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-4 md:col-span-2">
-                <label className="text-sm font-bold text-gray-700">Library Name</label>
-                <input
-                  type="text"
-                  value={tempInfo.libraryName || ""}
-                  onChange={(e) => setTempInfo({ ...tempInfo, libraryName: e.target.value })}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
-                />
-              </div>
-
-              <div className="space-y-4 md:col-span-2">
-                <label className="text-sm font-bold text-gray-700">Address</label>
-                <textarea
-                  value={tempInfo.address || ""}
-                  onChange={(e) => setTempInfo({ ...tempInfo, address: e.target.value })}
-                  rows={2}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all resize-none"
-                />
-              </div>
-
-              <div className="space-y-4">
-                <label className="text-sm font-bold text-gray-700">Phone (Main)</label>
-                <input
-                  type="text"
-                  value={tempInfo.phone || ""}
-                  onChange={(e) => setTempInfo({ ...tempInfo, phone: e.target.value })}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
-                />
-              </div>
-
-              <div className="space-y-4">
-                <label className="text-sm font-bold text-gray-700">Phone (Reference)</label>
-                <input
-                  type="text"
-                  value={tempInfo.referencePhone || ""}
-                  onChange={(e) => setTempInfo({ ...tempInfo, referencePhone: e.target.value })}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
-                />
-              </div>
-
-              <div className="space-y-4">
-                <label className="text-sm font-bold text-gray-700">Email (General)</label>
-                <input
-                  type="email"
-                  value={tempInfo.email || ""}
-                  onChange={(e) => setTempInfo({ ...tempInfo, email: e.target.value })}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
-                />
-              </div>
-
-              <div className="space-y-4">
-                <label className="text-sm font-bold text-gray-700">Email (Membership)</label>
-                <input
-                  type="email"
-                  value={tempInfo.membershipEmail || ""}
-                  onChange={(e) => setTempInfo({ ...tempInfo, membershipEmail: e.target.value })}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
-                />
-              </div>
-
-              <div className="space-y-4">
-                <label className="text-sm font-bold text-gray-700">Weekday Hours</label>
-                <input
-                  type="text"
-                  value={tempInfo.weekdaysHours || ""}
-                  onChange={(e) => setTempInfo({ ...tempInfo, weekdaysHours: e.target.value })}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
-                />
-              </div>
-
-              <div className="space-y-4">
-                <label className="text-sm font-bold text-gray-700">Weekend Hours</label>
-                <input
-                  type="text"
-                  value={tempInfo.weekendHours || ""}
-                  onChange={(e) => setTempInfo({ ...tempInfo, weekendHours: e.target.value })}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
-                />
-              </div>
-
-              <div className="space-y-4 md:col-span-2">
-                <label className="text-sm font-bold text-gray-700">Privacy Policy</label>
-                <textarea
-                  value={tempInfo.privacyPolicy || ""}
-                  onChange={(e) => setTempInfo({ ...tempInfo, privacyPolicy: e.target.value })}
-                  rows={4}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
-                  placeholder="Enter library privacy policy..."
-                />
-              </div>
-
-              <div className="space-y-4 md:col-span-2">
-                <label className="text-sm font-bold text-gray-700">Terms of Service</label>
-                <textarea
-                  value={tempInfo.termsOfService || ""}
-                  onChange={(e) => setTempInfo({ ...tempInfo, termsOfService: e.target.value })}
-                  rows={4}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all"
-                  placeholder="Enter library terms and conditions..."
-                />
-              </div>
-
-              <div className="md:col-span-2 pt-6">
+            
+            {!isEditingInfo ? (
+              <button 
+                onClick={() => {
+                  setTempInfo(libraryInfo);
+                  setIsEditingInfo(true);
+                }}
+                className="flex items-center gap-2 px-6 py-3 bg-gray-900 text-white rounded-2xl hover:bg-gray-800 transition-all font-bold shadow-lg shadow-gray-200 active:scale-95"
+              >
+                <Edit3 size={18} />
+                <span>Edit Profile</span>
+              </button>
+            ) : (
+              <div className="flex gap-3">
+                 <button 
+                  onClick={() => setIsEditingInfo(false)}
+                  className="flex items-center gap-2 px-6 py-3 bg-white border border-gray-200 text-gray-600 rounded-2xl hover:bg-gray-50 transition-all font-bold"
+                >
+                  <X size={18} />
+                  <span>Cancel</span>
+                </button>
                 <button
                   disabled={infoLoading}
                   onClick={async () => {
                     try {
                       await dispatch(updatePublicInfo(tempInfo)).unwrap();
-                      toast.success("Library info updated successfully");
+                      toast.success("Library profile updated");
+                      setIsEditingInfo(false);
                     } catch (err: any) {
                       toast.error(err || "Update failed");
                     }
                   }}
-                  className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white text-sm font-bold py-4 rounded-2xl transition-all shadow-lg shadow-blue-100 flex items-center justify-center gap-3"
+                  className="flex items-center gap-2 px-8 py-3 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-all font-bold shadow-lg shadow-blue-100 active:scale-95 disabled:opacity-50"
                 >
                   {infoLoading ? (
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   ) : (
                     <>
                       <Save size={18} />
-                      Update Public Info
+                      <span>Save Changes</span>
                     </>
                   )}
                 </button>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white border border-gray-100 rounded-[32px] shadow-sm overflow-hidden">
+            {/* 1. General Section */}
+            <div className="p-8 md:p-10 border-b border-gray-50">
+              <div className="flex items-center gap-3 mb-8">
+                <MapPin size={18} className="text-blue-600" />
+                <h3 className="font-bold text-gray-900 text-lg">General Information</h3>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div className="md:col-span-2 space-y-8">
+                  <div>
+                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Official Library Name</label>
+                    {!isEditingInfo ? (
+                      <p className="text-xl font-bold text-gray-900">{libraryInfo?.libraryName || "Not Configured"}</p>
+                    ) : (
+                      <input
+                        type="text"
+                        value={tempInfo.libraryName || ""}
+                        onChange={(e) => setTempInfo({ ...tempInfo, libraryName: e.target.value })}
+                        className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-gray-900 font-bold focus:bg-white focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 outline-none transition-all"
+                        placeholder="Library Name"
+                      />
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Physical Location</label>
+                    {!isEditingInfo ? (
+                      <p className="text-gray-700 font-semibold leading-relaxed text-base">{libraryInfo?.address || "No address specified"}</p>
+                    ) : (
+                      <textarea
+                        value={tempInfo.address || ""}
+                        onChange={(e) => setTempInfo({ ...tempInfo, address: e.target.value })}
+                        rows={3}
+                        className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-gray-900 font-bold focus:bg-white focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 outline-none transition-all resize-none"
+                        placeholder="Full Address"
+                      />
+                    )}
+                  </div>
+                </div>
+                <div className="bg-gray-50 rounded-3xl p-6 flex flex-col items-center justify-center text-center">
+                  <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm">
+                    <Database size={24} className="text-gray-400" />
+                  </div>
+                  <h4 className="font-bold text-gray-900 text-sm">Visibility Status</h4>
+                  <p className="text-xs text-gray-500 mt-1">This info is visible to all members and visitors on the public portal.</p>
+                </div>
+              </div>
+            </div>
+
+            {/* 2. Contact Section */}
+            <div className="p-8 md:p-10 border-b border-gray-50 bg-gray-50/20">
+              <div className="flex items-center gap-3 mb-8">
+                <Phone size={18} className="text-green-600" />
+                <h3 className="font-bold text-gray-900 text-lg">Contact Channels</h3>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+                <div className="space-y-6">
+                  <div>
+                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Main Contact Line</label>
+                    {!isEditingInfo ? (
+                      <p className="text-gray-900 font-bold text-lg">{libraryInfo?.phone || "—"}</p>
+                    ) : (
+                      <input
+                        type="text"
+                        value={tempInfo.phone || ""}
+                        onChange={(e) => setTempInfo({ ...tempInfo, phone: e.target.value })}
+                        className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3.5 text-gray-900 font-bold focus:ring-4 focus:ring-green-500/5 focus:border-green-500 outline-none transition-all shadow-sm"
+                      />
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Support Email</label>
+                    {!isEditingInfo ? (
+                      <p className="text-gray-900 font-bold text-lg">{libraryInfo?.email || "—"}</p>
+                    ) : (
+                      <input
+                        type="email"
+                        value={tempInfo.email || ""}
+                        onChange={(e) => setTempInfo({ ...tempInfo, email: e.target.value })}
+                        className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3.5 text-gray-900 font-bold focus:ring-4 focus:ring-green-500/5 focus:border-green-500 outline-none transition-all shadow-sm"
+                      />
+                    )}
+                  </div>
+                </div>
+                <div className="space-y-6">
+                  <div>
+                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Reference Desk</label>
+                    {!isEditingInfo ? (
+                      <p className="text-gray-900 font-bold text-lg">{libraryInfo?.referencePhone || "—"}</p>
+                    ) : (
+                      <input
+                        type="text"
+                        value={tempInfo.referencePhone || ""}
+                        onChange={(e) => setTempInfo({ ...tempInfo, referencePhone: e.target.value })}
+                        className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3.5 text-gray-900 font-bold focus:ring-4 focus:ring-green-500/5 focus:border-green-500 outline-none transition-all shadow-sm"
+                      />
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Membership Queries</label>
+                    {!isEditingInfo ? (
+                      <p className="text-gray-900 font-bold text-lg">{libraryInfo?.membershipEmail || "—"}</p>
+                    ) : (
+                      <input
+                        type="email"
+                        value={tempInfo.membershipEmail || ""}
+                        onChange={(e) => setTempInfo({ ...tempInfo, membershipEmail: e.target.value })}
+                        className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3.5 text-gray-900 font-bold focus:ring-4 focus:ring-green-500/5 focus:border-green-500 outline-none transition-all shadow-sm"
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 3. Availability Section */}
+            <div className="p-8 md:p-10 border-b border-gray-50">
+              <div className="flex items-center gap-3 mb-8">
+                <Clock size={18} className="text-orange-600" />
+                <h3 className="font-bold text-gray-900 text-lg">Operating Schedule</h3>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="bg-gray-50/50 border border-gray-50 rounded-3xl p-6">
+                  <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-3">Monday to Friday</label>
+                  {!isEditingInfo ? (
+                    <p className="text-xl font-bold text-gray-900">{libraryInfo?.weekdaysHours || "N/A"}</p>
+                  ) : (
+                    <input
+                      type="text"
+                      value={tempInfo.weekdaysHours || ""}
+                      onChange={(e) => setTempInfo({ ...tempInfo, weekdaysHours: e.target.value })}
+                      className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3 text-gray-900 font-bold focus:ring-4 focus:ring-orange-500/5 focus:border-orange-500 outline-none transition-all"
+                      placeholder="e.g. 9:00 AM - 9:00 PM"
+                    />
+                  )}
+                </div>
+                <div className="bg-gray-50/50 border border-gray-50 rounded-3xl p-6">
+                  <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-3">Weekend (Sat - Sun)</label>
+                  {!isEditingInfo ? (
+                    <p className="text-xl font-bold text-gray-900">{libraryInfo?.weekendHours || "N/A"}</p>
+                  ) : (
+                    <input
+                      type="text"
+                      value={tempInfo.weekendHours || ""}
+                      onChange={(e) => setTempInfo({ ...tempInfo, weekendHours: e.target.value })}
+                      className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3 text-gray-900 font-bold focus:ring-4 focus:ring-orange-500/5 focus:border-orange-500 outline-none transition-all"
+                      placeholder="e.g. 10:00 AM - 5:00 PM"
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* 4. Policy Section */}
+            <div className="p-8 md:p-10 bg-gray-900 text-white">
+              <div className="flex items-center gap-3 mb-8">
+                <ShieldAlert size={18} className="text-blue-400" />
+                <h3 className="font-bold text-lg">Terms & Privacy Policies</h3>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div>
+                  <label className="text-[10px] uppercase tracking-widest font-black text-gray-500 block mb-3">Privacy Statement</label>
+                  {!isEditingInfo ? (
+                    <p className="text-sm text-gray-400 font-medium leading-relaxed line-clamp-4">{libraryInfo?.privacyPolicy || "No privacy policy defined for this library."}</p>
+                  ) : (
+                    <textarea
+                      value={tempInfo.privacyPolicy || ""}
+                      onChange={(e) => setTempInfo({ ...tempInfo, privacyPolicy: e.target.value })}
+                      rows={5}
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-white font-medium focus:bg-white/10 focus:border-blue-400 outline-none transition-all resize-none text-sm"
+                    />
+                  )}
+                </div>
+                <div>
+                  <label className="text-[10px] uppercase tracking-widest font-black text-gray-500 block mb-3">Terms of Usage</label>
+                  {!isEditingInfo ? (
+                    <p className="text-sm text-gray-400 font-medium leading-relaxed line-clamp-4">{libraryInfo?.termsOfService || "No terms of service defined for this library."}</p>
+                  ) : (
+                    <textarea
+                      value={tempInfo.termsOfService || ""}
+                      onChange={(e) => setTempInfo({ ...tempInfo, termsOfService: e.target.value })}
+                      rows={5}
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-white font-medium focus:bg-white/10 focus:border-blue-400 outline-none transition-all resize-none text-sm"
+                    />
+                  )}
+                </div>
               </div>
             </div>
           </div>
