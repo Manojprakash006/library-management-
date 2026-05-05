@@ -110,7 +110,7 @@ const contactSlice = createSlice({
       })
       .addCase(fetchContactMessages.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.messages = action.payload;
+        state.messages = action.payload || [];
       })
       .addCase(fetchContactMessages.rejected, (state, action) => {
         state.isLoading = false;
@@ -123,12 +123,14 @@ const contactSlice = createSlice({
         state.libraryInfo = action.payload;
       })
       .addCase(updateMessageStatus.fulfilled, (state, action) => {
+        if (!action.payload?._id) return;
         const index = state.messages.findIndex(m => m._id === action.payload._id);
         if (index !== -1) {
           state.messages[index] = action.payload;
         }
       })
       .addCase(sendReply.fulfilled, (state, action) => {
+        if (!action.payload?._id) return;
         const index = state.messages.findIndex(m => m._id === action.payload._id);
         if (index !== -1) {
           state.messages[index] = action.payload;

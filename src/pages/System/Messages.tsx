@@ -8,11 +8,14 @@ import toast from 'react-hot-toast';
 const Messages = () => {
   const dispatch = useAppDispatch();
   const { messages, isLoading } = useAppSelector((state) => state.contact);
-  const [selectedMessage, setSelectedMessage] = useState<any>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'unread' | 'read'>('unread');
   const [searchQuery, setSearchQuery] = useState('');
   const [replyText, setReplyText] = useState('');
   const [isSending, setIsSending] = useState(false);
+
+  // Derived selected message from Redux store
+  const selectedMessage = messages.find(m => m._id === selectedId);
 
   useEffect(() => {
     dispatch(fetchContactMessages());
@@ -21,9 +24,6 @@ const Messages = () => {
   const handleStatusUpdate = async (id: string, status: string) => {
     try {
       await dispatch(updateMessageStatus({ id, status })).unwrap();
-      if (selectedMessage?._id === id) {
-        setSelectedMessage((prev: any) => ({ ...prev, status }));
-      }
     } catch (err: any) {
       const errorMsg = typeof err === 'string' ? err : (err?.message || "Failed to update status");
       toast.error(errorMsg);
@@ -31,13 +31,12 @@ const Messages = () => {
   };
 
   const handleSendReply = async () => {
-    if (!replyText.trim()) return;
+    if (!replyText.trim() || !selectedId) return;
     try {
       setIsSending(true);
-      await dispatch(sendReply({ id: selectedMessage._id, message: replyText })).unwrap();
+      await dispatch(sendReply({ id: selectedId, message: replyText })).unwrap();
       toast.success("Reply sent successfully via email!");
       setReplyText('');
-      setSelectedMessage((prev: any) => ({ ...prev, status: 'replied' }));
     } catch (err: any) {
       const errorMsg = typeof err === 'string' ? err : (err?.message || "Failed to send reply");
       toast.error(errorMsg);
@@ -47,7 +46,7 @@ const Messages = () => {
   };
 
   const handleSelectMessage = (msg: any) => {
-    setSelectedMessage(msg);
+    setSelectedId(msg._id);
     setReplyText('');
     if (msg.status === 'unread') {
       handleStatusUpdate(msg._id, 'read');
@@ -156,7 +155,7 @@ const Messages = () => {
                     key={msg._id}
                     onClick={() => handleSelectMessage(msg)}
                     className={`p-5 cursor-pointer transition-all border-l-4 ${
-                      selectedMessage?._id === msg._id
+                      selectedId === msg._id
                         ? 'border-indigo-600 bg-indigo-50/30'
                         : 'border-transparent hover:bg-gray-50'
                     }`}
@@ -186,14 +185,14 @@ const Messages = () => {
         </div>
 
         {/* Content: View */}
-        <div className={`flex-grow bg-white flex flex-col min-w-0 ${!selectedMessage ? 'hidden lg:flex' : 'flex'}`}>
+        <div className={`flex-grow bg-white flex flex-col min-w-0 ${!selectedId ? 'hidden lg:flex' : 'flex'}`}>
           {selectedMessage ? (
             <div className="flex flex-col h-full animate-in fade-in slide-in-from-right-4 duration-300">
               {/* Message Header */}
               <div className="p-6 border-b border-gray-100 bg-white sticky top-0 z-10">
                 <div className="flex items-center gap-4 mb-6 lg:hidden">
                   <button 
-                    onClick={() => setSelectedMessage(null)}
+                    onClick={() => setSelectedId(null)}
                     className="p-2 hover:bg-gray-100 rounded-xl transition-colors text-gray-500"
                   >
                     <ArrowLeft size={20} />
