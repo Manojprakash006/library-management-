@@ -63,6 +63,20 @@ const Members = () => {
     }
   };
 
+  const filteredMembers = members.filter((member) => {
+    const query = search.trim().toLowerCase();
+
+    if (!query) return true;
+
+    return (
+      member.name?.toLowerCase().includes(query) ||
+      member.email?.toLowerCase().includes(query) ||
+      member.memberId?.toLowerCase().includes(query) ||
+      member.phoneNumber?.toLowerCase().includes(query)
+    );
+  });
+  console.log(filteredMembers)
+
   return (
     <div className="p-8">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
@@ -108,11 +122,11 @@ const Members = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {(isLoading && members.length === 0) ? (
+            {(isLoading && filteredMembers.length === 0) ? (
               <TableSkeleton rows={8} columns={7} />
             ) : (
               <>
-                {members.map((member) => {
+                {filteredMembers.map((member) => {
 
                 const activeCount = member.currentlyBorrowed ?? member.booksHeld ?? 0;
                 const joinedDate = member.membershipDate || member.createdAt;
@@ -166,7 +180,7 @@ const Members = () => {
                   </tr>
                 );
                 })}
-                {!isLoading && members.length === 0 && (
+                {!isLoading && filteredMembers.length === 0 && (
                   <tr>
                     <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
                       No members found
