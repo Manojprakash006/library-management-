@@ -488,7 +488,7 @@ export const FinePayments = () => {
                 ) : (
                   <>
                     <h3 className="text-xs sm:text-sm font-medium text-gray-500 mb-3">History ({selectedMemberPaidFines.length})</h3>
-                    <div className="space-y-3 max-h-[300px] sm:max-h-[400px] overflow-y-auto pr-1">
+                    <div className="space-y-3 max-h-75 sm:max-h-100 overflow-y-auto pr-1">
                       {selectedMemberPaidFines.length > 0 ? (
                         selectedMemberPaidFines.map((fine: Fine) => (
                           <div key={fine._id || fine.id} className="border border-[#0000001A] rounded-xl p-3 bg-white shadow-sm">
@@ -503,7 +503,7 @@ export const FinePayments = () => {
                               <span className="text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded truncate max-w-[80px]">
                                 {fine.paymentMethod || 'SUCCESS'}
                               </span>
-                              <span className="text-gray-400 truncate max-w-[100px]">
+                              <span className="text-gray-400 truncate max-w-25">
                                 {fine.referenceId ? `Ref: ${fine.referenceId}` : ''}
                               </span>
                             </div>

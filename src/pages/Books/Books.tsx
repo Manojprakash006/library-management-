@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
-import { fetchBooks, setPagination } from "../../store/slices/booksSlice";
+import { fetchBooks } from "../../store/slices/booksSlice";
 import ViewBookModal from "../../components/books/ViewModal";
 import AddNewBookModal from "../../components/Dashboard/QuickAction/AddNewBook";
 import { FONTS } from "../../uiconstants/constants";
@@ -10,14 +10,12 @@ import edit from "../../assets/edit.png";
 import deletei from "../../assets/delete.png";
 import EditNewBookModal from "../../components/books/EditBook";
 import DeleteBookModal from "../../components/books/DeleteModal";
-// import Loader from "../../components/shared/Loader";
 import TableSkeleton from "../../components/shared/TableSkeleton";
 import IssueBook from "../../components/IssueBook/IssueBook";
 import Pagination from "../../components/shared/Pagination";
 import ReviewsModal from "../../components/books/ReviewsModal";
 import { socketService } from "../../services/socketService";
 
-// ... (Book type remains same)
 
 export default function Books() {
   const dispatch = useDispatch<AppDispatch>();
@@ -32,7 +30,6 @@ export default function Books() {
   const [showIssueBook, setShowIssueBook] = useState(false);
   const [showReviewsModal, setShowReviewsModal] = useState(false);
 
-  // Use a ref to debounce search if needed, or just fetch on effect
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
       dispatch(fetchBooks({ page: 1, limit: 10, search }));
@@ -56,6 +53,17 @@ export default function Books() {
   const handlePageChange = (newPage: number) => {
     dispatch(fetchBooks({ page: newPage, limit, search }));
   };
+
+  const filteredBooks = books.filter((book) => {
+    const searchText = search.toLowerCase();
+
+    return (
+      book.title?.toLowerCase().includes(searchText) ||
+      book.author?.toLowerCase().includes(searchText) ||
+      book.bookId?.toLowerCase().includes(searchText) ||
+      book.category?.toLowerCase().includes(searchText)
+    );
+  });
 
   return (
     <div className="p-8">
@@ -106,11 +114,11 @@ export default function Books() {
           </thead>
 
           <tbody className="divide-y divide-gray-200">
-            {(isLoading && books.length === 0) ? (
+            {(isLoading && filteredBooks.length === 0) ? (
               <TableSkeleton rows={8} columns={8} />
             ) : (
               <>
-                {books.map((book) => ( 
+                {filteredBooks.map((book) => ( 
 
                   <tr key={book._id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-4 py-3 text-[#717182]">{book.bookId || book._id}</td>
@@ -199,7 +207,7 @@ export default function Books() {
                     </td>
                   </tr>
                 ))}
-                {!isLoading && books.length === 0 && (
+                {!isLoading && filteredBooks.length === 0 && (
                   <tr>
                     <td colSpan={8} className="px-6 py-8 text-center text-gray-500">
                       No books found
@@ -210,7 +218,7 @@ export default function Books() {
             )}
           </tbody>
         </table>
-        {!isLoading && books.length > 0 && (
+        {!isLoading && filteredBooks.length > 0 && (
           <Pagination
             currentPage={page}
             totalPages={totalPages}
