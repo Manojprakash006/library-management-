@@ -9,6 +9,12 @@ import { fetchRacks } from "../../store/slices/racksSlice";
 import ListSkeleton from "../../components/shared/ListSkeleton";
 import Pagination from "../../components/shared/Pagination";
 import toast from "react-hot-toast";
+import dayjs from "dayjs";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { TimePicker } from "@mui/x-date-pickers/TimePicker";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import holidayIcon from "../../assets/Systems/holidayIcon.png"
 
 const System = () => {
   const dispatch = useAppDispatch();
@@ -107,512 +113,786 @@ const System = () => {
     }
   };
 
+  const formatDisplayTime = (time?: string) => {
+    if (!time) return "N/A";
+
+    return dayjs(`2024-01-01 ${time}`).format("h:mm A");
+  };
+
+  function displayTime(weekendOpen: any): React.ReactNode {
+    throw new Error("Function not implemented.");
+  }
+
   return (
-    <div className="p-4 md:p-8 max-w-6xl mx-auto">
-      {/* Header Area */}
-      <div className="mb-6 md:mb-8 border-b border-gray-200 pb-4 md:pb-6">
-        <h1 className="text-xl md:text-2xl font-semibold text-gray-900">System Management</h1>
-        <p className="text-xs md:text-sm text-gray-500 mt-1">Audit logs and global storage configuration</p>
-      </div>
+      <div className="p-4 md:p-8 max-w-6xl mx-auto">
+        {/* Header Area */}
+        <div className="mb-6 md:mb-8 border-b border-gray-200 pb-4 md:pb-6">
+          <h1 className="text-xl md:text-2xl font-semibold text-gray-900">System Management</h1>
+          <p className="text-xs md:text-sm text-gray-500 mt-1">Audit logs and global storage configuration</p>
+        </div>
 
-      {/* Professional Tabs - Scrollable on mobile */}
-      <div className="flex overflow-x-auto no-scrollbar gap-4 md:gap-8 border-b border-gray-200 mb-6 md:mb-8 whitespace-nowrap">
-        <button
-          onClick={() => setActiveTab('logs')}
-          className={`pb-4 px-2 text-xs md:text-sm font-medium transition-colors relative shrink-0 ${activeTab === 'logs' ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'
-            }`}
-        >
-          Activity History
-          {activeTab === 'logs' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600" />}
-        </button>
-        <button
-          onClick={() => setActiveTab('config')}
-          className={`pb-4 px-2 text-xs md:text-sm font-medium transition-colors relative shrink-0 ${activeTab === 'config' ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'
-            }`}
-        >
-          Storage Settings
-          {activeTab === 'config' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600" />}
-        </button>
-        <button
-          onClick={() => setActiveTab('info')}
-          className={`pb-4 px-2 text-xs md:text-sm font-medium transition-colors relative shrink-0 ${activeTab === 'info' ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'
-            }`}
-        >
-          Library Info
-          {activeTab === 'info' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600" />}
-        </button>
-      </div>
+        {/* Professional Tabs - Scrollable on mobile */}
+        <div className="flex overflow-x-auto no-scrollbar gap-4 md:gap-8 border-b border-gray-200 mb-6 md:mb-8 whitespace-nowrap">
+          <button
+            onClick={() => setActiveTab('logs')}
+            className={`pb-4 px-2 text-xs md:text-sm font-medium transition-colors relative shrink-0 ${activeTab === 'logs' ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'
+              }`}
+          >
+            Activity History
+            {activeTab === 'logs' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600" />}
+          </button>
+          <button
+            onClick={() => setActiveTab('config')}
+            className={`pb-4 px-2 text-xs md:text-sm font-medium transition-colors relative shrink-0 ${activeTab === 'config' ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'
+              }`}
+          >
+            Storage Settings
+            {activeTab === 'config' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600" />}
+          </button>
+          <button
+            onClick={() => setActiveTab('info')}
+            className={`pb-4 px-2 text-xs md:text-sm font-medium transition-colors relative shrink-0 ${activeTab === 'info' ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'
+              }`}
+          >
+            Library Info
+            {activeTab === 'info' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600" />}
+          </button>
+        </div>
 
-      {activeTab === 'logs' ? (
-        <div className="animate-in fade-in duration-500">
-          {(logsLoading && logs.length === 0) ? (
-            <ListSkeleton count={5} />
-          ) : logsError ? (
-            <div className="p-4 bg-red-50 text-red-700 rounded-lg border border-red-100 text-sm">
-              Failed to load logs: {logsError}
-            </div>
-          ) : logs.length === 0 ? (
-            <div className="p-12 text-center text-gray-500 bg-gray-50 rounded-lg border border-dashed border-gray-300">
-              No activity logs found.
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {logs.map((log: any, idx: number) => (
-                <div key={idx} className="bg-white border border-gray-200 p-4 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-blue-200 transition-colors">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 mb-2">
-                      <span className="text-[10px] font-bold px-2 py-0.5 bg-gray-100 text-gray-600 rounded border border-gray-200">
-                        {log.action?.toUpperCase() || "LOG"}
-                      </span>
-                      <span className="text-[11px] text-gray-400">
-                        {log.createdAt ? new Date(log.createdAt).toLocaleString() : 'Just now'}
-                      </span>
+        {activeTab === 'logs' ? (
+          <div className="animate-in fade-in duration-500">
+            {(logsLoading && logs.length === 0) ? (
+              <ListSkeleton count={5} />
+            ) : logsError ? (
+              <div className="p-4 bg-red-50 text-red-700 rounded-lg border border-red-100 text-sm">
+                Failed to load logs: {logsError}
+              </div>
+            ) : logs.length === 0 ? (
+              <div className="p-12 text-center text-gray-500 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+                No activity logs found.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {logs.map((log: any, idx: number) => (
+                  <div key={idx} className="bg-white border border-gray-200 p-4 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-blue-200 transition-colors">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <span className="text-[10px] font-bold px-2 py-0.5 bg-gray-100 text-gray-600 rounded border border-gray-200">
+                          {log.action?.toUpperCase() || "LOG"}
+                        </span>
+                        <span className="text-[11px] text-gray-400">
+                          {log.createdAt ? new Date(log.createdAt).toLocaleString() : 'Just now'}
+                        </span>
+                      </div>
+                      <p className="text-sm font-medium text-gray-800 truncate">
+                        {log.entityType?.toUpperCase()}: <span className="text-blue-600">{log.entityName || log.entityId}</span>
+                      </p>
+
+                      <p className="text-xs text-gray-500 mt-1 line-clamp-2 md:line-clamp-none">
+                        {log.details ? (typeof log.details === 'object' ? JSON.stringify(log.details) : log.details) : "No details available"}
+                      </p>
                     </div>
-                    <p className="text-sm font-medium text-gray-800 truncate">
-                      {log.entityType?.toUpperCase()}: <span className="text-blue-600">{log.entityName || log.entityId}</span>
-                    </p>
-
-                    <p className="text-xs text-gray-500 mt-1 line-clamp-2 md:line-clamp-none">
-                      {log.details ? (typeof log.details === 'object' ? JSON.stringify(log.details) : log.details) : "No details available"}
-                    </p>
+                    <div className="text-left md:text-right border-t md:border-t-0 md:border-l border-gray-100 pt-3 md:pt-0 md:pl-6 md:min-w-[150px]">
+                      <p className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">Initiated By</p>
+                      <p className="text-xs font-semibold text-gray-700 truncate">{log.adminName || "System"}</p>
+                    </div>
                   </div>
-                  <div className="text-left md:text-right border-t md:border-t-0 md:border-l border-gray-100 pt-3 md:pt-0 md:pl-6 md:min-w-[150px]">
-                    <p className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">Initiated By</p>
-                    <p className="text-xs font-semibold text-gray-700 truncate">{log.adminName || "System"}</p>
+                ))}
+                <div className="mt-8 pt-6 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-6">
+                  <p className="text-xs text-gray-500 font-medium text-center md:text-left">
+                    Showing <span className="text-gray-900">{((page - 1) * limit) + 1}</span> to <span className="text-gray-900">{Math.min(page * limit, total)}</span> of <span className="text-gray-900">{total}</span> activity logs
+                  </p>
+                  <div className="w-full md:w-auto flex justify-center">
+                    <Pagination
+                      currentPage={page}
+                      totalPages={totalPages}
+                      onPageChange={handlePageChange}
+                      totalEntries={total}
+                      limit={limit}
+                    />
                   </div>
                 </div>
-              ))}
-              <div className="mt-8 pt-6 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-6">
-                <p className="text-xs text-gray-500 font-medium text-center md:text-left">
-                  Showing <span className="text-gray-900">{((page - 1) * limit) + 1}</span> to <span className="text-gray-900">{Math.min(page * limit, total)}</span> of <span className="text-gray-900">{total}</span> activity logs
-                </p>
-                <div className="w-full md:w-auto flex justify-center">
-                  <Pagination
-                    currentPage={page}
-                    totalPages={totalPages}
-                    onPageChange={handlePageChange}
-                    totalEntries={total}
-                    limit={limit}
+              </div>
+            )}
+          </div>
+        ) : activeTab === 'config' ? (
+          <div className="max-w-4xl animate-in slide-in-from-bottom-2 duration-500">
+            {/* Storage Usage Summary Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mb-10">
+              <div className="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
+                    <Database size={22} />
+                  </div>
+                  <div className="text-[10px] font-bold text-blue-500 bg-blue-50 px-2 py-0.5 rounded-full uppercase">Live</div>
+                </div>
+                <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1">Total Books</p>
+                <p className="text-3xl font-extrabold text-gray-900">{storageStats.totalBooks}</p>
+                <div className="mt-4 h-1.5 w-full bg-gray-50 rounded-full overflow-hidden">
+                  <div className="h-full bg-blue-500 rounded-full" style={{ width: '70%' }} />
+                </div>
+              </div>
+
+              <div className="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="p-2.5 bg-purple-50 text-purple-600 rounded-xl">
+                    <LayoutGrid size={22} />
+                  </div>
+                  <div className="text-[10px] font-bold text-purple-500 bg-purple-50 px-2 py-0.5 rounded-full uppercase">Active</div>
+                </div>
+                <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1">Racks in Use</p>
+                <p className="text-3xl font-extrabold text-gray-900">{storageStats.totalRacks}</p>
+                <div className="mt-4 h-1.5 w-full bg-gray-50 rounded-full overflow-hidden">
+                  <div className="h-full bg-purple-500 rounded-full" style={{ width: '45%' }} />
+                </div>
+              </div>
+
+              <div className="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all sm:col-span-2 md:col-span-1">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="p-2.5 bg-orange-50 text-orange-600 rounded-xl">
+                    <Layers size={22} />
+                  </div>
+                  {storageStats.maxBooksInRack >= tempConfig.maxRackCapacity * 0.9 && (
+                    <div className="text-[10px] font-bold text-red-500 bg-red-50 px-2 py-0.5 rounded-full uppercase">Near Full</div>
+                  )}
+                </div>
+                <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1">Peak Occupancy</p>
+                <div className="flex items-baseline gap-2">
+                  <p className="text-3xl font-extrabold text-gray-900">{storageStats.maxBooksInRack}</p>
+                  <span className="text-xs text-gray-400 font-medium italic">/ {tempConfig.maxRackCapacity}</span>
+                </div>
+                <div className="mt-4 h-1.5 w-full bg-gray-50 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-1000 ${(storageStats.maxBooksInRack / tempConfig.maxRackCapacity) > 0.9 ? 'bg-red-500' : 'bg-orange-500'
+                      }`}
+                    style={{ width: `${Math.min((storageStats.maxBooksInRack / tempConfig.maxRackCapacity) * 100, 100)}%` }}
                   />
                 </div>
               </div>
             </div>
-          )}
-        </div>
-      ) : activeTab === 'config' ? (
-        <div className="max-w-4xl animate-in slide-in-from-bottom-2 duration-500">
-          {/* Storage Usage Summary Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mb-10">
-            <div className="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all">
-              <div className="flex items-center justify-between mb-4">
-                <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
-                  <Database size={22} />
-                </div>
-                <div className="text-[10px] font-bold text-blue-500 bg-blue-50 px-2 py-0.5 rounded-full uppercase">Live</div>
-              </div>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1">Total Books</p>
-              <p className="text-3xl font-extrabold text-gray-900">{storageStats.totalBooks}</p>
-              <div className="mt-4 h-1.5 w-full bg-gray-50 rounded-full overflow-hidden">
-                <div className="h-full bg-blue-500 rounded-full" style={{ width: '70%' }} />
-              </div>
-            </div>
 
-            <div className="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all">
-              <div className="flex items-center justify-between mb-4">
-                <div className="p-2.5 bg-purple-50 text-purple-600 rounded-xl">
-                  <LayoutGrid size={22} />
-                </div>
-                <div className="text-[10px] font-bold text-purple-500 bg-purple-50 px-2 py-0.5 rounded-full uppercase">Active</div>
-              </div>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1">Racks in Use</p>
-              <p className="text-3xl font-extrabold text-gray-900">{storageStats.totalRacks}</p>
-              <div className="mt-4 h-1.5 w-full bg-gray-50 rounded-full overflow-hidden">
-                <div className="h-full bg-purple-500 rounded-full" style={{ width: '45%' }} />
-              </div>
-            </div>
-
-            <div className="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all sm:col-span-2 md:col-span-1">
-              <div className="flex items-center justify-between mb-4">
-                <div className="p-2.5 bg-orange-50 text-orange-600 rounded-xl">
-                  <Layers size={22} />
-                </div>
-                {storageStats.maxBooksInRack >= tempConfig.maxRackCapacity * 0.9 && (
-                  <div className="text-[10px] font-bold text-red-500 bg-red-50 px-2 py-0.5 rounded-full uppercase">Near Full</div>
-                )}
-              </div>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1">Peak Occupancy</p>
-              <div className="flex items-baseline gap-2">
-                <p className="text-3xl font-extrabold text-gray-900">{storageStats.maxBooksInRack}</p>
-                <span className="text-xs text-gray-400 font-medium italic">/ {tempConfig.maxRackCapacity}</span>
-              </div>
-              <div className="mt-4 h-1.5 w-full bg-gray-50 rounded-full overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all duration-1000 ${(storageStats.maxBooksInRack / tempConfig.maxRackCapacity) > 0.9 ? 'bg-red-500' : 'bg-orange-500'
-                    }`}
-                  style={{ width: `${Math.min((storageStats.maxBooksInRack / tempConfig.maxRackCapacity) * 100, 100)}%` }}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-            <div className="lg:col-span-3">
-              <div className="bg-white border border-gray-100 rounded-3xl p-6 md:p-8 shadow-sm">
-                <div className="flex items-center gap-3 mb-8">
-                  <div className="p-2 bg-gray-900 text-white rounded-lg">
-                    <SettingsIcon size={20} />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-gray-900">Storage Configuration</h3>
-                    <p className="text-xs text-gray-500">Fine-tune your library's capacity limits</p>
-                  </div>
-                </div>
-
-                <div className="space-y-8">
-                  <div className="group">
-                    <div className="flex justify-between items-center mb-2">
-                      <label className="text-sm font-bold text-gray-700 group-focus-within:text-blue-600 transition-colors">Max Rack Capacity</label>
-                      <span className="text-[10px] font-bold text-gray-400 bg-gray-50 px-2 py-0.5 rounded uppercase">Global Limit</span>
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+              <div className="lg:col-span-3">
+                <div className="bg-white border border-gray-100 rounded-3xl p-6 md:p-8 shadow-sm">
+                  <div className="flex items-center gap-3 mb-8">
+                    <div className="p-2 bg-gray-900 text-white rounded-lg">
+                      <SettingsIcon size={20} />
                     </div>
-                    <div className="relative">
-                      <input
-                        type="number"
-                        value={tempConfig.maxRackCapacity}
-                        onChange={(e) => setTempConfig({ ...tempConfig, maxRackCapacity: parseInt(e.target.value) || 0 })}
-                        className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-4 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all pr-16"
-                      />
-                      <div className="absolute right-5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">Books</div>
+                    <div>
+                      <h3 className="text-lg font-bold text-gray-900">Storage Configuration</h3>
+                      <p className="text-xs text-gray-500">Fine-tune your library's capacity limits</p>
                     </div>
-                    <p className="text-[11px] text-gray-400 mt-2 ml-1">Maximum number of books each rack can hold.</p>
                   </div>
 
-                  <div className="group">
-                    <div className="flex justify-between items-center mb-2">
-                      <label className="text-sm font-bold text-gray-700 group-focus-within:text-blue-600 transition-colors">Max Shelf Capacity</label>
-                      <span className="text-[10px] font-bold text-gray-400 bg-gray-50 px-2 py-0.5 rounded uppercase">Per Row</span>
+                  <div className="space-y-8">
+                    <div className="group">
+                      <div className="flex justify-between items-center mb-2">
+                        <label className="text-sm font-bold text-gray-700 group-focus-within:text-blue-600 transition-colors">Max Rack Capacity</label>
+                        <span className="text-[10px] font-bold text-gray-400 bg-gray-50 px-2 py-0.5 rounded uppercase">Global Limit</span>
+                      </div>
+                      <div className="relative">
+                        <input
+                          type="number"
+                          value={tempConfig.maxRackCapacity}
+                          onChange={(e) => setTempConfig({ ...tempConfig, maxRackCapacity: parseInt(e.target.value) || 0 })}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-4 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all pr-16"
+                        />
+                        <div className="absolute right-5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">Books</div>
+                      </div>
+                      <p className="text-[11px] text-gray-400 mt-2 ml-1">Maximum number of books each rack can hold.</p>
                     </div>
-                    <div className="relative">
-                      <input
-                        type="number"
-                        value={tempConfig.maxShelfCapacity}
-                        onChange={(e) => setTempConfig({ ...tempConfig, maxShelfCapacity: parseInt(e.target.value) || 0 })}
-                        className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-4 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all pr-16"
-                      />
-                      <div className="absolute right-5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">Books</div>
-                    </div>
-                    <p className="text-[11px] text-gray-400 mt-2 ml-1">Maximum number of books per individual shelf.</p>
-                  </div>
 
-                  <div className="pt-4">
-                    <button
-                      disabled={configLoading}
-                      onClick={handleSaveConfig}
-                      className="w-full bg-gray-900 hover:bg-black disabled:bg-gray-300 text-white text-sm font-bold py-4 rounded-2xl transition-all shadow-lg shadow-gray-200 active:scale-[0.98] flex items-center justify-center gap-3"
-                    >
-                      {configLoading ? (
-                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      ) : (
-                        <>
-                          <Save size={18} />
-                          Save Configuration
-                        </>
-                      )}
-                    </button>
+                    <div className="group">
+                      <div className="flex justify-between items-center mb-2">
+                        <label className="text-sm font-bold text-gray-700 group-focus-within:text-blue-600 transition-colors">Max Shelf Capacity</label>
+                        <span className="text-[10px] font-bold text-gray-400 bg-gray-50 px-2 py-0.5 rounded uppercase">Per Row</span>
+                      </div>
+                      <div className="relative">
+                        <input
+                          type="number"
+                          value={tempConfig.maxShelfCapacity}
+                          onChange={(e) => setTempConfig({ ...tempConfig, maxShelfCapacity: parseInt(e.target.value) || 0 })}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-4 text-sm font-semibold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white outline-none transition-all pr-16"
+                        />
+                        <div className="absolute right-5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">Books</div>
+                      </div>
+                      <p className="text-[11px] text-gray-400 mt-2 ml-1">Maximum number of books per individual shelf.</p>
+                    </div>
+
+                    <div className="pt-4">
+                      <button
+                        disabled={configLoading}
+                        onClick={handleSaveConfig}
+                        className="w-full bg-gray-900 hover:bg-black disabled:bg-gray-300 text-white text-sm font-bold py-4 rounded-2xl transition-all shadow-lg shadow-gray-200 active:scale-[0.98] flex items-center justify-center gap-3"
+                      >
+                        {configLoading ? (
+                          <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        ) : (
+                          <>
+                            <Save size={18} />
+                            Save Configuration
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div className="lg:col-span-2 space-y-6">
-              <div className="bg-blue-600 rounded-3xl p-6 text-white shadow-xl shadow-blue-100 relative overflow-hidden group">
-                <div className="absolute -right-4 -bottom-4 opacity-10 group-hover:scale-110 transition-transform duration-700">
-                  <Info size={120} />
-                </div>
-                <div className="relative z-10">
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="p-1.5 bg-white/20 rounded-lg">
-                      <Info size={16} />
+              <div className="lg:col-span-2 space-y-6">
+                <div className="bg-blue-600 rounded-3xl p-6 text-white shadow-xl shadow-blue-100 relative overflow-hidden group">
+                  <div className="absolute -right-4 -bottom-4 opacity-10 group-hover:scale-110 transition-transform duration-700">
+                    <Info size={120} />
+                  </div>
+                  <div className="relative z-10">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="p-1.5 bg-white/20 rounded-lg">
+                        <Info size={16} />
+                      </div>
+                      <span className="text-xs font-bold uppercase tracking-wider">Storage Tip</span>
                     </div>
-                    <span className="text-xs font-bold uppercase tracking-wider">Storage Tip</span>
+                    <h4 className="font-bold mb-2">How limits work?</h4>
+                    <p className="text-xs text-blue-100 leading-relaxed">
+                      Increasing capacity allows more books to be added to existing racks. Reducing it only affects new additions; current racks above the new limit won't be forced to move.
+                    </p>
                   </div>
-                  <h4 className="font-bold mb-2">How limits work?</h4>
-                  <p className="text-xs text-blue-100 leading-relaxed">
-                    Increasing capacity allows more books to be added to existing racks. Reducing it only affects new additions; current racks above the new limit won't be forced to move.
-                  </p>
                 </div>
-              </div>
 
-              <div className="bg-gray-50 border border-gray-100 rounded-3xl p-6">
-                <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Storage Overview</h4>
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center text-sm">
-                    <span className="text-gray-500">Rack Avg. Fill</span>
-                    <span className="font-bold text-gray-900">{storageStats.totalRacks > 0 ? Math.round(storageStats.totalBooks / storageStats.totalRacks) : 0} books</span>
-                  </div>
-                  <div className="flex justify-between items-center text-sm">
-                    <span className="text-gray-500">Shelf Peak</span>
-                    <span className="font-bold text-gray-900">{storageStats.maxBooksInShelf} books</span>
+                <div className="bg-gray-50 border border-gray-100 rounded-3xl p-6">
+                  <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Storage Overview</h4>
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-gray-500">Rack Avg. Fill</span>
+                      <span className="font-bold text-gray-900">{storageStats.totalRacks > 0 ? Math.round(storageStats.totalBooks / storageStats.totalRacks) : 0} books</span>
+                    </div>
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-gray-500">Shelf Peak</span>
+                      <span className="font-bold text-gray-900">{storageStats.maxBooksInShelf} books</span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      ) : (
-        <div className="max-w-4xl animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20">
-          {/* Header Section */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 px-2">
-            <div className="flex items-center gap-5">
-              <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-blue-100 ring-4 ring-white">
-                <LayoutGrid size={32} />
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Library Identity</h2>
-                <p className="text-gray-500 font-medium mt-1">Configure your library's public presence and contact details</p>
-              </div>
-            </div>
-            
-            {!isEditingInfo ? (
-              <button 
-                onClick={() => {
-                  setTempInfo(libraryInfo);
-                  setIsEditingInfo(true);
-                }}
-                className="flex items-center gap-2 px-6 py-3 bg-gray-900 text-white rounded-2xl hover:bg-gray-800 transition-all font-bold shadow-lg shadow-gray-200 active:scale-95"
-              >
-                <Edit3 size={18} />
-                <span>Edit Profile</span>
-              </button>
-            ) : (
-              <div className="flex gap-3">
-                 <button 
-                  onClick={() => setIsEditingInfo(false)}
-                  className="flex items-center gap-2 px-6 py-3 bg-white border border-gray-200 text-gray-600 rounded-2xl hover:bg-gray-50 transition-all font-bold"
-                >
-                  <X size={18} />
-                  <span>Cancel</span>
-                </button>
-                <button
-                  disabled={infoLoading}
-                  onClick={async () => {
-                    try {
-                      await dispatch(updatePublicInfo(tempInfo)).unwrap();
-                      toast.success("Library profile updated");
-                      setIsEditingInfo(false);
-                    } catch (err: any) {
-                      toast.error(err || "Update failed");
-                    }
-                  }}
-                  className="flex items-center gap-2 px-8 py-3 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-all font-bold shadow-lg shadow-blue-100 active:scale-95 disabled:opacity-50"
-                >
-                  {infoLoading ? (
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  ) : (
-                    <>
-                      <Save size={18} />
-                      <span>Save Changes</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="bg-white border border-gray-100 rounded-[32px] shadow-sm overflow-hidden">
-            {/* 1. General Section */}
-            <div className="p-8 md:p-10 border-b border-gray-50">
-              <div className="flex items-center gap-3 mb-8">
-                <MapPin size={18} className="text-blue-600" />
-                <h3 className="font-bold text-gray-900 text-lg">General Information</h3>
+        ) : (
+          <div className="max-w-4xl animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20">
+            {/* Header Section */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 px-2">
+              <div className="flex items-center gap-5">
+                <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-blue-100 ring-4 ring-white">
+                  <LayoutGrid size={32} />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Library Identity</h2>
+                  <p className="text-gray-500 font-medium mt-1">Configure your library's public presence and contact details</p>
+                </div>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div className="md:col-span-2 space-y-8">
-                  <div>
-                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Official Library Name</label>
-                    {!isEditingInfo ? (
-                      <p className="text-xl font-bold text-gray-900">{libraryInfo?.libraryName || "Not Configured"}</p>
+              {!isEditingInfo ? (
+                <button 
+                  onClick={() => {
+                    setTempInfo(libraryInfo);
+                    setIsEditingInfo(true);
+                  }}
+                  className="flex items-center gap-2 px-6 py-3 bg-gray-900 text-white rounded-2xl hover:bg-gray-800 transition-all font-bold shadow-lg shadow-gray-200 active:scale-95"
+                >
+                  <Edit3 size={18} />
+                  <span>Edit Profile</span>
+                </button>
+              ) : (
+                <div className="flex gap-3">
+                  <button 
+                    onClick={() => setIsEditingInfo(false)}
+                    className="flex items-center gap-2 px-6 py-3 bg-white border border-gray-200 text-gray-600 rounded-2xl hover:bg-gray-50 transition-all font-bold"
+                  >
+                    <X size={18} />
+                    <span>Cancel</span>
+                  </button>
+                  <button
+                    disabled={infoLoading}
+                    onClick={async () => {
+                      try {
+                        await dispatch(updatePublicInfo(tempInfo)).unwrap();
+
+                        await dispatch(fetchLibraryInfo());
+
+                        toast.success("Library profile updated");
+                        setIsEditingInfo(false);
+                      } catch (err: any) {
+                        toast.error(err || "Update failed");
+                      }
+                    }}
+                    className="flex items-center gap-2 px-8 py-3 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-all font-bold shadow-lg shadow-blue-100 active:scale-95 disabled:opacity-50"
+                  >
+                    {infoLoading ? (
+                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     ) : (
-                      <input
-                        type="text"
-                        value={tempInfo.libraryName || ""}
-                        onChange={(e) => setTempInfo({ ...tempInfo, libraryName: e.target.value })}
-                        className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-gray-900 font-bold focus:bg-white focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 outline-none transition-all"
-                        placeholder="Library Name"
-                      />
+                      <>
+                        <Save size={18} />
+                        <span>Save Changes</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="bg-white border border-gray-100 rounded-4xl shadow-sm overflow-hidden">
+              {/* 1. General Section */}
+              <div className="p-8 md:p-10 border-b border-gray-50">
+                <div className="flex items-center gap-3 mb-8">
+                  <MapPin size={18} className="text-blue-600" />
+                  <h3 className="font-bold text-gray-900 text-lg">General Information</h3>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                  <div className="md:col-span-2 space-y-8">
+                    <div>
+                      <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Official Library Name</label>
+                      {!isEditingInfo ? (
+                        <p className="text-xl font-bold text-gray-900">{tempInfo?.libraryName  ||libraryInfo?.libraryName || "Not Configured"}</p>
+                      ) : (
+                        <input
+                          type="text"
+                          value={tempInfo.libraryName || ""}
+                          onChange={(e) => setTempInfo({ ...tempInfo, libraryName: e.target.value })}
+                          className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-gray-900 font-bold focus:bg-white focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 outline-none transition-all"
+                          placeholder="Library Name"
+                        />
+                      )}
+                    </div>
+                    <div>
+                      <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Physical Location</label>
+                      {!isEditingInfo ? (
+                        <p className="text-gray-700 font-semibold leading-relaxed text-base">{libraryInfo?.address || "No address specified"}</p>
+                      ) : (
+                        <textarea
+                          value={tempInfo.address || ""}
+                          onChange={(e) => setTempInfo({ ...tempInfo, address: e.target.value })}
+                          rows={3}
+                          className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-gray-900 font-bold focus:bg-white focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 outline-none transition-all resize-none"
+                          placeholder="Full Address"
+                        />
+                      )}
+                    </div>
+                  </div>
+                  <div className="bg-gray-50 rounded-3xl p-6 flex flex-col items-center justify-center text-center">
+                    <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm">
+                      <Database size={24} className="text-gray-400" />
+                    </div>
+                    <h4 className="font-bold text-gray-900 text-sm">Visibility Status</h4>
+                    <p className="text-xs text-gray-500 mt-1">This info is visible to all members and visitors on the public portal.</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. Contact Section */}
+              <div className="p-8 md:p-10 border-b border-gray-50 bg-gray-50/20">
+                <div className="flex items-center gap-3 mb-8">
+                  <Phone size={18} className="text-green-600" />
+                  <h3 className="font-bold text-gray-900 text-lg">Contact Channels</h3>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+                  <div className="space-y-6">
+                    <div>
+                      <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Main Contact Line</label>
+                      {!isEditingInfo ? (
+                        <p className="text-gray-900 font-bold text-lg">{tempInfo?.phone ||libraryInfo?.phone || "—"}</p>
+                      ) : (
+                        <input
+                          type="text"
+                          value={tempInfo.phone || ""}
+                          onChange={(e) => setTempInfo({ ...tempInfo, phone: e.target.value })}
+                          className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3.5 text-gray-900 font-bold focus:ring-4 focus:ring-green-500/5 focus:border-green-500 outline-none transition-all shadow-sm"
+                        />
+                      )}
+                    </div>
+                    <div>
+                      <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Support Email</label>
+                      {!isEditingInfo ? (
+                        <p className="text-gray-900 font-bold text-lg">{libraryInfo?.email || "—"}</p>
+                      ) : (
+                        <input
+                          type="email"
+                          value={tempInfo.email || ""}
+                          onChange={(e) => setTempInfo({ ...tempInfo, email: e.target.value })}
+                          className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3.5 text-gray-900 font-bold focus:ring-4 focus:ring-green-500/5 focus:border-green-500 outline-none transition-all shadow-sm"
+                        />
+                      )}
+                    </div>
+                  </div>
+                  <div className="space-y-6">
+                    <div>
+                      <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Reference Desk</label>
+                      {!isEditingInfo ? (
+                        <p className="text-gray-900 font-bold text-lg">{libraryInfo?.referencePhone || "—"}</p>
+                      ) : (
+                        <input
+                          type="text"
+                          value={tempInfo.referencePhone || ""}
+                          onChange={(e) => setTempInfo({ ...tempInfo, referencePhone: e.target.value })}
+                          className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3.5 text-gray-900 font-bold focus:ring-4 focus:ring-green-500/5 focus:border-green-500 outline-none transition-all shadow-sm"
+                        />
+                      )}
+                    </div>
+                    <div>
+                      <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Membership Queries</label>
+                      {!isEditingInfo ? (
+                        <p className="text-gray-900 font-bold text-lg">{libraryInfo?.membershipEmail || "—"}</p>
+                      ) : (
+                        <input
+                          type="email"
+                          value={tempInfo.membershipEmail || ""}
+                          onChange={(e) => setTempInfo({ ...tempInfo, membershipEmail: e.target.value })}
+                          className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3.5 text-gray-900 font-bold focus:ring-4 focus:ring-green-500/5 focus:border-green-500 outline-none transition-all shadow-sm"
+                        />
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. Availability Section */}
+              <div className="p-8 md:p-10 border-b border-gray-50">
+                <div className="flex items-center gap-3 mb-8">
+                  <Clock size={18} className="text-orange-600" />
+                  <h3 className="font-bold text-gray-900 text-lg">Operating Schedule</h3>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+                  <div className="bg-gray-50/50 border border-gray-50 rounded-3xl p-6">
+                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-3">
+                      Working Days ({libraryInfo?.weekdaysLabel})
+                    </label>
+
+                    {!isEditingInfo ? (
+                      <p className="text-xl font-bold text-gray-900">
+                        {formatDisplayTime(libraryInfo?.weekdaysOpen)} -{" "}
+                        {formatDisplayTime(libraryInfo?.weekdaysClose)}
+                      </p>
+                    ) : (
+                      <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        <div className="bg-gray-50/50 border border-gray-50 rounded-3xl p-6 space-y-5">
+
+                          {/* Day Label */}
+                          <div>
+                            <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">
+                              Working Days
+                            </label>
+
+                            {!isEditingInfo ? (
+                              <p className="text-sm font-semibold text-gray-700">
+                                {libraryInfo?.weekdaysLabel}
+                              </p>
+                            ) : (
+                              <input
+                                type="text"
+                                value={tempInfo.weekdaysLabel || ""}
+                                onChange={(e) =>
+                                  setTempInfo({
+                                    ...tempInfo,
+                                    weekdaysLabel: e.target.value,
+                                  })
+                                }
+                                placeholder="e.g Monday - Friday"
+                                className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3 text-gray-900 font-semibold outline-none"
+                              />
+                            )}
+                          </div>
+
+                          {/* Time Range */}
+                          <div>
+                            <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-3">
+                              Operating Time
+                            </label>
+
+                            {!isEditingInfo ? (
+                              <p className="text-xl font-bold text-gray-900">
+                                {formatDisplayTime(tempInfo?.weekdaysOpen || libraryInfo?.weekdaysOpen)}-{" "}
+                                {formatDisplayTime(tempInfo?.weekdaysClose || libraryInfo?.weekdaysClose)}
+                              </p>
+                            ) : (
+                              <div className="flex flex-col md:flex-row gap-4">
+
+                                <TimePicker
+                                  label="Open Time"
+                                  value={
+                                    tempInfo.weekdaysOpen
+                                      ? dayjs(`2025-01-01T${tempInfo.weekdaysOpen}`)
+                                      : null
+                                  }
+                                  onChange={(value) =>
+                                    setTempInfo({
+                                      ...tempInfo,
+                                      weekdaysOpen: value ? value.format("HH:mm") : "",
+                                    })
+                                  }
+                                  slotProps={{
+                                    textField: {
+                                      fullWidth: true,
+                                    },
+                                  }}
+                                />
+
+                                <TimePicker
+                                  label="Close Time"
+                                  value={
+                                    tempInfo.weekdaysClose
+                                      ? dayjs(`2025-01-01T${tempInfo.weekdaysClose}`)
+                                      : null
+                                  }
+                                  onChange={(value) =>
+                                    setTempInfo({
+                                      ...tempInfo,
+                                      weekdaysClose: value ? value.format("HH:mm") : "",
+                                    })
+                                  }
+                                  slotProps={{
+                                    textField: {
+                                      fullWidth: true,
+                                    },
+                                  }}
+                                />
+
+                              </div>
+                            )}
+                          </div>
+
+                        </div>
+                      </LocalizationProvider>
                     )}
                   </div>
-                  <div>
-                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Physical Location</label>
+
+                  {/* Weekend */}
+                  <div className="bg-gray-50/50 border border-gray-50 rounded-3xl p-6">
+                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-3">
+                      Weekend Days ({libraryInfo?.weekendLabel})
+                    </label>
+ 
                     {!isEditingInfo ? (
-                      <p className="text-gray-700 font-semibold leading-relaxed text-base">{libraryInfo?.address || "No address specified"}</p>
+                      <p className="text-xl font-bold text-gray-900">
+                        {formatDisplayTime(libraryInfo?.weekendOpen)} -{" "}
+                        {formatDisplayTime(libraryInfo?.weekendClose)}
+                      </p>
+                    ) : (
+                      <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        <div className="bg-gray-50/50 border border-gray-50 rounded-3xl p-6 space-y-5">
+
+                          {/* Day Label */}
+                          <div>
+                            <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">
+                              Weekend Days
+                            </label>
+
+                            {!isEditingInfo ? (
+                              <p className="text-sm font-semibold text-gray-700">
+                                {libraryInfo?.weekendLabel}
+                              </p>
+                            ) : (
+                              <input
+                                type="text"
+                                value={tempInfo.weekendLabel || ""}
+                                onChange={(e) =>
+                                  setTempInfo({
+                                    ...tempInfo,
+                                    weekendLabel: e.target.value,
+                                  })
+                                }
+                                placeholder="e.g Monday - Friday"
+                                className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3 text-gray-900 font-semibold outline-none"
+                              />
+                            )}
+                          </div>
+
+                          {/* Time Range */}
+                          <div>
+                            <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-3">
+                              Operating Time
+                            </label>
+
+                            {!isEditingInfo ? (
+                              <p className="text-xl font-bold text-gray-900">
+                                {displayTime(libraryInfo?.weekendOpen)} -{" "}
+                                {displayTime(libraryInfo?.weekendClose)}
+                              </p>
+                            ) : (
+                              <div className="flex flex-col md:flex-row gap-4">
+
+                                <TimePicker
+                                  label="Open Time"
+                                  value={
+                                    tempInfo.weekendOpen
+                                      ? dayjs(`2025-01-01T${tempInfo.weekendOpen}`)
+                                      : null
+                                  }
+                                  onChange={(value) =>
+                                    setTempInfo({
+                                      ...tempInfo,
+                                      weekendOpen: value ? value.format("HH:mm") : "",
+                                    })
+                                  }
+                                  slotProps={{
+                                    textField: {
+                                      fullWidth: true,
+                                    },
+                                  }}
+                                />
+
+                                <TimePicker
+                                  label="Close Time"
+                                  value={
+                                    tempInfo.weekendClose
+                                      ? dayjs(`2025-01-01T${tempInfo.weekendClose}`)
+                                      : null
+                                  }
+                                  onChange={(value) =>
+                                    setTempInfo({
+                                      ...tempInfo,
+                                      weekendClose: value ? value.format("HH:mm") : "",
+                                    })
+                                  }
+                                  slotProps={{
+                                    textField: {
+                                      fullWidth: true,
+                                    },
+                                  }}
+                                />
+
+                              </div>
+                            )}
+                          </div>
+
+                        </div>
+                      </LocalizationProvider>
+                    )}
+                  </div>
+                  
+                  {!isEditingInfo ? (
+                      <div className="flex gap-5 items-center px-5 py-2 text-white rounded-2xl bg-blue-500 ">
+                      <img src={holidayIcon} alt="holidayIcon" className="w-6 h-6" />{libraryInfo?.holidaysInfo}
+                    </div>
+                  ) : " "}
+
+                  {isEditingInfo && (
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                      <div className="mt-6 bg-gray-50 border border-gray-100 rounded-3xl p-6 space-y-5">
+
+                        <div>
+                          <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-3">
+                            Leave Schedule
+                          </label>
+
+                          <select
+                            value={tempInfo.holidaysInfo || ""}
+                            onChange={(e) =>
+                              setLeaveSchedule({
+                                ...leaveSchedule,
+                                reason: e.target.value,
+                              })
+                            }
+                            className="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4 text-sm font-semibold text-gray-800 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500"
+                          >
+                            <option value="">Select Leave Reason</option>
+
+                            <option value="Closed on public holidays">
+                              Closed on public holidays
+                            </option>
+
+                            <option value="Closed for Maintenance">
+                              Closed for Maintenance
+                            </option>
+
+                            <option value="Closed on Festival holidays">
+                              Closed on Festival holidays
+                            </option>
+
+                            <option value="Closed on Local holidays">
+                              Closed on Local holidays
+                            </option>
+                          </select>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                          <DatePicker
+                            label="From Date"
+                            value={
+                              tempInfo.holidayFromDate
+                                ? dayjs(tempInfo.holidayFromDate)
+                                : null
+                            }
+                            onChange={(value) =>
+                              setTempInfo({
+                                ...tempInfo,
+                                holidayFromDate: value ? value.toISOString() : null,
+                              })
+                            }
+                          />
+
+                          <DatePicker
+                            label="To Date"
+                            value={
+                              tempInfo.holidayToDate
+                                ? dayjs(tempInfo.holidayToDate)
+                                : null
+                            }
+                            onChange={(value) =>
+                              setTempInfo({
+                                ...tempInfo,
+                                holidayToDate: value ? value.toISOString() : null,
+                              })
+                            }
+                          />
+                        </div>
+                      </div>
+                    </LocalizationProvider>
+                  )}
+                </div>
+              </div>
+
+
+              {/* 4. Policy Section */}
+              <div className="p-8 md:p-10 bg-gray-900 text-white">
+                <div className="flex items-center gap-3 mb-8">
+                  <ShieldAlert size={18} className="text-blue-400" />
+                  <h3 className="font-bold text-lg">Terms & Privacy Policies</h3>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                  <div>
+                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-500 block mb-3">Privacy Statement</label>
+                    {!isEditingInfo ? (
+                      <p className="text-sm text-gray-400 font-medium leading-relaxed line-clamp-4">{libraryInfo?.privacyPolicy || "No privacy policy defined for this library."}</p>
                     ) : (
                       <textarea
-                        value={tempInfo.address || ""}
-                        onChange={(e) => setTempInfo({ ...tempInfo, address: e.target.value })}
-                        rows={3}
-                        className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4 text-gray-900 font-bold focus:bg-white focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 outline-none transition-all resize-none"
-                        placeholder="Full Address"
-                      />
-                    )}
-                  </div>
-                </div>
-                <div className="bg-gray-50 rounded-3xl p-6 flex flex-col items-center justify-center text-center">
-                  <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm">
-                    <Database size={24} className="text-gray-400" />
-                  </div>
-                  <h4 className="font-bold text-gray-900 text-sm">Visibility Status</h4>
-                  <p className="text-xs text-gray-500 mt-1">This info is visible to all members and visitors on the public portal.</p>
-                </div>
-              </div>
-            </div>
-
-            {/* 2. Contact Section */}
-            <div className="p-8 md:p-10 border-b border-gray-50 bg-gray-50/20">
-              <div className="flex items-center gap-3 mb-8">
-                <Phone size={18} className="text-green-600" />
-                <h3 className="font-bold text-gray-900 text-lg">Contact Channels</h3>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
-                <div className="space-y-6">
-                  <div>
-                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Main Contact Line</label>
-                    {!isEditingInfo ? (
-                      <p className="text-gray-900 font-bold text-lg">{libraryInfo?.phone || "—"}</p>
-                    ) : (
-                      <input
-                        type="text"
-                        value={tempInfo.phone || ""}
-                        onChange={(e) => setTempInfo({ ...tempInfo, phone: e.target.value })}
-                        className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3.5 text-gray-900 font-bold focus:ring-4 focus:ring-green-500/5 focus:border-green-500 outline-none transition-all shadow-sm"
+                        value={tempInfo.privacyPolicy || ""}
+                        onChange={(e) => setTempInfo({ ...tempInfo, privacyPolicy: e.target.value })}
+                        rows={5}
+                        className="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-white font-medium focus:bg-white/10 focus:border-blue-400 outline-none transition-all resize-none text-sm"
                       />
                     )}
                   </div>
                   <div>
-                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Support Email</label>
+                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-500 block mb-3">Terms of Usage</label>
                     {!isEditingInfo ? (
-                      <p className="text-gray-900 font-bold text-lg">{libraryInfo?.email || "—"}</p>
+                      <p className="text-sm text-gray-400 font-medium leading-relaxed line-clamp-4">{libraryInfo?.termsOfService || "No terms of service defined for this library."}</p>
                     ) : (
-                      <input
-                        type="email"
-                        value={tempInfo.email || ""}
-                        onChange={(e) => setTempInfo({ ...tempInfo, email: e.target.value })}
-                        className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3.5 text-gray-900 font-bold focus:ring-4 focus:ring-green-500/5 focus:border-green-500 outline-none transition-all shadow-sm"
+                      <textarea
+                        value={tempInfo.termsOfService || ""}
+                        onChange={(e) => setTempInfo({ ...tempInfo, termsOfService: e.target.value })}
+                        rows={5}
+                        className="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-white font-medium focus:bg-white/10 focus:border-blue-400 outline-none transition-all resize-none text-sm"
                       />
                     )}
                   </div>
-                </div>
-                <div className="space-y-6">
-                  <div>
-                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Reference Desk</label>
-                    {!isEditingInfo ? (
-                      <p className="text-gray-900 font-bold text-lg">{libraryInfo?.referencePhone || "—"}</p>
-                    ) : (
-                      <input
-                        type="text"
-                        value={tempInfo.referencePhone || ""}
-                        onChange={(e) => setTempInfo({ ...tempInfo, referencePhone: e.target.value })}
-                        className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3.5 text-gray-900 font-bold focus:ring-4 focus:ring-green-500/5 focus:border-green-500 outline-none transition-all shadow-sm"
-                      />
-                    )}
-                  </div>
-                  <div>
-                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Membership Queries</label>
-                    {!isEditingInfo ? (
-                      <p className="text-gray-900 font-bold text-lg">{libraryInfo?.membershipEmail || "—"}</p>
-                    ) : (
-                      <input
-                        type="email"
-                        value={tempInfo.membershipEmail || ""}
-                        onChange={(e) => setTempInfo({ ...tempInfo, membershipEmail: e.target.value })}
-                        className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3.5 text-gray-900 font-bold focus:ring-4 focus:ring-green-500/5 focus:border-green-500 outline-none transition-all shadow-sm"
-                      />
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* 3. Availability Section */}
-            <div className="p-8 md:p-10 border-b border-gray-50">
-              <div className="flex items-center gap-3 mb-8">
-                <Clock size={18} className="text-orange-600" />
-                <h3 className="font-bold text-gray-900 text-lg">Operating Schedule</h3>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="bg-gray-50/50 border border-gray-50 rounded-3xl p-6">
-                  <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-3">Monday to Friday</label>
-                  {!isEditingInfo ? (
-                    <p className="text-xl font-bold text-gray-900">{libraryInfo?.weekdaysHours || "N/A"}</p>
-                  ) : (
-                    <input
-                      type="text"
-                      value={tempInfo.weekdaysHours || ""}
-                      onChange={(e) => setTempInfo({ ...tempInfo, weekdaysHours: e.target.value })}
-                      className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3 text-gray-900 font-bold focus:ring-4 focus:ring-orange-500/5 focus:border-orange-500 outline-none transition-all"
-                      placeholder="e.g. 9:00 AM - 9:00 PM"
-                    />
-                  )}
-                </div>
-                <div className="bg-gray-50/50 border border-gray-50 rounded-3xl p-6">
-                  <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-3">Weekend (Sat - Sun)</label>
-                  {!isEditingInfo ? (
-                    <p className="text-xl font-bold text-gray-900">{libraryInfo?.weekendHours || "N/A"}</p>
-                  ) : (
-                    <input
-                      type="text"
-                      value={tempInfo.weekendHours || ""}
-                      onChange={(e) => setTempInfo({ ...tempInfo, weekendHours: e.target.value })}
-                      className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-3 text-gray-900 font-bold focus:ring-4 focus:ring-orange-500/5 focus:border-orange-500 outline-none transition-all"
-                      placeholder="e.g. 10:00 AM - 5:00 PM"
-                    />
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* 4. Policy Section */}
-            <div className="p-8 md:p-10 bg-gray-900 text-white">
-              <div className="flex items-center gap-3 mb-8">
-                <ShieldAlert size={18} className="text-blue-400" />
-                <h3 className="font-bold text-lg">Terms & Privacy Policies</h3>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                <div>
-                  <label className="text-[10px] uppercase tracking-widest font-black text-gray-500 block mb-3">Privacy Statement</label>
-                  {!isEditingInfo ? (
-                    <p className="text-sm text-gray-400 font-medium leading-relaxed line-clamp-4">{libraryInfo?.privacyPolicy || "No privacy policy defined for this library."}</p>
-                  ) : (
-                    <textarea
-                      value={tempInfo.privacyPolicy || ""}
-                      onChange={(e) => setTempInfo({ ...tempInfo, privacyPolicy: e.target.value })}
-                      rows={5}
-                      className="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-white font-medium focus:bg-white/10 focus:border-blue-400 outline-none transition-all resize-none text-sm"
-                    />
-                  )}
-                </div>
-                <div>
-                  <label className="text-[10px] uppercase tracking-widest font-black text-gray-500 block mb-3">Terms of Usage</label>
-                  {!isEditingInfo ? (
-                    <p className="text-sm text-gray-400 font-medium leading-relaxed line-clamp-4">{libraryInfo?.termsOfService || "No terms of service defined for this library."}</p>
-                  ) : (
-                    <textarea
-                      value={tempInfo.termsOfService || ""}
-                      onChange={(e) => setTempInfo({ ...tempInfo, termsOfService: e.target.value })}
-                      rows={5}
-                      className="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-white font-medium focus:bg-white/10 focus:border-blue-400 outline-none transition-all resize-none text-sm"
-                    />
-                  )}
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
   );
 };
 
