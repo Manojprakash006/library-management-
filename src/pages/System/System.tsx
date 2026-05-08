@@ -119,9 +119,7 @@ const System = () => {
     return dayjs(`2024-01-01 ${time}`).format("h:mm A");
   };
 
-  function displayTime(weekendOpen: any): React.ReactNode {
-    throw new Error("Function not implemented.");
-  }
+  const isPublicHoliday = tempInfo.holidaysInfo === "Closed on public holidays";
 
   return (
       <div className="p-4 md:p-8 max-w-6xl mx-auto">
@@ -488,7 +486,7 @@ const System = () => {
 
               {/* 2. Contact Section */}
               <div className="p-8 md:p-10 border-b border-gray-50 bg-gray-50/20">
-                <div className="flex items-center gap-3 mb-8">
+                <div className="flex items-center gap-3 mb-5">
                   <Phone size={18} className="text-green-600" />
                   <h3 className="font-bold text-gray-900 text-lg">Contact Channels</h3>
                 </div>
@@ -555,7 +553,7 @@ const System = () => {
 
               {/* 3. Availability Section */}
               <div className="p-8 md:p-10 border-b border-gray-50">
-                <div className="flex items-center gap-3 mb-8">
+                <div className="flex items-center gap-3 mb-4">
                   <Clock size={18} className="text-orange-600" />
                   <h3 className="font-bold text-gray-900 text-lg">Operating Schedule</h3>
                 </div>
@@ -564,7 +562,7 @@ const System = () => {
 
                   <div className="bg-gray-50/50 border border-gray-50 rounded-3xl p-6">
                     <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-3">
-                      Working Days ({libraryInfo?.weekdaysLabel})
+                      Weekdays ({libraryInfo?.weekdaysLabel})
                     </label>
 
                     {!isEditingInfo ? (
@@ -576,10 +574,9 @@ const System = () => {
                       <LocalizationProvider dateAdapter={AdapterDayjs}>
                         <div className="bg-gray-50/50 border border-gray-50 rounded-3xl p-6 space-y-5">
 
-                          {/* Day Label */}
                           <div>
                             <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">
-                              Working Days
+                              Edit Days
                             </label>
 
                             {!isEditingInfo ? (
@@ -602,7 +599,6 @@ const System = () => {
                             )}
                           </div>
 
-                          {/* Time Range */}
                           <div>
                             <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-3">
                               Operating Time
@@ -665,7 +661,6 @@ const System = () => {
                     )}
                   </div>
 
-                  {/* Weekend */}
                   <div className="bg-gray-50/50 border border-gray-50 rounded-3xl p-6">
                     <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-3">
                       Weekend Days ({libraryInfo?.weekendLabel})
@@ -680,10 +675,9 @@ const System = () => {
                       <LocalizationProvider dateAdapter={AdapterDayjs}>
                         <div className="bg-gray-50/50 border border-gray-50 rounded-3xl p-6 space-y-5">
 
-                          {/* Day Label */}
                           <div>
                             <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">
-                              Weekend Days
+                              Edit Days
                             </label>
 
                             {!isEditingInfo ? (
@@ -706,7 +700,6 @@ const System = () => {
                             )}
                           </div>
 
-                          {/* Time Range */}
                           <div>
                             <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-3">
                               Operating Time
@@ -770,10 +763,78 @@ const System = () => {
                   </div>
                   
                   {!isEditingInfo ? (
-                      <div className="flex gap-5 items-center px-5 py-2 text-white rounded-2xl bg-blue-500 ">
-                      <img src={holidayIcon} alt="holidayIcon" className="w-6 h-6" />{libraryInfo?.holidaysInfo}
+                    <div className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 p-[1px] shadow-xl shadow-blue-200 transition-all duration-500 hover:scale-[1.01] hover:shadow-2xl hover:shadow-blue-200">
+
+                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-white/10 blur-3xl" />
+
+                      <div className="relative flex items-center gap-4 rounded-3xl bg-white/10 backdrop-blur-xl px-5 py-4 border border-white/10">
+
+                        <div className="relative shrink-0">
+                          <div className="absolute inset-0 rounded-full bg-white/20 animate-ping" />
+
+                          <div className="relative w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center border border-white/20 shadow-inner">
+                            <img
+                              src={holidayIcon}
+                              alt="holidayIcon"
+                              className="w-7 h-7 object-contain"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+
+                          <div className="flex items-center gap-2 mb-1">
+                            <div className="w-2 h-2 rounded-full bg-green-300 animate-pulse" />
+
+                            <p className="text-[11px] uppercase tracking-[0.2em] font-black text-blue-100">
+                              Holiday Schedule
+                            </p>
+                          </div>
+
+                          {libraryInfo?.isHolidayActive ? (
+                            libraryInfo?.holidaysInfo ===
+                            "Closed on public holidays" ? (
+                              <h3 className="text-white font-bold text-lg leading-snug tracking-tight">
+                                {libraryInfo?.holidaysInfo}
+                              </h3>
+                            ) : (
+                              <div>
+                                <h3 className="text-white font-bold text-lg leading-snug tracking-tight">
+                                  {libraryInfo?.holidaysInfo}
+                                </h3>
+
+                                <p className="text-sm text-blue-100 font-medium mt-1">
+                                  {dayjs(
+                                    libraryInfo?.holidayFromDate
+                                  ).format("DD MMM")}{" "}
+                                  —{" "}
+                                  {dayjs(
+                                    libraryInfo?.holidayToDate
+                                  ).format("DD MMM YYYY")}
+                                </p>
+                              </div>
+                            )
+                          ) : (
+                            <div>
+                              <h3 className="text-white font-bold text-lg">
+                                No Active Leave
+                              </h3>
+
+                              <p className="text-sm text-blue-100 mt-1">
+                                Library operating normally
+                              </p>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="hidden md:flex items-center justify-center px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] uppercase tracking-wider font-black text-white backdrop-blur-md">
+                          Active
+                        </div>
+                      </div>
                     </div>
-                  ) : " "}
+                  ) : (
+                    ""
+                  )}
 
                   {isEditingInfo && (
                     <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -786,12 +847,25 @@ const System = () => {
 
                           <select
                             value={tempInfo.holidaysInfo || ""}
-                            onChange={(e) =>
-                              setLeaveSchedule({
-                                ...leaveSchedule,
-                                reason: e.target.value,
-                              })
-                            }
+                            onChange={(e) => {
+                              const value = e.target.value;
+
+                              setTempInfo({
+                                ...tempInfo,
+                                holidaysInfo: value,
+                                isHolidayActive: true,
+
+                                holidayFromDate:
+                                  value === "Closed on public holidays"
+                                    ? null
+                                    : tempInfo.holidayFromDate,
+
+                                holidayToDate:
+                                  value === "Closed on public holidays"
+                                    ? null
+                                    : tempInfo.holidayToDate,
+                              });
+                            }}
                             className="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4 text-sm font-semibold text-gray-800 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500"
                           >
                             <option value="">Select Leave Reason</option>
@@ -814,38 +888,81 @@ const System = () => {
                           </select>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {!isPublicHoliday && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                          <DatePicker
-                            label="From Date"
-                            value={
-                              tempInfo.holidayFromDate
-                                ? dayjs(tempInfo.holidayFromDate)
-                                : null
-                            }
-                            onChange={(value) =>
-                              setTempInfo({
-                                ...tempInfo,
-                                holidayFromDate: value ? value.toISOString() : null,
-                              })
-                            }
-                          />
+                            <DatePicker
+                              label="From Date"
+                              value={
+                                tempInfo.holidayFromDate
+                                  ? dayjs(tempInfo.holidayFromDate)
+                                  : null
+                              }
+                              onChange={(value) => {
 
-                          <DatePicker
-                            label="To Date"
-                            value={
-                              tempInfo.holidayToDate
-                                ? dayjs(tempInfo.holidayToDate)
-                                : null
-                            }
-                            onChange={(value) =>
-                              setTempInfo({
-                                ...tempInfo,
-                                holidayToDate: value ? value.toISOString() : null,
-                              })
-                            }
-                          />
-                        </div>
+                                const formattedDate = value
+                                  ? value.toISOString()
+                                  : null;
+
+                                let updatedToDate = tempInfo.holidayToDate;
+
+                                if (
+                                  updatedToDate &&
+                                  value &&
+                                  dayjs(updatedToDate).isBefore(value, "day")
+                                ) {
+                                  updatedToDate = null;
+
+                                  toast.error(
+                                    "To Date cleared because it was before From Date"
+                                  );
+                                }
+
+                                setTempInfo({
+                                  ...tempInfo,
+                                  holidayFromDate: formattedDate,
+                                  holidayToDate: updatedToDate,
+                                });
+                              }}
+                            />
+
+                            <DatePicker
+                              label="To Date"
+                              value={
+                                tempInfo.holidayToDate
+                                  ? dayjs(tempInfo.holidayToDate)
+                                  : null
+                              }
+
+                              minDate={
+                                tempInfo.holidayFromDate
+                                  ? dayjs(tempInfo.holidayFromDate)
+                                  : undefined
+                              }
+
+                              onChange={(value) => {
+
+                                if (
+                                  value &&
+                                  tempInfo.holidayFromDate &&
+                                  value.isBefore(dayjs(tempInfo.holidayFromDate), "day")
+                                ) {
+                                  toast.error(
+                                    "To Date cannot be before From Date"
+                                  );
+                                  return;
+                                }
+
+                                setTempInfo({
+                                  ...tempInfo,
+                                  holidayToDate: value
+                                    ? value.toISOString()
+                                    : null,
+                                });
+                              }}
+                            />
+                          </div>
+                        )}
                       </div>
                     </LocalizationProvider>
                   )}
