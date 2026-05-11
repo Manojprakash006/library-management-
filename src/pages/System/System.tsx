@@ -418,6 +418,7 @@ const System = () => {
                         setIsEditingInfo(false);
                       } catch (err: any) {
                         toast.error(err || "Update failed");
+                        toast.error("Please select the reason for holiday");
                       }
                     }}
                     className="flex items-center gap-2 px-8 py-3 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-all font-bold shadow-lg shadow-blue-100 active:scale-95 disabled:opacity-50"
