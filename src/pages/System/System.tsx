@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState, useMemo } from "react";
-import { History, Settings as SettingsIcon, Save, Info, LayoutGrid, Layers, Database, Phone, Mail, MapPin, Clock, ShieldAlert, Edit3, X } from "lucide-react";
+import  { useEffect, useState, useMemo } from "react";
+import { Settings as SettingsIcon, Save, Info, LayoutGrid, Layers, Database, Phone, MapPin, Clock, ShieldAlert, Edit3, X } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../hooks/redux";
 import { fetchActivityLogs } from "../../features/ActivityLogs/thunks";
 import { setPagination } from "../../store/slices/activityLogsSlice";
@@ -17,6 +17,7 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import holidayIcon from "../../assets/Systems/holidayIcon.png"
 
 const System = () => {
+
   const dispatch = useAppDispatch();
   const [activeTab, setActiveTab] = useState<'logs' | 'config' | 'info'>('logs');
 
@@ -71,7 +72,6 @@ const System = () => {
     }
   }, [libraryInfo]);
 
-  // Calculate usage stats
   const storageStats = useMemo(() => {
     let totalBooks = 0;
     let maxBooksInRack = 0;
@@ -190,7 +190,7 @@ const System = () => {
                         {log.details ? (typeof log.details === 'object' ? JSON.stringify(log.details) : log.details) : "No details available"}
                       </p>
                     </div>
-                    <div className="text-left md:text-right border-t md:border-t-0 md:border-l border-gray-100 pt-3 md:pt-0 md:pl-6 md:min-w-[150px]">
+                    <div className="text-left md:text-right border-t md:border-t-0 md:border-l border-gray-100 pt-3 md:pt-0 md:pl-6 md:min-w-37.5">
                       <p className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">Initiated By</p>
                       <p className="text-xs font-semibold text-gray-700 truncate">{log.adminName || "System"}</p>
                     </div>
@@ -392,7 +392,7 @@ const System = () => {
                     setTempInfo(libraryInfo);
                     setIsEditingInfo(true);
                   }}
-                  className="flex items-center gap-2 px-6 py-3 bg-gray-900 text-white rounded-2xl hover:bg-gray-800 transition-all font-bold shadow-lg shadow-gray-200 active:scale-95"
+                  className="flex items-center gap-2 px-6 py-3 bg-gray-900 text-white rounded-2xl hover:bg-gray-800 transition-all font-bold shadow-lg shadow-gray-200 active:scale-95 cursor-pointer"
                 >
                   <Edit3 size={18} />
                   <span>Edit Profile</span>
@@ -401,7 +401,7 @@ const System = () => {
                 <div className="flex gap-3">
                   <button 
                     onClick={() => setIsEditingInfo(false)}
-                    className="flex items-center gap-2 px-6 py-3 bg-white border border-gray-200 text-gray-600 rounded-2xl hover:bg-gray-50 transition-all font-bold"
+                    className="flex items-center gap-2 px-6 py-3 bg-white border border-gray-200 text-gray-600 rounded-2xl hover:bg-gray-50 transition-all font-bold cursor-pointer"
                   >
                     <X size={18} />
                     <span>Cancel</span>
@@ -438,6 +438,20 @@ const System = () => {
 
                         await dispatch(updatePublicInfo(tempInfo)).unwrap();
 
+                        const today = dayjs().startOf('day');
+                          if (
+                            tempInfo.holidayFromDate &&
+                            tempInfo.holidayToDate
+                          ) {
+                            const fromDate = dayjs(tempInfo.holidayFromDate).startOf('day');
+                            const toDate = dayjs(tempInfo.holidayToDate).startOf('day');
+
+                            if (fromDate.isSame(today) && toDate.isSame(today)) {
+                              toast.error("Please select at least next day for holiday");
+                              return;
+                            }
+                          }
+
                         await dispatch(fetchLibraryInfo());
 
                         toast.success("Library profile updated");
@@ -447,7 +461,7 @@ const System = () => {
                         toast.error(err || "Update failed");
                       }
                     }}
-                    className="flex items-center gap-2 px-8 py-3 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-all font-bold shadow-lg shadow-blue-100 active:scale-95 disabled:opacity-50"
+                    className="flex items-center gap-2 px-8 py-3 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-all font-bold shadow-lg shadow-blue-100 active:scale-95 disabled:opacity-50 cursor-pointer"
                   >
                     {infoLoading ? (
                       <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -790,7 +804,7 @@ const System = () => {
                   </div>
                   
                   {!isEditingInfo ? (
-                    <div className="group relative overflow-hidden rounded-3xl bg-linear-to-br from-blue-600 via-indigo-600 to-violet-600 p-px shadow-xl shadow-blue-200 transition-all duration-500 hover:scale-[1.01] hover:shadow-2xl hover:shadow-blue-200">
+                    <div className="group relative overflow-hidden rounded-3xl bg-linear-to-br from-blue-600 via-indigo-600 to-violet-600 p-px shadow-xl shadow-blue-200 transition-all duration-500 hover:shadow-2xl hover:shadow-blue-200">
 
                       <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-white/10 blur-3xl" />
 
@@ -897,7 +911,7 @@ const System = () => {
                                     : tempInfo.holidayToDate,
                               });
                             }}
-                            className="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4 text-sm font-semibold text-gray-800 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500"
+                            className="w-full bg-white border border-gray-200 rounded-2xl px-5 py-4 text-sm font-semibold text-gray-800 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 cursor-pointer"
                           >
                             <option value="">Select Leave Reason</option>
 
@@ -924,15 +938,19 @@ const System = () => {
 
                             <DatePicker
                               label="From Date"
+                              format="DD MMM YYYY"
                               value={
                                 tempInfo.holidayFromDate
                                   ? dayjs(tempInfo.holidayFromDate)
                                   : null
                               }
+
+                              minDate={dayjs()}
+
                               onChange={(value) => {
 
                                 const formattedDate = value
-                                  ? value.toISOString()
+                                  ? dayjs(value).format('YYYY-MM-DD')
                                   : null;
 
                                 let updatedToDate = tempInfo.holidayToDate;
@@ -959,6 +977,7 @@ const System = () => {
 
                             <DatePicker
                               label="To Date"
+                              format="DD MMM YYYY"
                               value={
                                 tempInfo.holidayToDate
                                   ? dayjs(tempInfo.holidayToDate)
