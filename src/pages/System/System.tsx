@@ -410,15 +410,41 @@ const System = () => {
                     disabled={infoLoading}
                     onClick={async () => {
                       try {
+
+                        const isDateRequired =
+                          tempInfo.holidaysInfo &&
+                          tempInfo.holidaysInfo !== "Closed on public holidays";
+
+                        if (!tempInfo.holidaysInfo) {
+                          toast.error("Please select the reason for holiday");
+                          return;
+                        }
+
+                        if (isDateRequired) {
+                          if (!tempInfo.holidayFromDate || !tempInfo.holidayToDate) {
+                            toast.error("Please select both From Date and To Date");
+                            return;
+                          }
+                        }
+
+                        if (
+                          tempInfo.holidayFromDate &&
+                          tempInfo.holidayToDate &&
+                          dayjs(tempInfo.holidayToDate).isBefore(dayjs(tempInfo.holidayFromDate))
+                        ) {
+                          toast.error("To Date cannot be before From Date");
+                          return;
+                        }
+
                         await dispatch(updatePublicInfo(tempInfo)).unwrap();
 
                         await dispatch(fetchLibraryInfo());
 
                         toast.success("Library profile updated");
                         setIsEditingInfo(false);
+
                       } catch (err: any) {
                         toast.error(err || "Update failed");
-                        toast.error("Please select the reason for holiday");
                       }
                     }}
                     className="flex items-center gap-2 px-8 py-3 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-all font-bold shadow-lg shadow-blue-100 active:scale-95 disabled:opacity-50"
@@ -764,7 +790,7 @@ const System = () => {
                   </div>
                   
                   {!isEditingInfo ? (
-                    <div className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 p-[1px] shadow-xl shadow-blue-200 transition-all duration-500 hover:scale-[1.01] hover:shadow-2xl hover:shadow-blue-200">
+                    <div className="group relative overflow-hidden rounded-3xl bg-linear-to-br from-blue-600 via-indigo-600 to-violet-600 p-px shadow-xl shadow-blue-200 transition-all duration-500 hover:scale-[1.01] hover:shadow-2xl hover:shadow-blue-200">
 
                       <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-white/10 blur-3xl" />
 
@@ -793,8 +819,8 @@ const System = () => {
                           </div>
 
                           {libraryInfo?.isHolidayActive ? (
-                            libraryInfo?.holidaysInfo ===
-                            "Closed on public holidays" ? (
+
+                            libraryInfo?.holidaysInfo === "Closed on public holidays" ? (
                               <h3 className="text-white font-bold text-lg leading-snug tracking-tight">
                                 {libraryInfo?.holidaysInfo}
                               </h3>
@@ -805,17 +831,20 @@ const System = () => {
                                 </h3>
 
                                 <p className="text-sm text-blue-100 font-medium mt-1">
-                                  {dayjs(
-                                    libraryInfo?.holidayFromDate
-                                  ).format("DD MMM")}{" "}
-                                  —{" "}
-                                  {dayjs(
-                                    libraryInfo?.holidayToDate
-                                  ).format("DD MMM YYYY")}
+                                  {dayjs(libraryInfo?.holidayFromDate).format("DD MMM")} —{" "}
+                                  {dayjs(libraryInfo?.holidayToDate).format("DD MMM YYYY")}
                                 </p>
                               </div>
                             )
+
+                          ) : libraryInfo?.holidaysInfo === "Closed on public holidays" ? (
+
+                            <h3 className="text-white font-bold text-lg leading-snug tracking-tight">
+                              Closed on public holidays
+                            </h3>
+
                           ) : (
+
                             <div>
                               <h3 className="text-white font-bold text-lg">
                                 No Active Leave
@@ -825,6 +854,7 @@ const System = () => {
                                 Library operating normally
                               </p>
                             </div>
+
                           )}
                         </div>
 
