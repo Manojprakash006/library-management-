@@ -21,7 +21,7 @@ const IssuedBooks: React.FC = () => {
   const { members } = useSelector((state: RootState) => state.members);
   const [issueModal, setIssueModal] = useState(false);
   const [returnModal, setReturnModal] = useState(false);
-  const [activeTab, setActiveTab] = useState<'active' | 'returned'>('active');
+  const [activeTab, setActiveTab] = useState<'active' | 'returned' | 'damaged' | 'lost'>('active');
 
 
 
@@ -91,7 +91,7 @@ const IssuedBooks: React.FC = () => {
 
   const handleReturn = async (id: string) => {
     try {
-      await dispatch(returnBookIssue(id)).unwrap();
+      await dispatch(returnBookIssue({ id })).unwrap();
 
       await Promise.all([
         dispatch(fetchAllIssues({ page, limit, status: activeTab })),
@@ -255,21 +255,17 @@ const IssuedBooks: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex gap-6 mb-6 border-b border-gray-200 px-4">
-        <button
-          className={`pb-3 px-1 text-sm font-medium transition-all relative ${activeTab === 'active' ? 'text-black font-bold' : 'text-gray-500 hover:text-gray-700'}`}
-          onClick={() => setActiveTab('active')}
-        >
-          Active Issues
-          {activeTab === 'active' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-black rounded-full" />}
-        </button>
-        <button
-          className={`pb-3 px-1 text-sm font-medium transition-all relative ${activeTab === 'returned' ? 'text-black font-bold' : 'text-gray-500 hover:text-gray-700'}`}
-          onClick={() => setActiveTab('returned')}
-        >
-          Returned Books
-          {activeTab === 'returned' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-black rounded-full" />}
-        </button>
+      <div className="flex gap-6 mb-8 border-b border-[#0000000D] overflow-x-auto custom-scrollbar whitespace-nowrap">
+        {['active', 'returned', 'damaged', 'lost'].map((tab) => (
+          <button
+            key={tab}
+            className={`pb-4 px-2 text-sm font-bold transition-all relative capitalize ${activeTab === tab ? 'text-[#4F39F6]' : 'text-gray-400 hover:text-gray-600'}`}
+            onClick={() => setActiveTab(tab as any)}
+          >
+            {tab} {tab === 'active' || tab === 'returned' ? 'Issues' : 'Books'}
+            {activeTab === tab && <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#4F39F6] rounded-full" />}
+          </button>
+        ))}
       </div>
 
       <div className="bg-white px-4 pb-20">
@@ -284,11 +280,13 @@ const IssuedBooks: React.FC = () => {
                 <th className="py-3 px-4">Issue Time</th>
                 <th className="py-3 px-4">Due Date</th>
                 <th className="py-3 px-4">Type</th>
-                <th className="py-3 px-4">Fine</th>
-                {activeTab === 'returned' ? (
+                <th className="py-3 px-4">Overdue Fine</th>
+                <th className="py-3 px-4">Condition Fine</th>
+                {activeTab !== 'active' ? (
                   <>
                     <th className="py-3 px-4">Return Date</th>
                     <th className="py-3 px-4">Return Time</th>
+                    <th className="py-3 px-4">Condition</th>
                     <th className="py-3 px-4">Status</th>
                   </>
                 ) : (
@@ -322,16 +320,37 @@ const IssuedBooks: React.FC = () => {
                       </span>
                     </td>
                     <td className="py-3 px-4">
-                      {issue.fine > 0 ? (
-                        <span className="text-red-600 font-semibold">₹{issue.fine}</span>
+                      {(issue.overdueFine || 0) > 0 ? (
+                        <span className="text-red-600 font-semibold">₹{issue.overdueFine}</span>
                       ) : (
                         <span className="text-gray-400">-</span>
                       )}
                     </td>
-                    {activeTab === 'returned' ? (
+                    <td className="py-3 px-4">
+                      {(issue.conditionFine || 0) > 0 ? (
+                        <span className="text-orange-600 font-semibold">₹{issue.conditionFine}</span>
+                      ) : (
+                        <span className="text-gray-400">-</span>
+                      )}
+                    </td>
+                    {activeTab !== 'active' ? (
                       <>
                         <td className="py-3 px-4">{formatDate(issue.returnDate)}</td>
                         <td className="py-3 px-4">{formatTime(issue.returnDate)}</td>
+                        <td className="py-3 px-4">
+                          <span className={`px-2 py-1 text-xs rounded-md ${
+                            issue.condition === 'Lost' ? 'bg-red-100 text-red-700' :
+                            issue.condition === 'Damaged' ? 'bg-orange-100 text-orange-700' :
+                            'bg-green-100 text-green-700'
+                          }`}>
+                            {issue.condition || 'Good'}
+                          </span>
+                          {issue.remarks && (
+                            <div className="text-[10px] text-gray-400 mt-1 italic truncate max-w-[100px]" title={issue.remarks}>
+                              {issue.remarks}
+                            </div>
+                          )}
+                        </td>
                         <td className="py-3 px-4">
                           <span className="px-2 py-1 text-xs rounded-md bg-gray-200 text-gray-700">
                             {status.text}

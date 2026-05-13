@@ -128,7 +128,7 @@ const Members = () => {
               <>
                 {filteredMembers.map((member) => {
 
-                const activeCount = member.currentlyBorrowed ?? 0;
+                const activeCount = member.booksHeld ?? member.currentlyBorrowed ?? 0;
                 const joinedDate = member.joined || member.memberSince || member.createdAt;
 
                 return (
@@ -136,7 +136,7 @@ const Members = () => {
                     <td className="px-6 py-4 text-[#0A0A0A]">{member.memberId || member._id}</td>
                     <td className="px-6 py-4 font-semibold text-[#0A0A0A]">{member.name}</td>
                     <td className="px-6 py-4 text-gray-500">{member.email}</td>
-                    <td className="px-6 py-4 text-gray-500">{member.phone || '-'}</td>
+                    <td className="px-6 py-4 text-gray-500">{member.phoneNumber || member.phone || '-'}</td>
                     <td className="px-6 py-4">
                       {activeCount > 0 ? (
                         <span className="bg-[#FFF7ED] text-orange-600 text-xs px-5 py-1 rounded">

@@ -53,6 +53,8 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
     description: book.description || '',
     quantity: book.quantity || 1,
     rating: book.rating || 0,
+    damagedQuantity: book.damagedQuantity || 0,
+    lostQuantity: book.lostQuantity || 0,
   });
   const [isSaving, setIsSaving] = useState(false);
   const [errors, setErrors] = useState<{
@@ -62,6 +64,8 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
     rackNumber?: string;
     shelfNumber?: string;
     quantity?: string;
+    damagedQuantity?: string;
+    lostQuantity?: string;
     price?: string;
     rating?: string;
     pages?: string;
@@ -132,7 +136,9 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
           pages: pagesCount,
           price: Number(formData.price),
           quantity: Number(formData.quantity),
-          rating: Number(formData.rating)
+          rating: Number(formData.rating),
+          damagedQuantity: Number(formData.damagedQuantity),
+          lostQuantity: Number(formData.lostQuantity)
         }
       })).unwrap();
       toast.success("Book updated successfully!");
@@ -620,6 +626,28 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
             {errors.quantity && (
               <p className="text-red-500 text-xs mt-1">{errors.quantity}</p>
             )}
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">Damaged Copies</label>
+            <input
+              type="number"
+              min="0"
+              value={formData.damagedQuantity}
+              onChange={(e) => handleChange('damagedQuantity', e.target.value)}
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm border border-transparent focus:border-[#4F39F6] transition-all outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">Lost Copies</label>
+            <input
+              type="number"
+              min="0"
+              value={formData.lostQuantity}
+              onChange={(e) => handleChange('lostQuantity', e.target.value)}
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm border border-transparent focus:border-[#4F39F6] transition-all outline-none"
+            />
           </div>
 
           <div>

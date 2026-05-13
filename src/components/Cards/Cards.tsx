@@ -16,6 +16,8 @@ interface StatCardsData {
   totalBooks: number;
   availableBooks: number;
   issuedBooks: number;
+  damagedBooks: number;
+  lostBooks: number;
   overdueBooks: number;
   totalMembers: number;
   newArrivals: number;
@@ -59,6 +61,18 @@ const Cards = () => {
         value: data?.overdueBooks ?? 0,
         icon: overdue,
         bg: "bg-red-50",
+      },
+      {
+        title: "Damaged Books",
+        value: data?.damagedBooks ?? 0,
+        icon: totalbooks,
+        bg: "bg-orange-50",
+      },
+      {
+        title: "Lost Books",
+        value: data?.lostBooks ?? 0,
+        icon: issued,
+        bg: "bg-red-100",
       },
       {
         title: "Total Members",
