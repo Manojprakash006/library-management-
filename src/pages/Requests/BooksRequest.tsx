@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Eye, Check, X } from "lucide-react";
 import { FONTS } from "../../uiconstants/constants";
@@ -6,7 +6,7 @@ import Pendingbook from "../../components/request/Pendingbook";
 import ApproveBook from "../../components/Dashboard/QuickAction/Approverequest";
 import RejectBook from "../../components/Dashboard/QuickAction/Rejectbook";
 import type { AppDispatch, RootState } from "../../store/store";
-import { fetchAllRequests, setPagination, fetchPendingRequestsCount } from "../../store/slices/requestsSlice";
+import { fetchAllRequests, fetchPendingRequestsCount } from "../../store/slices/requestsSlice";
 import { fetchBooks } from "../../store/slices/booksSlice";
 import { fetchMembers } from "../../store/slices/membersSlice";
 import IssueBook from "../../components/IssueBook/IssueBook";
@@ -27,7 +27,7 @@ const BooksRequest = () => {
   const [activeTab, setActiveTab] = useState<'pending' | 'history'>('pending');
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [hasFetched, setHasFetched] = useState(false);
+
 
   const [currentPage, setCurrentPage] = useState(1);
 

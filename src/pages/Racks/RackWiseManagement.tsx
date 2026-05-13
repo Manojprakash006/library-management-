@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FONTS } from "../../uiconstants/constants";
 import { MapPin } from "lucide-react";

@@ -66,7 +66,7 @@ const EditMember: React.FC<EditMemberModalProps> = ({ member, onClose }) => {
         id: member._id,
         data: formData
       })).unwrap();
-      await dispatch(fetchMembers());
+      await dispatch(fetchMembers({}));
       toast.success("Member updated successfully!");
       onClose();
     } catch (error) {

@@ -22,13 +22,10 @@ const System = () => {
   const [activeTab, setActiveTab] = useState<'logs' | 'config' | 'info'>('logs');
 
   const { logs, isLoading: logsLoading, error: logsError, total, page, limit, totalPages } = useAppSelector((state) => state.activityLogs);
-  const [hasFetchedLogs, setHasFetchedLogs] = useState(false);
 
   const { config, isLoading: configLoading } = useAppSelector((state) => state.config);
   const { libraryInfo, isLoading: infoLoading } = useAppSelector((state) => state.contact);
-  const { racks, isLoading: racksLoading } = useAppSelector((state) => state.racks);
-  const [hasFetchedConfig, setHasFetchedConfig] = useState(false);
-  const [hasFetchedInfo, setHasFetchedInfo] = useState(false);
+  const { racks } = useAppSelector((state) => state.racks);
   const [tempConfig, setTempConfig] = useState({ maxRackCapacity: 50, maxShelfCapacity: 10 });
   const [tempInfo, setTempInfo] = useState<any>({});
   const [isEditingInfo, setIsEditingInfo] = useState(false);
@@ -37,7 +34,6 @@ const System = () => {
     if (activeTab === 'logs') {
       const loadLogs = async () => {
         await dispatch(fetchActivityLogs({ page, limit }));
-        setHasFetchedLogs(true);
       };
       loadLogs();
     }
@@ -50,7 +46,6 @@ const System = () => {
           dispatch(fetchLibraryConfig()),
           dispatch(fetchRacks())
         ]);
-        setHasFetchedConfig(true);
       };
       loadConfig();
     }
@@ -60,7 +55,6 @@ const System = () => {
     if (activeTab === 'info') {
       const loadInfo = async () => {
         await dispatch(fetchLibraryInfo());
-        setHasFetchedInfo(true);
       };
       loadInfo();
     }
@@ -77,12 +71,12 @@ const System = () => {
     let maxBooksInRack = 0;
     let maxBooksInShelf = 0;
 
-    racks.forEach(rack => {
+    racks.forEach((rack: any) => {
       totalBooks += rack.totalQuantity || 0;
       if ((rack.totalQuantity || 0) > maxBooksInRack) maxBooksInRack = rack.totalQuantity;
 
       if (rack.shelves) {
-        Object.values(rack.shelves).forEach(shelf => {
+        Object.values(rack.shelves).forEach((shelf: any) => {
           if ((shelf.totalQuantity || 0) > maxBooksInShelf) maxBooksInShelf = shelf.totalQuantity;
         });
       }
@@ -748,8 +742,8 @@ const System = () => {
 
                             {!isEditingInfo ? (
                               <p className="text-xl font-bold text-gray-900">
-                                {displayTime(libraryInfo?.weekendOpen)} -{" "}
-                                {displayTime(libraryInfo?.weekendClose)}
+                                {formatDisplayTime(libraryInfo?.weekendOpen)} -{" "}
+                                {formatDisplayTime(libraryInfo?.weekendClose)}
                               </p>
                             ) : (
                               <div className="flex flex-col md:flex-row gap-4">

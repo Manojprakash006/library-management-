@@ -12,7 +12,7 @@ import {
   Settings,
   Banknote
 } from "lucide-react";
-import { FONTS } from "../../uiconstants/constants";
+
 
 const navItems = [
   { name: "Overview", path: "/", icon: LayoutDashboard },

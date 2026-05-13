@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { Mail, User, Phone, Calendar, CheckCircle, Clock, Trash2, ChevronRight, MessageSquare, Search, Send, ArrowLeft, Filter, Inbox, ExternalLink } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Mail, Phone, CheckCircle, Clock, MessageSquare, Search, Send, ArrowLeft, Inbox, ExternalLink } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import { fetchContactMessages, updateMessageStatus, sendReply } from '../../store/slices/contactSlice';
+import type { ContactMessage } from '../../store/slices/contactSlice';
 import ListSkeleton from '../../components/shared/ListSkeleton';
 import toast from 'react-hot-toast';
 
@@ -15,7 +16,7 @@ const Messages = () => {
   const [isSending, setIsSending] = useState(false);
 
   // Derived selected message from Redux store
-  const selectedMessage = messages.find(m => m._id === selectedId);
+  const selectedMessage = messages.find((m: ContactMessage) => m._id === selectedId);
 
   useEffect(() => {
     dispatch(fetchContactMessages());
@@ -45,7 +46,7 @@ const Messages = () => {
     }
   };
 
-  const handleSelectMessage = (msg: any) => {
+  const handleSelectMessage = (msg: ContactMessage) => {
     setSelectedId(msg._id);
     setReplyText('');
     if (msg.status === 'unread') {
@@ -54,7 +55,7 @@ const Messages = () => {
   };
 
   const filteredMessages = messages
-    .filter(m => {
+    .filter((m: ContactMessage) => {
       const matchesTab = activeTab === 'unread' ? m.status === 'unread' : (m.status === 'read' || m.status === 'replied');
       const matchesSearch = 
         m.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -62,7 +63,7 @@ const Messages = () => {
         m.email.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesTab && matchesSearch;
     })
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    .sort((a: ContactMessage, b: ContactMessage) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   if (isLoading && messages.length === 0) {
     return (
@@ -79,7 +80,7 @@ const Messages = () => {
     );
   }
 
-  const unreadCount = messages.filter(m => m.status === 'unread').length;
+  const unreadCount = messages.filter((m: ContactMessage) => m.status === 'unread').length;
 
   return (
     <div className="h-[calc(100vh-80px)] bg-gray-50/50 flex flex-col">
@@ -150,7 +151,7 @@ const Messages = () => {
               </div>
             ) : (
               <div className="divide-y divide-gray-50">
-                {filteredMessages.map((msg) => (
+                {filteredMessages.map((msg: ContactMessage) => (
                   <div
                     key={msg._id}
                     onClick={() => handleSelectMessage(msg)}

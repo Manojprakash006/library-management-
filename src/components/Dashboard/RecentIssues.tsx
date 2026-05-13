@@ -1,15 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Clock, Eye } from "lucide-react";
 import { FONTS } from "../../uiconstants/constants";
 import RescentIssueview from "./QuickAction/Issuebook";
-import { useSelector, useDispatch } from "react-redux";
-import type { RootState, AppDispatch } from "../../store/store";
-import { fetchRecentBooks } from "../../store/slices/dashboardSlice";
+import { useSelector } from "react-redux";
+import type { RootState } from "../../store/store";
+
 
 const RecentIssues = () => {
   const [showRescentIssueview, setRescentIssueview] = useState(false);
   const [selectedIssue, setSelectedIssue] = useState<any>(null);
-  const dispatch = useDispatch<AppDispatch>();
+
   const { recentBooks, isLoading } = useSelector((state: RootState) => state.dashboard);
   
   // Data is now fetched by the parent OverView component
@@ -60,7 +60,7 @@ const RecentIssues = () => {
           )}
           {recentIssues.slice(0, 5).map((issue, index) => (
             <div
-              key={issue._id || issue.id || `${issue.book.bookId || issue.book._id}-${index}`}
+              key={issue._id || `${issue.book.bookId || issue.book._id}-${index}`}
               className="flex flex-col gap-3 rounded-lg border-[#0000001A] bg-[#F9FAFB] border p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>

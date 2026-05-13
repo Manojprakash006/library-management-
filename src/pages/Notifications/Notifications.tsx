@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { 
   fetchMemberNotifications, 
@@ -9,18 +9,15 @@ import type { AppDispatch, RootState } from '../../store/store';
 import { FONTS } from '../../uiconstants/constants';
 import { CheckCheck, Circle, Bell } from 'lucide-react';
 import toast from 'react-hot-toast';
-import Loader from '../../components/shared/Loader';
 import ListSkeleton from '../../components/shared/ListSkeleton';
 
 const NotificationsPage = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { notifications, isLoading } = useSelector((state: RootState) => state.notifications);
-  const [hasFetched, setHasFetched] = useState(false);
 
   useEffect(() => {
     const loadNotifications = async () => {
       await dispatch(fetchMemberNotifications());
-      setHasFetched(true);
     };
     loadNotifications();
   }, [dispatch]);

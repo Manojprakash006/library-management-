@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
-import { fetchMembers, removeMember, setPagination } from "../../store/slices/membersSlice";
+import { fetchMembers, removeMember } from "../../store/slices/membersSlice";
 import ViewMemberModal from "../../components/members/ViewMember";
 import type { Member } from "../../types/Types";
 import { Eye, Edit2, Trash2 } from "lucide-react";
@@ -9,7 +9,7 @@ import AddNewMemberModal from "../../components/Dashboard/QuickAction/AddNewMemb
 import EditMember from "../../components/members/EditMember";
 import DeleteMemberModal from "../../components/members/DeleteMember";
 import toast from "react-hot-toast";
-import Loader from "../../components/shared/Loader";
+
 import TableSkeleton from "../../components/shared/TableSkeleton";
 import IssueBook from "../../components/IssueBook/IssueBook";
 
@@ -27,7 +27,7 @@ const Members = () => {
   const [deleteModal, setDeleteModal] = useState<Member | null>(null);
   const [showIssueBook, setShowIssueBook] = useState(false);
 
-  const [hasFetched, setHasFetched] = useState(false);
+
 
   // Debounced search effect
   useEffect(() => {
@@ -72,7 +72,7 @@ const Members = () => {
       member.name?.toLowerCase().includes(query) ||
       member.email?.toLowerCase().includes(query) ||
       member.memberId?.toLowerCase().includes(query) ||
-      member.phoneNumber?.toLowerCase().includes(query)
+      member.phone?.toLowerCase().includes(query)
     );
   });
   console.log(filteredMembers)
@@ -128,15 +128,15 @@ const Members = () => {
               <>
                 {filteredMembers.map((member) => {
 
-                const activeCount = member.currentlyBorrowed ?? member.booksHeld ?? 0;
-                const joinedDate = member.membershipDate || member.createdAt;
+                const activeCount = member.currentlyBorrowed ?? 0;
+                const joinedDate = member.joined || member.memberSince || member.createdAt;
 
                 return (
                   <tr key={member._id}>
                     <td className="px-6 py-4 text-[#0A0A0A]">{member.memberId || member._id}</td>
                     <td className="px-6 py-4 font-semibold text-[#0A0A0A]">{member.name}</td>
                     <td className="px-6 py-4 text-gray-500">{member.email}</td>
-                    <td className="px-6 py-4 text-gray-500">{member.phoneNumber || member.phone || '-'}</td>
+                    <td className="px-6 py-4 text-gray-500">{member.phone || '-'}</td>
                     <td className="px-6 py-4">
                       {activeCount > 0 ? (
                         <span className="bg-[#FFF7ED] text-orange-600 text-xs px-5 py-1 rounded">

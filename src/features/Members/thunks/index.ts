@@ -9,7 +9,7 @@ import {
 
 export const fetchMembers = createAsyncThunk(
   'members/fetchMembers',
-  async (params: any, { rejectWithValue }) => {
+  async (params: any = {}, { rejectWithValue }) => {
     try {
       const data = await getAllMembers(params);
       return data;

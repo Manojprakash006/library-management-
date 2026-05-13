@@ -126,7 +126,7 @@ const MainLayout = () => {
     }
     socketService.connect();
 
-    socketService.on('newNotification', (notification) => {
+    socketService.on('newNotification', (notification: any) => {
       dispatch(addNotification(notification));
       if (notification.message) {
         toast.success(notification.message, { id: notification.message });
@@ -171,7 +171,7 @@ const MainLayout = () => {
       dispatch(fetchStatCards());
     });
 
-    socketService.on('DATA_UPDATED', (payload) => {
+    socketService.on('DATA_UPDATED', () => {
       dispatch(fetchStatCards());
     });
 

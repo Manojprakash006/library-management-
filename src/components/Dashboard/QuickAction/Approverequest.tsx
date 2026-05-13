@@ -21,7 +21,7 @@ type Props = {
 
 const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
   const [showSuccess, setShowSuccess] = useState(false);
-  const [adminNotes, setAdminNotes] = useState("");
+
   const [isApproving, setIsApproving] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
 
