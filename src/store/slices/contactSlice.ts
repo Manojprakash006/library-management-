@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import Client from '../../api';
 
-interface ContactMessage {
+export interface ContactMessage {
   _id: string;
   name: string;
   email: string;
@@ -10,6 +10,8 @@ interface ContactMessage {
   message: string;
   status: string;
   createdAt: string;
+  replyMessage?: string;
+  repliedAt?: string;
 }
 
 interface LibraryInfo {
@@ -23,6 +25,17 @@ interface LibraryInfo {
   weekendHours: string;
   holidaysInfo: string;
   googleMapsEmbed: string;
+  isHolidayActive: boolean;
+  holidayFromDate: string;
+  holidayToDate: string;
+  privacyPolicy: string;
+  termsOfService: string;
+  weekdaysOpen: string;
+  weekdaysClose: string;
+  weekendOpen: string;
+  weekendClose: string;
+  weekdaysLabel: string;
+  weekendLabel: string;
 }
 
 interface ContactState {

@@ -1,21 +1,18 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Search, ChevronDown, User, Receipt, Plus, X } from 'lucide-react';
 import { FONTS } from '../../uiconstants/constants';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../../store/store';
-import { fetchMemberFines, fetchAllSystemFines, createManualFine, payMemberFine, clearPaymentsError, clearSuccessMessage, clearFines, setPagination } from '../../store/slices/paymentsSlice';
-import { fetchAllIssues } from '../../store/slices/issuedBooksSlice';
+import { fetchAllSystemFines, createManualFine, payMemberFine, clearPaymentsError, clearSuccessMessage } from '../../store/slices/paymentsSlice';
 import { fetchBooks } from '../../store/slices/booksSlice';
 import { fetchMembers } from '../../store/slices/membersSlice';
 import type { Fine } from '../../features/Payments/services';
 import Client from '../../api';
-import Pagination from "../../components/shared/Pagination";
 import TableSkeleton from "../../components/shared/TableSkeleton";
-import toast from "react-hot-toast";
 
 export const FinePayments = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { fines, isLoading, error, successMessage, total, page, limit, totalPages } = useSelector(
+  const { fines, isLoading, error, successMessage, total } = useSelector(
     (state: RootState) => state.payments
   );
   const { issues } = useSelector((state: RootState) => state.issuedBooks);
@@ -72,7 +69,7 @@ export const FinePayments = () => {
     }
   }, [createReason, bookPrice]);
 
-  const [hasFetched, setHasFetched] = useState(false);
+
 
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
@@ -98,37 +95,59 @@ export const FinePayments = () => {
     }
   };
 
+  const pendingFines = useMemo(() => fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID'), [fines]);
+  const paidFines = useMemo(() => fines.filter((f: Fine) => f.status === 'paid' || f.status === 'PAID'), [fines]);
+
   const handleClearSearch = () => {
     setSearchQuery('');
     dispatch(fetchAllSystemFines({ page: 1, limit: 1000 }));
   };
 
+  const booksMap = useMemo(() => {
+    const map: Record<string, any> = {};
+    books.forEach((b: any) => { map[b._id || b.id] = b.title; });
+    return map;
+  }, [books]);
+
+  const memberRecentBooks = useMemo(() => {
+    if (!createMemberId) return [];
+    const mId = createMemberId.trim();
+    return issues.filter((i: any) => {
+      const member = typeof i.memberId === 'object' ? i.memberId?._id : i.memberId;
+      return member === mId || (getMemberFromId(mId)?.memberId === member);
+    });
+  }, [createMemberId, issues, members]);
+
+  const selectedMemberPaidFines = useMemo(() => {
+    if (!selectedMemberId) return [];
+    return paidFines.filter((f: Fine) => f.memberId === selectedMemberId);
+  }, [selectedMemberId, paidFines]);
+
+
   const getBookTitle = (fine: any) => {
     if (fine.bookName) return fine.bookName;
     if (fine.bookTitle) return fine.bookTitle;
     const bookId = (typeof fine.bookId === 'object' ? fine.bookId?._id : fine.bookId) || fine.book;
-    const book = books.find((b: any) => (b._id || b.id) === bookId);
+    const book = books.find((b: any) => b._id === bookId);
     return book ? book.title : "N/A";
   };
 
   const getMemberInfo = (fine: any) => {
     if (fine.memberName) return { name: fine.memberName, id: fine.memberId || "N/A" };
     const memberId = (typeof fine.memberId === 'object' ? fine.memberId?._id : fine.memberId) || fine.member;
-    const member = members.find((m: any) => (m._id || m.id) === memberId || m.memberId === memberId);
-    return member ? { name: member.fullName || member.name, id: member.memberId } : { name: "Unknown", id: "N/A" };
+    const member = members.find((m: any) => m._id === memberId || m.memberId === memberId);
+    return member ? { name: member.name, id: member.memberId } : { name: "Unknown", id: "N/A" };
   };
 
   const getMemberFromId = (id: string) => {
-    return members.find(m => (m._id || m.id) === id || m.memberId === id);
+    return members.find(m => m._id === id || m.memberId === id);
   };
 
   const selectedMemberFines = selectedMemberId
     ? fines.filter((f: Fine) => f.memberId === selectedMemberId && (f.status === 'pending' || f.status === 'UNPAID'))
     : [];
 
-  const handleManualPay = async (fineId: string, amount: number) => {
-    // Logic for individual pay
-  };
+
 
   const totalPendingAmount = selectedMemberFines.reduce((sum: number, f: Fine) => sum + f.amount, 0);
 
@@ -192,16 +211,14 @@ export const FinePayments = () => {
     const m = members.find((member: any) => (member._id || member.id) === selectedMemberId || member.memberId === selectedMemberId);
     return m ? {
       memberId: m.memberId || '',
-      name: m.fullName || m.name || 'Unknown Member',
+      name: m.name || 'Unknown Member',
       email: m.email || '',
-      phone: m.phoneNumber || m.phone || '',
+      phone: m.phone || '',
     } : null;
   })() : null;
   
   
 
-  const pendingFines = fines.filter((f: Fine) => f.status === 'pending' || f.status === 'UNPAID');
-  const paidFines = fines.filter((f: Fine) => f.status === 'paid' || f.status === 'PAID');
   const displayedFines = activeTab === 'pending' ? pendingFines : paidFines;
 
   return (
@@ -358,7 +375,7 @@ export const FinePayments = () => {
                           onClick={() => handleRowClick(fine.memberId)}
                           className={`border-b border-gray-50 hover:bg-blue-50/50 cursor-pointer transition ${selectedMemberId === fine.memberId ? 'bg-blue-50' : ''}`}
                         >
-                          <td className="py-4 text-xs sm:text-sm text-gray-800 font-medium">{fine.fineId || 'Manual'}</td>
+                          <td className="py-4 text-xs sm:text-sm text-gray-800 font-medium">{(fine._id || fine.id || '').slice(-6) || 'Manual'}</td>
                           <td className="py-4">
                             <div className="flex flex-col">
                               <span className="text-xs sm:text-sm text-blue-600 font-semibold">{memberInfo.name}</span>
@@ -544,7 +561,7 @@ export const FinePayments = () => {
                             <User size={14} />
                           </div>
                           <div className="flex flex-col min-w-0">
-                            <span className="text-sm font-bold text-blue-900 leading-tight truncate">{m.fullName || m.name}</span>
+                            <span className="text-sm font-bold text-blue-900 leading-tight truncate">{m.name}</span>
                             {m.memberId && m.memberId.length <= 20 && (
                               <span className="text-[10px] text-blue-600/70 font-medium">{m.memberId}</span>
                             )}
@@ -576,7 +593,7 @@ export const FinePayments = () => {
                         const bookId = e.target.value;
                         setCreateBookId(bookId);
                         const issue = memberRecentBooks.find(i => (i.bookId || i.book?._id) === bookId);
-                        if (issue) setCreateIssueId(issue._id || issue.issueId);
+                        if (issue) setCreateIssueId(issue._id);
                         else setCreateIssueId('');
                       }}
                       className="w-full appearance-none border border-gray-200 rounded-lg p-2.5 text-xs sm:text-sm text-gray-800 bg-white outline-none focus:border-blue-500 cursor-pointer shadow-sm"

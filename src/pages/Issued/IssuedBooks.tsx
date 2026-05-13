@@ -1,13 +1,12 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
-import { fetchAllIssues, returnBookIssue, setPagination } from "../../store/slices/issuedBooksSlice";
+import { fetchAllIssues, returnBookIssue } from "../../store/slices/issuedBooksSlice";
 import { fetchBooks } from "../../store/slices/booksSlice";
 import { fetchMembers } from "../../store/slices/membersSlice";
 import { fetchStatCards } from "../../store/slices/dashboardSlice";
 import { FONTS } from "../../uiconstants/constants";
 import toast from "react-hot-toast";
-import TableSkeleton from "../../components/shared/TableSkeleton";
 import Pagination from "../../components/shared/Pagination";
 
 import IssueBook from "../../components/IssueBook/IssueBook";
@@ -24,7 +23,7 @@ const IssuedBooks: React.FC = () => {
   const [returnModal, setReturnModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'active' | 'returned'>('active');
 
-  const [hasFetched, setHasFetched] = useState(false);
+
 
   const [searchTerm, setSearchTerm] = useState("");
 

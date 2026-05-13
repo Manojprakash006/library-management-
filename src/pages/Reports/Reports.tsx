@@ -6,7 +6,7 @@ import type { AppDispatch, RootState } from "../../store/store";
 import {
   fetchAllReports,
 } from "../../store/slices/reportsSlice";
-import Loader from "../../components/shared/Loader";
+
 import CardSkeleton from "../../components/shared/CardSkeleton";
 
 const Reports = () => {

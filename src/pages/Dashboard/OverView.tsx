@@ -69,7 +69,7 @@ const OverView = () => {
     socketService.on('BOOKS_UPDATED', handleBooksUpdate);
     socketService.on('REQUESTS_UPDATED', handleBooksUpdate);
     socketService.on('REQUEST_CREATED', handleBooksUpdate);
-    socketService.on('newNotification', (notification: any) => {
+    socketService.on('newNotification', () => {
       handleBooksUpdate();
     });
 

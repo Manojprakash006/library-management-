@@ -4,6 +4,7 @@ import type { RootState, AppDispatch } from "../../store/store";
 import { fetchBooks } from "../../store/slices/booksSlice";
 import ViewBookModal from "../../components/books/ViewModal";
 import AddNewBookModal from "../../components/Dashboard/QuickAction/AddNewBook";
+import type { Book } from "../../types/Types";
 import { FONTS } from "../../uiconstants/constants";
 import view from "../../assets/view.png";
 import edit from "../../assets/edit.png";
@@ -170,7 +171,7 @@ export default function Books() {
                           setShowReviewsModal(true);
                         }}
                       >
-                        View Reviews {book.totalReviews > 0 && `(${book.totalReviews})`}
+                        View Reviews {(book.totalReviews ?? 0) > 0 && `(${book.totalReviews})`}
                       </button>
                     </td>
 

@@ -69,6 +69,7 @@ export type Book = {
   createdAt?: string;
   currentIssue?: CurrentIssue;
   issueHistory?: IssueRecord[];
+  totalReviews?: number;
 };
 
 export type Member = {

@@ -1,15 +1,15 @@
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { AlertTriangle, Eye } from "lucide-react";
 import { FONTS } from "../../uiconstants/constants";
 import OverdueIssueView from "./QuickAction/Overduedetailpage";
-import { useSelector, useDispatch } from "react-redux";
-import type { RootState, AppDispatch } from "../../store/store";
-import { fetchOverdueBooks } from "../../store/slices/dashboardSlice";
+import { useSelector } from "react-redux";
+import type { RootState } from "../../store/store";
+
 
 const OverdueBooks = () => {
   const [showOverdueIssueView, setOverdueIssueView] = useState(false);
   const [selectedIssue, setSelectedIssue] = useState<any>(null);
-  const dispatch = useDispatch<AppDispatch>();
+
   const { overdueBooks, isLoading } = useSelector((state: RootState) => state.dashboard);
 
   // Data is now fetched by the parent OverView component

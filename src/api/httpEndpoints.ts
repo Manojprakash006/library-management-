@@ -104,6 +104,8 @@ export const API_END_POINTS = {
 
   activities: {
     getLogs: "/library/members/activities/logs",
+    recent: "/library/members/activities/recent",
+    createLog: "/library/members/activities/logs",
   },
 
   notifications: {

@@ -12,7 +12,7 @@ import {
 
 export const fetchAllRequests = createAsyncThunk(
   'requests/fetchAll',
-  async (params: any, { rejectWithValue }) => {
+  async (params: any = {}, { rejectWithValue }) => {
     try {
       const response = await getAllRequests(params);
       return response;

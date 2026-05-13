@@ -13,6 +13,7 @@ interface RequestDetailsModalProps {
     requestId?: string;
     requestDate?: string;
     status?: string;
+    createdAt?: string;
     bookId?: string | { _id?: string; bookId?: string; title?: string; author?: string; category?: string; location?: string; rackNumber?: string; shelfNumber?: string; status?: string };
     memberId?: string | { _id?: string; memberId?: string; name?: string; email?: string; phone?: string; address?: string; memberSince?: string };
     book?: any;

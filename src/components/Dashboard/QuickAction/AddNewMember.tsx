@@ -61,7 +61,7 @@ const AddNewMemberModal: React.FC<AddNewMemberModalProps> = ({ onClose }) => {
     setIsSubmitting(true);
     try {
       await dispatch(addMember(formData)).unwrap();
-      await dispatch(fetchMembers());
+      await dispatch(fetchMembers({}));
       toast.success("Member added successfully!");
       onClose();
     } catch (error) {

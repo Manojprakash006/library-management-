@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import bookIcon from "../../../assets/booksss.png";
 import reject from "../../../assets/reject.png"
@@ -21,7 +21,7 @@ type Props = {
 const DeclineRentalRequest: React.FC<Props> = ({ onClose, request = {} }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { isLoading } = useSelector((state: RootState) => state.requests);
-  const [selectedReason, setSelectedReason] = useState("");
+
 
   const { books } = useSelector((state: RootState) => state.books);
 
@@ -54,14 +54,7 @@ const DeclineRentalRequest: React.FC<Props> = ({ onClose, request = {} }) => {
   const book = getBookData() || {};
   const requestId = request?._id || '';
 
-  const reasons = [
-    "Book is currently checked out",
-    "Book is under maintenance",
-    "Book is reserved by another customer",
-    "Insufficient stock available",
-    "Rental period exceeds policy limits",
-    "Other reason",
-  ];
+
 
   const handleReject = async () => {
     if (!requestId) {

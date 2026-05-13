@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import type { RootState, AppDispatch } from "../../store/store";
+import { useSelector } from "react-redux";
+import type { RootState } from "../../store/store";
 import pendingIcon from "../../assets/Admin icon.png";
 import bookk from "../../assets/open book.png";
 import view from "../../assets/login/view.png";
@@ -8,7 +8,6 @@ import accept from "../../assets/accept.png"
 import reject from "../../assets/reject.png"
 import booksIcon from "../../assets/books.png"
 import location from "../../assets/location.png"
-import Editmember from "./QuickAction/Editmember";
 import { FONTS } from '../../uiconstants/constants';
 import ViewMemberModal from "../../components/members/ViewMember";
 import Pendingbook from "../request/Pendingbook";
@@ -16,13 +15,12 @@ import ApproveBookRequest from "../../components/Dashboard/QuickAction/Approvere
 import DeclineRentalRequest from "./QuickAction/Rejectbook";
 
 export const Pending = () => {
-  const [selectedMember, setSelectedMember] = useState<any>(null);
+
   const [viewMember, setViewMember] = useState<any | null>(null);
   const [showApproveBookRequest, setApproveBookRequest] = useState<any | null>(null);
   const [selectedApproveRequest, setSelectedApproveRequest] = useState<any>(null);
   const [showDeclineRentalRequest, setDeclineRentalRequest] = useState<any | null>(null);
   const [selectedRejectRequest, setSelectedRejectRequest] = useState<any>(null);
-  const [showEditmember, setEditmember] = useState(false);
   const [showPendingbook, setshowPendingbook] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
 
@@ -350,12 +348,7 @@ export const Pending = () => {
         })}
       </div>
 
-      {showEditmember && selectedMember && (
-        < Editmember
-          onClose={() => setEditmember(false)}
-          member={selectedMember}
-        />
-      )}
+
       {viewMember && (
         <ViewMemberModal
           member={viewMember}

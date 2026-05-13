@@ -76,7 +76,7 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
     setIsSubmitting(true);
     try {
       await dispatch(addStaff(formData)).unwrap();
-      await dispatch(fetchStaff());
+      await dispatch(fetchStaff({}));
       toast.success("Staff added successfully!");
       onClose();
     } catch (error) {

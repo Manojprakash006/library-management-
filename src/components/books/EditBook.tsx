@@ -1,4 +1,4 @@
-import { X, Search, ChevronDown } from "lucide-react";
+import { X, ChevronDown } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../store/store";
@@ -64,6 +64,7 @@ const EditNewBookModal: React.FC<EditNewBookModalProps> = ({ book, onClose }) =>
     quantity?: string;
     price?: string;
     rating?: string;
+    pages?: string;
   }>({});
 
   // Input refs for auto-focus
