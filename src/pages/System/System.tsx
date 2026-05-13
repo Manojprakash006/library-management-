@@ -858,7 +858,7 @@ const System = () => {
                                   )}
                                 </p>
                               </div>
-                            )
+                            )    
 
                           ) : libraryInfo?.holidaysInfo === "Closed on public holidays" ? (
 
