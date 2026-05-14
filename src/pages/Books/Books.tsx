@@ -127,7 +127,21 @@ export default function Books() {
                       className="px-4 py-3 font-medium"
                       style={{ ...FONTS.table.boldertext }}
                     >
-                      {(book.title.toUpperCase())}
+                      <div className="flex flex-col">
+                        <span>{book.title.toUpperCase()}</span>
+                        <div className="flex gap-2 mt-1">
+                          {book.damagedQuantity > 0 && (
+                            <span className="bg-orange-50 text-orange-600 text-[10px] px-1.5 py-0.5 rounded border border-orange-200">
+                              {book.damagedQuantity} DAMAGED
+                            </span>
+                          )}
+                          {book.lostQuantity > 0 && (
+                            <span className="bg-red-50 text-red-600 text-[10px] px-1.5 py-0.5 rounded border border-red-200">
+                              {book.lostQuantity} LOST
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-[#717182]">{(book.author.toUpperCase())}</td>
                     <td className="px-4 py-3">

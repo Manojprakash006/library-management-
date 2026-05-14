@@ -43,6 +43,8 @@ interface StatCardsData {
   totalBooks: number;
   availableBooks: number;
   issuedBooks: number;
+  damagedBooks: number;
+  lostBooks: number;
   overdueBooks: number;
   totalMembers: number;
   newArrivals: number;

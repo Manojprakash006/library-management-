@@ -72,7 +72,7 @@ class Client {
       getByDateCount: () => httpClient.get(API_END_POINTS.issueBooks.getbydatecount),
       create: (data: any) => httpClient.post(API_END_POINTS.issueBooks.create, data),
       update: (id: string, data: any) => httpClient.update(API_END_POINTS.issueBooks.update.replace(":id", id), data),
-      return: (id: string) => httpClient.update(API_END_POINTS.issueBooks.return.replace(":id", id), {}),
+      return: (id: string, data: any = {}) => httpClient.update(API_END_POINTS.issueBooks.return.replace(":id", id), data),
       delete: (id: string) => httpClient.delete(API_END_POINTS.issueBooks.delete.replace(":id", id)),
       getByMember: (memberId: string, params?: any) => httpClient.get(API_END_POINTS.issueBooks.getByMember.replace(":memberId", memberId), params),
     },

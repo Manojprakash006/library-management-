@@ -137,6 +137,10 @@ const ViewBookModal: React.FC<ViewBookModalProps> = ({ book, onClose }) => {
               label="Date Added"
               value={formatDate(book.createdAt || book.dateAdded || "")}
             />
+
+            <MetaField icon={bookIcon} label="Total Copies" value={String(book.quantity || 0)} />
+            <MetaField icon={bookIcon} label="Damaged Copies" value={String(book.damagedQuantity || 0)} valueClassName="text-orange-600" />
+            <MetaField icon={bookIcon} label="Lost Copies" value={String(book.lostQuantity || 0)} valueClassName="text-red-600" />
           </div>
 
           {book.status === "Available" && (

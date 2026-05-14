@@ -82,9 +82,9 @@ export const updateIssue = async (id: string, data: any) => {
   }
 };
 
-export const returnIssue = async (id: string) => {
+export const returnIssue = async (id: string, data?: any) => {
   try {
-    const response = await api.admin.issueBooks.return(id);
+    const response = await api.admin.issueBooks.return(id, data);
     return response.data;
   } catch (error) {
     console.error('Error returning issue:', error);
