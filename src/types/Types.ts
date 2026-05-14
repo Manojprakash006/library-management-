@@ -110,7 +110,7 @@ export type Staff = {
   email: string;
   phone?: string;
   phoneNumber?: string;
-  shift?: string;
+  shift?: string | Shift;
   department?: string;
   role?: string;
   joinDate?: string;
@@ -118,4 +118,20 @@ export type Staff = {
   lastActive?: string;
   status?: string;
   isActive?: boolean;
+  designation?: string;
+  idProofType?: string;
+  idProofNumber?: string;
+  photoUrl?: string;
+};
+
+export type Shift = {
+  _id: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+  gracePeriod: number;
+  lunchDuration: number;
+  teaBreakDuration: number;
+  maxBreaks: number;
+  isActive: boolean;
 };

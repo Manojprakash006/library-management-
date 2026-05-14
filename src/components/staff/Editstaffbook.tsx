@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
@@ -6,6 +6,8 @@ import { editStaff, fetchStaff } from "../../features/Staff/thunks";
 import type { Staff } from "../../types/Types";
 import edit from"../../assets/edit.png";
 import toast from "react-hot-toast";
+import httpClient from "../../api/httpClient";
+import { Shift as ShiftType } from "../../types/Types";
 
 type EditStaffProps = {
   staff: Staff;
@@ -16,16 +18,33 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
   const dispatch = useDispatch<AppDispatch>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [shifts, setShifts] = useState<ShiftType[]>([]);
   const [formData, setFormData] = useState({
     fullName: staff.fullName || staff.name || "",
     email: staff.email || "",
     phone: staff.phone || staff.phoneNumber || "",
-    shift: staff.shift || "Morning",
+    shift: (typeof staff.shift === 'object' ? staff.shift._id : staff.shift) || "",
     status: staff.status || (staff.isActive ? "Active" : "Inactive"),
     department: staff.department || "General",
     role: staff.role || "staff",
+    designation: staff.designation || "Staff",
+    idProofType: staff.idProofType || "",
+    idProofNumber: staff.idProofNumber || "",
+    photoUrl: staff.photoUrl || "",
     password: "",
   });
+
+  React.useEffect(() => {
+    const fetchShifts = async () => {
+      try {
+        const response = await httpClient.get('/library/members/shifts');
+        setShifts(response.data);
+      } catch (error) {
+        console.error('Failed to fetch shifts:', error);
+      }
+    };
+    fetchShifts();
+  }, []);
   const [errors, setErrors] = useState<any>({});
 
   const fullNameRef = useRef<HTMLInputElement>(null);
@@ -181,7 +200,48 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
             className="w-full bg-gray-200 border border-gray-300 rounded-lg p-2 mb-3 cursor-not-allowed opacity-70"
           >
             <option value="staff">Staff</option>
+            <option value="admin">Admin</option>
           </select>
+
+          <label className="text-sm">Designation</label>
+          <input
+            type="text"
+            value={formData.designation}
+            onChange={(e) => handleChange('designation', e.target.value)}
+            placeholder="e.g., Librarian"
+            className="w-full bg-gray-100 border border-gray-300 rounded-lg p-2 mb-3"
+          />
+
+          <label className="text-sm">ID Proof Type</label>
+          <select
+            value={formData.idProofType}
+            onChange={(e) => handleChange('idProofType', e.target.value)}
+            className="w-full bg-gray-100 border border-gray-300 rounded-lg p-2 mb-3"
+          >
+            <option value="">Select Proof Type</option>
+            <option value="Aadhar">Aadhar Card</option>
+            <option value="PAN">PAN Card</option>
+            <option value="License">Driving License</option>
+            <option value="VoterID">Voter ID</option>
+          </select>
+
+          <label className="text-sm">ID Proof Number</label>
+          <input
+            type="text"
+            value={formData.idProofNumber}
+            onChange={(e) => handleChange('idProofNumber', e.target.value)}
+            placeholder="Enter ID number"
+            className="w-full bg-gray-100 border border-gray-300 rounded-lg p-2 mb-3"
+          />
+
+          <label className="text-sm">Photo URL</label>
+          <input
+            type="text"
+            value={formData.photoUrl}
+            onChange={(e) => handleChange('photoUrl', e.target.value)}
+            placeholder="Paste photo URL"
+            className="w-full bg-gray-100 border border-gray-300 rounded-lg p-2 mb-3"
+          />
 
           <label className="text-sm">Shift *</label>
           <select
@@ -190,9 +250,10 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
             onChange={(e) => handleChange('shift', e.target.value)}
             className={`w-full border rounded-lg p-2 mb-1 transition-all ${errors.shift ? 'bg-red-50 border-red-500' : 'bg-gray-100 border-gray-300'}`}
           >
-            <option value="Morning">Morning</option>
-            <option value="Afternoon">Afternoon</option>
-            <option value="Evening">Evening</option>
+            <option value="" disabled>Select Shift</option>
+            {shifts.map(s => (
+              <option key={s._id} value={s._id}>{s.name} ({s.startTime} - {s.endTime})</option>
+            ))}
           </select>
           {errors.shift && <p className="text-red-500 text-[10px] font-bold mb-3 uppercase">{errors.shift}</p>}
           {!errors.shift && <div className="mb-3"></div>}

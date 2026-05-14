@@ -4,6 +4,9 @@ import Client from '../../api';
 interface LibraryConfig {
   maxRackCapacity: number;
   maxShelfCapacity: number;
+  overdueFinePerDay: number;
+  damagedFinePercent: number;
+  lostFinePercent: number;
 }
 
 interface ConfigState {

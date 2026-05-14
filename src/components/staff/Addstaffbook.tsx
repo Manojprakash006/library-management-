@@ -1,10 +1,12 @@
 import { X, Eye, EyeOff } from "lucide-react";
-import { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
 import { addStaff, fetchStaff } from "../../features/Staff/thunks";
 import add from "../../assets/addnew.png";
 import toast from "react-hot-toast";
+import httpClient from "../../api/httpClient";
+import { Shift } from "../../types/Types";
 
 interface AddStaffModalProps {
   onClose: () => void;
@@ -14,19 +16,40 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
   const dispatch = useDispatch<AppDispatch>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [shifts, setShifts] = useState<Shift[]>([]);
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
     phone: "",
     password: "",
-    shift: "Morning",
+    shift: "",
     department: "General",
     qualification: "",
     address: "",
     emergencyContact: "",
     role: "staff",
+    designation: "Staff",
+    idProofType: "",
+    idProofNumber: "",
+    photoUrl: "",
   });
+
   const [errors, setErrors] = useState<any>({});
+
+  useEffect(() => {
+    const fetchShifts = async () => {
+      try {
+        const response = await httpClient.get('/library/members/shifts');
+        setShifts(response.data);
+        if (response.data.length > 0) {
+          setFormData(prev => ({ ...prev, shift: response.data[0]._id }));
+        }
+      } catch (error) {
+        console.error('Failed to fetch shifts:', error);
+      }
+    };
+    fetchShifts();
+  }, []);
 
   // Input refs for auto-focus
   const fullNameRef = useRef<HTMLInputElement>(null);
@@ -235,9 +258,10 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               onChange={(e) => handleChange("shift", e.target.value)}
               className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all ${errors.shift ? 'bg-red-50 border border-red-500' : 'bg-[#F9FAFB]'}`}
             >
-              <option value="Morning">Morning</option>
-              <option value="Afternoon">Afternoon</option>
-              <option value="Evening">Evening</option>
+              <option value="" disabled>Select Shift</option>
+              {shifts.map(s => (
+                <option key={s._id} value={s._id}>{s.name} ({s.startTime} - {s.endTime})</option>
+              ))}
             </select>
             {errors.shift && <p className="text-red-500 text-[10px] font-bold mt-1 uppercase">{errors.shift}</p>}
           </div>
@@ -261,12 +285,65 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
             </label>
             <select
               value={formData.role}
-              disabled
               onChange={(e) => handleChange("role", e.target.value)}
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm disabled:opacity-70 disabled:cursor-not-allowed disabled:bg-gray-200"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             >
               <option value="staff">Staff</option>
+              <option value="admin">Admin</option>
             </select>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">
+              Designation
+            </label>
+            <input
+              value={formData.designation}
+              onChange={(e) => handleChange("designation", e.target.value)}
+              placeholder="e.g., Librarian, Assistant"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">
+              ID Proof Type
+            </label>
+            <select
+              value={formData.idProofType}
+              onChange={(e) => handleChange("idProofType", e.target.value)}
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            >
+              <option value="">Select Proof Type</option>
+              <option value="Aadhar">Aadhar Card</option>
+              <option value="PAN">PAN Card</option>
+              <option value="License">Driving License</option>
+              <option value="VoterID">Voter ID</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">
+              ID Proof Number
+            </label>
+            <input
+              value={formData.idProofNumber}
+              onChange={(e) => handleChange("idProofNumber", e.target.value)}
+              placeholder="Enter ID number"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="text-sm font-medium">
+              Photo URL
+            </label>
+            <input
+              value={formData.photoUrl}
+              onChange={(e) => handleChange("photoUrl", e.target.value)}
+              placeholder="Paste photo URL or link"
+              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+            />
           </div>
         </div>
 

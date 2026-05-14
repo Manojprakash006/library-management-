@@ -52,14 +52,19 @@ const Viewstaffbook: React.FC<ViewstaffbookProps> = ({ staff, onClose }) => {
       <div className="w-full max-w-3xl rounded-3xl bg-white p-1 shadow-lg 
                       max-h-[90vh] overflow-y-auto scrollbar-hide">
         <div className="flex items-center gap-3 px-5 py-4 ">
-          <div className="h-10 w-10 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold">
-            {initials}
+          <div className="h-16 w-16 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold overflow-hidden border-2 border-purple-100">
+            {staff.photoUrl ? (
+              <img src={staff.photoUrl} alt={staff.fullName} className="h-full w-full object-cover" />
+            ) : (
+              <span className="text-xl">{initials}</span>
+            )}
           </div>
 
           <div className="flex-1">
-            <p className="font-bold">{staff.fullName || staff.name}</p>
+            <p className="font-bold text-lg">{staff.fullName || staff.name}</p>
+            <p className="text-sm text-purple-600 font-medium">{staff.designation || 'Staff'}</p>
             <p className="text-xs text-gray-400">{staff.staffId || staff._id}</p>
-            <span className={`px-2 py-1 rounded-full text-xs ${isActive ? 'bg-green-500 text-white' : 'bg-gray-500 text-white'}`}>
+            <span className={`mt-1 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-green-500 text-white' : 'bg-gray-500 text-white'}`}>
               {isActive ? 'ACTIVE' : 'INACTIVE'}
             </span>
           </div>
@@ -95,15 +100,18 @@ const Viewstaffbook: React.FC<ViewstaffbookProps> = ({ staff, onClose }) => {
               <div>
                 <img src={shiftIcon} alt="shift" className="h-4 w-4 mb-1" />
                 <p className="text-gray-400 text-xs">Shift</p>
-                <p>{staff.shift || '-'}</p>
+                <p>{typeof staff.shift === 'object' ? staff.shift.name : (staff.shift || '-')}</p>
               </div>
 
               <div>
-                <img src={role} alt="role" className="h-4 w-4 mb-1" />
-                <p className="text-gray-400 text-xs">Role</p>
                 <span className="border border-gray-300 px-2 py-1 rounded-full text-xs">
-                  Staff
+                  {staff.role || 'Staff'}
                 </span>
+              </div>
+
+              <div>
+                <p className="text-gray-400 text-xs">ID Proof ({staff.idProofType || 'N/A'})</p>
+                <p className="font-medium">{staff.idProofNumber || '-'}</p>
               </div>
 
             </div>
@@ -159,7 +167,9 @@ const Viewstaffbook: React.FC<ViewstaffbookProps> = ({ staff, onClose }) => {
               </div>
 
               <div>
-                <p className="text-pink-600 text-xl font-bold">{staff.shift?.[0] || '-'}</p>
+                <p className="text-pink-600 text-xl font-bold">
+                  {typeof staff.shift === 'object' ? staff.shift.name : (staff.shift || '-')}
+                </p>
                 <p className="text-xs text-gray-400">Shift</p>
               </div>
             </div>
