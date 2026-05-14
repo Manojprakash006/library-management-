@@ -5,7 +5,7 @@ const api = new Client();
 
 export const fetchMemberNotifications = createAsyncThunk(
   'notifications/fetchAll',
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue }) => {   
     try {
       const response: any = await api.admin.memberNotifications.getAll();
       return response.data?.data || response.data || response;

@@ -8,7 +8,7 @@ import {
 import type { AppDispatch, RootState } from '../../store/store';
 import { FONTS } from '../../uiconstants/constants';
 import { CheckCheck, Circle, Bell } from 'lucide-react';
-import toast from 'react-hot-toast';
+import toast from 'react-hot-toast';   
 import Loader from '../../components/shared/Loader';
 
 const NotificationsPage = () => {
@@ -28,7 +28,7 @@ const NotificationsPage = () => {
     }
   };
 
-  const handleMarkAllRead = async () => {
+  const handleMarkAllRead = async () => {   
     try {
       await dispatch(markAllNotificationsAsRead()).unwrap();
       toast.success('All notifications marked as read');
@@ -47,7 +47,7 @@ const NotificationsPage = () => {
   };
 
   const unreadCount = notifications.filter(n => !n.read).length;
-
+     
   return (
     <div className="p-6 max-w-4xl mx-auto mt-4">
       <div className="flex items-center justify-between mb-8">
@@ -88,21 +88,20 @@ const NotificationsPage = () => {
         ) : (
           notifications.map((notification) => (
             <div
-              key={notification._id}
+              key={notification._id}   
               onClick={() => handleMarkAsRead(notification._id, notification.read)}
               className={`p-5 rounded-xl border transition-all cursor-pointer flex gap-4 ${
                 notification.read 
                   ? 'bg-white border-gray-100' 
                   : 'bg-blue-50/50 border-blue-100 shadow-sm'
-              }`}
-            >
+              }`}               >
               <div className="pt-1">
                 {notification.read ? (
                   <Circle className="w-3 h-3 text-gray-300" />
                 ) : (
                   <div className="w-3 h-3 rounded-full bg-blue-500 animate-pulse" />
                 )}
-              </div>
+              </div>    
               <div className="flex-1">
                 <div className="flex justify-between items-start mb-1">
                   <h3 className={`text-base ${notification.read ? 'text-gray-700 font-medium' : 'text-gray-900 font-semibold'}`}>

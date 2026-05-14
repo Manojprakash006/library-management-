@@ -9,7 +9,6 @@ import Pagination from "../../components/shared/Pagination";
 import userIcon from "../../assets/users.png";
 import activeIcon from "../../assets/staff/Icon (2).png";
 import inactiveIcon from "../../assets/staff/Icon (3).png";
-import filterIcon from "../../assets/staff/Icon (5).png";
 import Inactivestaff from "../../components/staff/Inactivestaff";
 import EditStaffbook from "../../components/staff/Editstaffbook";
 import Addstafbook from "../../components/staff/Addstaffbook";
