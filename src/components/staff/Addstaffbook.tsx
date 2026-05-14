@@ -297,12 +297,16 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
             <label className="text-sm font-medium">
               Designation
             </label>
-            <input
+            <select
               value={formData.designation}
               onChange={(e) => handleChange("designation", e.target.value)}
-              placeholder="e.g., Librarian, Assistant"
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
-            />
+            >
+              <option value="Staff">General Staff</option>
+              <option value="Cataloguer">Cataloguer (Book Management)</option>
+              <option value="Circulation Officer">Circulation Officer (Member & Issues)</option>
+              <option value="Accountant">Accountant (Payment Handling)</option>
+            </select>
           </div>
 
           <div>

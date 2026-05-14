@@ -74,7 +74,7 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
       newErrors.phone = "Phone number must be exactly 10 digits";
     }
     if (formData.password && formData.password.length < 6) newErrors.password = "Password must be at least 6 characters";
-    if (!formData.shift) newErrors.shift = "Shift is required";
+    // Shift is now optional
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -204,13 +204,16 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
           </select>
 
           <label className="text-sm">Designation</label>
-          <input
-            type="text"
+          <select
             value={formData.designation}
             onChange={(e) => handleChange('designation', e.target.value)}
-            placeholder="e.g., Librarian"
             className="w-full bg-gray-100 border border-gray-300 rounded-lg p-2 mb-3"
-          />
+          >
+            <option value="Staff">General Staff</option>
+            <option value="Cataloguer">Cataloguer (Book Management)</option>
+            <option value="Circulation Officer">Circulation Officer (Member & Issues)</option>
+            <option value="Accountant">Accountant (Payment Handling)</option>
+          </select>
 
           <label className="text-sm">ID Proof Type</label>
           <select
@@ -243,7 +246,7 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
             className="w-full bg-gray-100 border border-gray-300 rounded-lg p-2 mb-3"
           />
 
-          <label className="text-sm">Shift *</label>
+          <label className="text-sm">Shift</label>
           <select
             ref={shiftRef}
             value={formData.shift}
