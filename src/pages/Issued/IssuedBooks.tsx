@@ -288,6 +288,7 @@ const IssuedBooks: React.FC = () => {
                     <th className="py-3 px-4">Return Date</th>
                     <th className="py-3 px-4">Return Time</th>
                     <th className="py-3 px-4">Condition</th>
+                    {(activeTab === 'damaged' || activeTab === 'lost') && <th className="py-3 px-4">Reason / Remarks</th>}
                     <th className="py-3 px-4">Status</th>
                   </>
                 ) : (
@@ -346,21 +347,27 @@ const IssuedBooks: React.FC = () => {
                         <td className="py-3 px-4">{formatDate(issue.returnDate)}</td>
                         <td className="py-3 px-4">{formatTime(issue.returnDate)}</td>
                         <td className="py-3 px-4">
-                          <span className={`px-2 py-1 text-xs rounded-md ${
-                            issue.condition === 'Lost' ? 'bg-red-100 text-red-700' :
-                            issue.condition === 'Damaged' ? 'bg-orange-100 text-orange-700' :
-                            'bg-green-100 text-green-700'
+                          <span className={`px-2 py-1 text-xs rounded-md font-medium ${
+                            issue.condition === 'Lost' ? 'bg-red-100 text-red-700 border border-red-200' :
+                            issue.condition === 'Damaged' ? 'bg-orange-100 text-orange-700 border border-orange-200' :
+                            'bg-green-100 text-green-700 border border-green-200'
                           }`}>
                             {issue.condition || 'Good'}
                           </span>
-                          {issue.remarks && (
-                            <div className="text-[10px] text-gray-400 mt-1 italic truncate max-w-[100px]" title={issue.remarks}>
-                              {issue.remarks}
-                            </div>
-                          )}
                         </td>
+                        {(activeTab === 'damaged' || activeTab === 'lost') && (
+                          <td className="py-3 px-4 max-w-[200px]">
+                            {issue.remarks ? (
+                              <div className="text-xs text-gray-600 bg-gray-50 p-2 rounded border border-gray-100 break-words line-clamp-2" title={issue.remarks}>
+                                {issue.remarks}
+                              </div>
+                            ) : (
+                              <span className="text-gray-400 italic text-xs">No reason provided</span>
+                            )}
+                          </td>
+                        )}
                         <td className="py-3 px-4">
-                          <span className="px-2 py-1 text-xs rounded-md bg-gray-200 text-gray-700">
+                          <span className="px-2 py-1 text-xs rounded-md bg-gray-100 text-gray-600 border border-gray-200">
                             {status.text}
                           </span>
                         </td>
@@ -476,6 +483,26 @@ const IssuedBooks: React.FC = () => {
                           <span className="text-red-600 font-bold">₹{issue.fine}</span>
                         ) : "-"}
                       </div>
+                      {(activeTab === 'returned' || activeTab === 'damaged' || activeTab === 'lost') && (
+                        <div className="col-span-2">
+                          <span className="text-gray-400">Condition & Reason:</span>
+                          <br />
+                          <div className="flex flex-col gap-1 mt-1">
+                            <span className={`inline-block px-2 py-0.5 text-[10px] rounded font-bold w-fit ${
+                              issue.condition === 'Lost' ? 'bg-red-100 text-red-700' :
+                              issue.condition === 'Damaged' ? 'bg-orange-100 text-orange-700' :
+                              'bg-green-100 text-green-700'
+                            }`}>
+                              {issue.condition || 'Good'}
+                            </span>
+                            {issue.remarks && (
+                              <p className="text-[11px] text-gray-500 italic bg-gray-50 p-1.5 rounded border border-gray-100">
+                                {issue.remarks}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     <div className="mt-4 flex items-center justify-between">
