@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { FONTS } from "../../uiconstants/constants";
 import type { AppDispatch, RootState } from "../../store/store";
 import { fetchBooks, fetchMembers, issueBook } from "../../store/slices/dashboardSlice";
+import { fetchBookCopies } from "../../store/slices/booksSlice";
 import { fetchAllIssues } from "../../store/slices/issuedBooksSlice";
 import toast from "react-hot-toast";
 
@@ -109,7 +110,19 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose, currentPage = 1, limit =
         toast.error("Reference books can only be read inside library");
         return;
       }
-      setSelectedBooks([...selectedBooks, book]);
+      
+      // Fetch copies for this book
+      dispatch(fetchBookCopies(book._id)).then((action: any) => {
+        const copies = action.payload || [];
+        const availableCopy = copies.find((c: any) => c.status === "available");
+        
+        setSelectedBooks([...selectedBooks, { 
+          ...book, 
+          copies: copies,
+          selectedCopy: availableCopy ? availableCopy.copyNumber : null 
+        }]);
+      });
+      
       setSearchBook("");
     }
   };
@@ -131,9 +144,15 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose, currentPage = 1, limit =
 
     try {
       // Loop through all selected books and issue them
-      for (const book of selectedBooks) {
+      for (const item of selectedBooks) {
+        if (!item.selectedCopy) {
+          toast.error(`Please select an available copy for ${item.title}`);
+          return;
+        }
+
         const payload: any = {
-          bookId: book._id,
+          bookId: item._id,
+          copyNumber: item.selectedCopy,
           memberId: selectedMemberId,
           issueType: issueType === "home" ? "Taking Home" : "Reading Inside Library",
         };
@@ -298,25 +317,48 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose, currentPage = 1, limit =
 
               {/* Basket View */}
               <div className="space-y-3">
-                {selectedBooks.map((book) => (
-                  <div key={book._id} className="flex items-center justify-between bg-white border border-gray-100 p-3 rounded-xl shadow-sm hover:border-indigo-200 group transition-all animate-in zoom-in-95 duration-200">
-                    <div className="flex items-center gap-3 overflow-hidden">
-                      <div className="w-8 h-10 bg-gray-50 rounded flex items-center justify-center shrink-0">
-                        <svg className="w-4 h-4 text-gray-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21l-8-18h16l-8 18z" /></svg>
+                {selectedBooks.map((item, index) => (
+                  <div key={`${item._id}-${index}`} className="flex flex-col bg-white border border-gray-100 p-3 rounded-xl shadow-sm hover:border-indigo-200 group transition-all animate-in zoom-in-95 duration-200">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3 overflow-hidden">
+                        <div className="w-8 h-10 bg-gray-50 rounded flex items-center justify-center shrink-0">
+                          <svg className="w-4 h-4 text-gray-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21l-8-18h16l-8 18z" /></svg>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-bold text-sm text-gray-900 truncate">{item.title}</p>
+                          <p className="text-[10px] text-gray-400 font-medium uppercase">{item.author}</p>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className="font-bold text-sm text-gray-900 truncate">{book.title}</p>
-                        <p className="text-[10px] text-gray-400 font-medium uppercase">{book.author}</p>
-                      </div>
+                      <button
+                        onClick={() => handleRemoveBook(item._id)}
+                        className="p-1.5 rounded-full text-gray-300 hover:text-red-500 hover:bg-red-50 transition-all opacity-0 group-hover:opacity-100"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                          <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                        </svg>
+                      </button>
                     </div>
-                    <button
-                      onClick={() => handleRemoveBook(book._id)}
-                      className="p-1.5 rounded-full text-gray-300 hover:text-red-500 hover:bg-red-50 transition-all opacity-0 group-hover:opacity-100"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                      </svg>
-                    </button>
+                    
+                    {/* Copy Selection */}
+                    <div className="mt-3 pt-3 border-t border-gray-50">
+                      <label className="text-[9px] font-bold text-gray-400 uppercase tracking-widest block mb-1">Select Copy (Accession No.)</label>
+                      <select
+                        className="w-full bg-gray-50 border border-gray-100 rounded-lg px-2 py-1.5 text-xs text-gray-700 outline-none focus:border-indigo-300"
+                        value={item.selectedCopy || ""}
+                        onChange={(e) => {
+                          const updated = [...selectedBooks];
+                          updated[index] = { ...updated[index], selectedCopy: e.target.value };
+                          setSelectedBooks(updated);
+                        }}
+                      >
+                        <option value="">Choose a copy</option>
+                        {(item.copies || []).map((copy: any) => (
+                          <option key={copy.copyNumber} value={copy.copyNumber} disabled={copy.status !== 'available'}>
+                            {copy.copyNumber} — {copy.status === 'available' ? `Available (${copy.condition || 'Good'})` : `Occupied (${copy.status})`}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                 ))}
 
