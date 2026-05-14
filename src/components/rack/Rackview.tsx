@@ -15,6 +15,8 @@ type RackViewsProps = {
 const RackViews: React.FC<RackViewsProps> = ({ book, status, onClose }) => {
     const bookData = book || {};
 
+    console.log("open books on rack :", bookData);
+
     return (
         <div
             className="fixed inset-0 bg-black/40 flex items-center justify-center z-50  overflow-y-auto scrollbar-hide"
@@ -113,6 +115,16 @@ const RackViews: React.FC<RackViewsProps> = ({ book, status, onClose }) => {
                             </div>
                             <span className="font-semibold">
                                 {bookData.issued || 0} issued
+                            </span>
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                            <div className="flex items-center gap-2">
+                                <img src={dateIcon} className="w-4 h-4" />
+                                <span className="text-gray-500">Damaged Book Count</span>
+                            </div>
+                            <span className="font-semibold">
+                                {bookData.damagedQuantity || 0} Damage{bookData.damagedQuantity > 1 ? "d" : " "}
                             </span>
                         </div>
 

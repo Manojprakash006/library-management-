@@ -17,6 +17,7 @@ interface Rack {
   location?: string;
   totalBooks: number;
   totalQuantity: number;
+  damagedQuantity: number;
   capacity: number;
   shelves?: Record<string, ShelfInfo>;
   available?: number;
