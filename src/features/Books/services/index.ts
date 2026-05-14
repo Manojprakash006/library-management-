@@ -22,6 +22,16 @@ export const getBookById = async (id: string) => {
   }
 };
 
+export const getBookCopies = async (id: string) => {
+  try {
+    const response = await api.admin.books.getCopies(id);
+    return response.data?.data || response.data;
+  } catch (error) {
+    console.error('Error fetching copies:', error);
+    throw error;
+  }
+};
+
 export const searchBooks = async (query: string, params?: any) => {
   try {
     const response = await api.admin.books.search(query, params);

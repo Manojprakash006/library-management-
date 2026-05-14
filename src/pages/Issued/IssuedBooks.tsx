@@ -275,13 +275,14 @@ const IssuedBooks: React.FC = () => {
             <thead className="bg-[#F9FAFB] text-gray-600 uppercase text-xs">
               <tr className="text-gray-500 text-left">
                 <th className="py-3 px-4">Book Title</th>
+                <th className="py-3 px-4">Copy ID</th>
                 <th className="py-3 px-4">Member Name</th>
                 <th className="py-3 px-4">Issue Date</th>
                 <th className="py-3 px-4">Issue Time</th>
                 <th className="py-3 px-4">Due Date</th>
                 <th className="py-3 px-4">Type</th>
                 <th className="py-3 px-4">Overdue Fine</th>
-                <th className="py-3 px-4">Condition Fine</th>
+                {activeTab !== 'active' && <th className="py-3 px-4">Condition Fine</th>}
                 {activeTab !== 'active' ? (
                   <>
                     <th className="py-3 px-4">Return Date</th>
@@ -308,6 +309,11 @@ const IssuedBooks: React.FC = () => {
                     <td className="py-3 px-4 font-medium" style={{ ...FONTS.Boldtext }}>
                       {bookTitle}
                     </td>
+                    <td className="py-3 px-4">
+                      <span className="bg-indigo-50 text-indigo-700 px-2 py-1 rounded-md text-xs font-bold whitespace-nowrap">
+                        {issue.copyNumber || 'N/A'}
+                      </span>
+                    </td>
                     <td className="py-3 px-4">{memberName}</td>
                     <td className="py-3 px-4">{formatDate(issue.issueDate)}</td>
                     <td className="py-3 px-4">{formatTime(issue.issueDate)}</td>
@@ -326,13 +332,15 @@ const IssuedBooks: React.FC = () => {
                         <span className="text-gray-400">-</span>
                       )}
                     </td>
-                    <td className="py-3 px-4">
-                      {(issue.conditionFine || 0) > 0 ? (
-                        <span className="text-orange-600 font-semibold">₹{issue.conditionFine}</span>
-                      ) : (
-                        <span className="text-gray-400">-</span>
-                      )}
-                    </td>
+                    {activeTab !== 'active' && (
+                      <td className="py-3 px-4">
+                        {(issue.conditionFine || 0) > 0 ? (
+                          <span className="text-orange-600 font-semibold">₹{issue.conditionFine}</span>
+                        ) : (
+                          <span className="text-gray-400">-</span>
+                        )}
+                      </td>
+                    )}
                     {activeTab !== 'active' ? (
                       <>
                         <td className="py-3 px-4">{formatDate(issue.returnDate)}</td>

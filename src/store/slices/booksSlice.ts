@@ -8,6 +8,7 @@ import {
   editBook,
   removeBook,
   fetchCategories,
+  fetchBookCopies,
 } from '../../features/Books/thunks';
 
 import type { Book } from '../../types/Types';
@@ -23,6 +24,7 @@ interface BooksState {
   limit: number;
   totalPages: number;
   categories: string[];
+  selectedBookCopies: any[];
 }
 
 const initialState: BooksState = {
@@ -36,6 +38,7 @@ const initialState: BooksState = {
   limit: 10,
   totalPages: 0,
   categories: [],
+  selectedBookCopies: [],
 };
 
 const booksSlice = createSlice({
@@ -178,6 +181,18 @@ const booksSlice = createSlice({
       // Fetch Categories
       .addCase(fetchCategories.fulfilled, (state, action) => {
         state.categories = action.payload || [];
+      })
+      // Fetch Book Copies
+      .addCase(fetchBookCopies.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(fetchBookCopies.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.selectedBookCopies = action.payload || [];
+      })
+      .addCase(fetchBookCopies.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
       });
   },
 });
@@ -191,6 +206,7 @@ export {
   editBook,
   removeBook,
   fetchCategories,
+  fetchBookCopies,
 } from '../../features/Books/thunks';
 
 export const { clearBooksError, clearSelectedBook, setSearchQuery, setPagination } = booksSlice.actions;
