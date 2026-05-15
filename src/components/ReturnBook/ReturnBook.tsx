@@ -8,22 +8,26 @@ import toast from "react-hot-toast";
 
 type ReturnBookProps = {
   onClose: () => void;
+  currentPage?: number;
+  limit?: number;
+  status?: string;
 };
 
-const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
+const ReturnBook: React.FC<ReturnBookProps> = ({ onClose, currentPage = 1, limit = 10, status = 'active' }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { issues, isLoading } = useSelector((state: RootState) => state.issuedBooks);
-  // Using dashboard slice for books and members to keep everything in sync
   const { books, members } = useSelector((state: RootState) => state.dashboard);
   const [selectedIssue, setSelectedIssue] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const [condition, setCondition] = useState<string>("Good");
+  const [remarks, setRemarks] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
     dispatch(fetchAllIssues({ limit: 1000, status: 'active' }));
-    dispatch(fetchBooks());
-    dispatch(fetchMembers());
+    dispatch(fetchBooks({ limit: 1000 }));
+    dispatch(fetchMembers({ limit: 1000 }));
   }, [dispatch]);
 
   const handleReturn = async () => {
@@ -36,13 +40,15 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
     }
 
     try {
-      await dispatch(returnBookIssue(selectedIssue)).unwrap();
+      await dispatch(returnBookIssue({ 
+        id: selectedIssue, 
+        data: { condition, remarks } 
+      })).unwrap();
       
-      // CRITICAL: Refresh all related data to prevent stale state issues
       await Promise.all([
-        dispatch(fetchAllIssues({ limit: 1000, status: 'active' })),
-        dispatch(fetchBooks()),
-        dispatch(fetchMembers()),
+        dispatch(fetchAllIssues({ page: currentPage, limit, status })),
+        dispatch(fetchBooks({ limit: 1000 })),
+        dispatch(fetchMembers({ limit: 1000 })),
         dispatch(fetchStatCards())
       ]);
 
@@ -58,7 +64,6 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
     }
   };
 
-  // Filter only active issues (not returned)
   const activeIssues = issues?.filter((issue: any) => !issue.returnDate && issue.status !== "Returned") || [];
 
   const formatDate = (dateString: string) => {
@@ -67,7 +72,6 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
     return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ /g, '-');
   };
 
-  // Create lookup maps for books and members
   const booksMap = React.useMemo(() => {
     const map: Record<string, any> = {};
     books?.forEach((book: any) => { map[book._id] = book; });
@@ -81,19 +85,15 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
   }, [members]);
 
   const getBookTitle = (issue: any) => {
-    // If book is populated object with title
     if (issue.book && typeof issue.book === "object" && issue.book.title) {
       return issue.book.title;
     }
-    // If bookId is populated object with title
     if (issue.bookId && typeof issue.bookId === "object" && issue.bookId.title) {
       return issue.bookId.title;
     }
-    // If book is an ID string, look up in books map
     if (issue.book && typeof issue.book === "string" && booksMap[issue.book]) {
       return booksMap[issue.book].title;
     }
-    // If bookId is an ID string, look up in books map
     if (issue.bookId && typeof issue.bookId === "string" && booksMap[issue.bookId]) {
       return booksMap[issue.bookId].title;
     }
@@ -101,19 +101,15 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
   };
 
   const getMemberName = (issue: any) => {
-    // If member is populated object with name
     if (issue.member && typeof issue.member === "object" && issue.member.name) {
       return issue.member.name;
     }
-    // If memberId is populated object with name
     if (issue.memberId && typeof issue.memberId === "object" && issue.memberId.name) {
       return issue.memberId.name;
     }
-    // If member is an ID string, look up in members map
     if (issue.member && typeof issue.member === "string" && membersMap[issue.member]) {
       return membersMap[issue.member].name;
     }
-    // If memberId is an ID string, look up in members map
     if (issue.memberId && typeof issue.memberId === "string" && membersMap[issue.memberId]) {
       return membersMap[issue.memberId].name;
     }
@@ -177,7 +173,7 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
           ) : filteredIssues.length === 0 ? (
             <p className="text-sm text-gray-500 bg-gray-50 p-4 rounded-lg">No matching books found for "{searchTerm}".</p>
           ) : (
-            <div className="w-full bg-white border border-gray-200 rounded-lg max-h-48 overflow-y-auto">
+            <div className="w-full bg-white border border-gray-200 rounded-lg max-h-48 overflow-y-auto custom-scrollbar">
               {filteredIssues.map((issue: any) => (
                 <div
                   key={issue._id}
@@ -199,24 +195,58 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose }) => {
         </div>
 
         {selectedIssue && (
-          <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-            {(() => {
-              const selectedIssueData = activeIssues.find((i: any) => i._id === selectedIssue);
-              if (!selectedIssueData) return null;
-              return (
-                <>
-                  <p className="text-sm text-green-800">
-                    <span className="font-medium">Book:</span> {getBookTitle(selectedIssueData)}
-                  </p>
-                  <p className="text-sm text-green-800">
-                    <span className="font-medium">Member:</span> {getMemberName(selectedIssueData)}
-                  </p>
-                  <p className="text-sm text-green-800">
-                    <span className="font-medium">Issue Type:</span> {selectedIssueData?.issueType}
-                  </p>
-                </>
-              );
-            })()}
+          <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="block text-sm font-medium text-gray-700">Book Condition</label>
+                <select
+                  className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/5"
+                  value={condition}
+                  onChange={(e) => setCondition(e.target.value)}
+                >
+                  <option value="Good">Good (Normal Return)</option>
+                  <option value="Damaged">Damaged (Fine Applies)</option>
+                  <option value="Lost">Lost (Full Price Fine)</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-gray-700">Remarks / Description</label>
+              <textarea
+                placeholder="Add details about damage, loss, or any other notes..."
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 h-20 resize-none focus:outline-none focus:ring-2 focus:ring-black/5"
+                value={remarks}
+                onChange={(e) => setRemarks(e.target.value)}
+              />
+            </div>
+
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+              {(() => {
+                const selectedIssueData = activeIssues.find((i: any) => i._id === selectedIssue);
+                if (!selectedIssueData) return null;
+                return (
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-blue-600 font-medium uppercase tracking-wider">Return Summary</span>
+                      <span className="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-bold uppercase">{condition}</span>
+                    </div>
+                    <p className="text-sm text-blue-800">
+                      <span className="font-medium">Book:</span> {getBookTitle(selectedIssueData)}
+                    </p>
+                    <p className="text-sm text-blue-800">
+                      <span className="font-medium">Member:</span> {getMemberName(selectedIssueData)}
+                    </p>
+                    {condition === 'Lost' && (
+                      <p className="text-xs text-red-600 font-bold mt-1 uppercase italic">* Full book price will be charged as fine</p>
+                    )}
+                    {condition === 'Damaged' && (
+                      <p className="text-xs text-orange-600 font-bold mt-1 uppercase italic">* 50% of book price will be charged as fine</p>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
           </div>
         )}
       </div>

@@ -12,7 +12,6 @@ import arival from "../../assets/araivals.png";
 import RackViews from "../../components/rack/Rackview";
 import type { AppDispatch, RootState } from "../../store/store";
 import { fetchRackByNumber } from "../../store/slices/racksSlice";
-import { fetchBooks } from "../../store/slices/booksSlice";
 import Loader from "../../components/shared/Loader";
 
 interface RackDetailsProps {
@@ -37,7 +36,6 @@ const RackDetails: React.FC<RackDetailsProps> = ({ rack, onClose }) => {
     if (rack?._id || rack?.rackNumber) {
       dispatch(fetchRackByNumber(rack.rackNumber || rack._id));
     }
-    dispatch(fetchBooks());
   }, [dispatch, rack]);
 
   // Use books from rack data directly (from API)
@@ -55,8 +53,8 @@ const RackDetails: React.FC<RackDetailsProps> = ({ rack, onClose }) => {
   const availableBooks = rackBooks.filter((book: any) => book.status === "Available");
   const issuedBooks = rackBooks.filter((book: any) => book.status === "Issued");
   const totalBooks = rackData.totalBooks || rackBooks.length;
-  const capacity = rackData.capacity || 50;
-  const capacityPercent = capacity > 0 ? Math.round((totalBooks / capacity) * 100) : 0;
+  const rackCapacity = rackData.capacity || 50;
+  const capacityPercent = rackCapacity > 0 ? Math.round((totalBooks / rackCapacity) * 100) : 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 ">
@@ -107,7 +105,7 @@ const RackDetails: React.FC<RackDetailsProps> = ({ rack, onClose }) => {
             <img src={arival} className="w-5 h-5 mt-1" />
             <div>
               <p className="text-sm text-gray-500">Capacity</p>
-              <p className="font-semibold">{totalBooks} / {capacity} books</p>
+              <p className="font-semibold">{totalBooks} / {rackCapacity} books</p>
             </div>
           </div>
 

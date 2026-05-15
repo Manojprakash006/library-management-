@@ -43,6 +43,8 @@ interface StatCardsData {
   totalBooks: number;
   availableBooks: number;
   issuedBooks: number;
+  damagedBooks: number;
+  lostBooks: number;
   overdueBooks: number;
   totalMembers: number;
   newArrivals: number;
@@ -130,9 +132,17 @@ const dashboardSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload as string;
       })
-      .addCase(approveBookRequest.pending, (state) => {
+      .addCase(approveBookRequest.pending, (state, action) => {
         state.isLoading = true;
         state.error = null;
+        // Optimistic update
+        if (state.pendingRequests) {
+          const id = action.meta.arg;
+          state.pendingRequests = state.pendingRequests.filter(r => r._id !== id);
+          if (state.statCards) {
+            state.statCards.pendingRequests = Math.max(0, state.statCards.pendingRequests - 1);
+          }
+        }
       })
       .addCase(approveBookRequest.fulfilled, (state) => {
         state.isLoading = false;
@@ -176,9 +186,17 @@ const dashboardSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload as string;
       })
-      .addCase(rejectBookRequest.pending, (state) => {
+      .addCase(rejectBookRequest.pending, (state, action) => {
         state.isLoading = true;
         state.error = null;
+        // Optimistic update
+        if (state.pendingRequests) {
+          const id = action.meta.arg;
+          state.pendingRequests = state.pendingRequests.filter(r => r._id !== id);
+          if (state.statCards) {
+            state.statCards.pendingRequests = Math.max(0, state.statCards.pendingRequests - 1);
+          }
+        }
       })
       .addCase(rejectBookRequest.fulfilled, (state) => {
         state.isLoading = false;

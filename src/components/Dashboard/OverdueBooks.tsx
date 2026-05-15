@@ -1,27 +1,18 @@
-import { useState, useEffect, useRef } from "react";
-import view from "../../assets/login/view.png";
-import overdue from "../../assets/overdue.png";
+import { useState } from "react";
+import { AlertTriangle, Eye } from "lucide-react";
 import { FONTS } from "../../uiconstants/constants";
 import OverdueIssueView from "./QuickAction/Overduedetailpage";
-import { useSelector, useDispatch } from "react-redux";
-import type { RootState, AppDispatch } from "../../store/store";
-import { fetchOverdueBooks } from "../../store/slices/dashboardSlice";
+import { useSelector } from "react-redux";
+import type { RootState } from "../../store/store";
+
 
 const OverdueBooks = () => {
   const [showOverdueIssueView, setOverdueIssueView] = useState(false);
   const [selectedIssue, setSelectedIssue] = useState<any>(null);
-  const dispatch = useDispatch<AppDispatch>();
-  const { overdueBooks } = useSelector((state: RootState) => state.dashboard);
-  const hasFetched = useRef(false);
 
+  const { overdueBooks, isLoading } = useSelector((state: RootState) => state.dashboard);
 
-  useEffect(() => {
-    if (!hasFetched.current) {
-      hasFetched.current = true;
-      dispatch(fetchOverdueBooks());
-    }
-  }, [dispatch]);
-
+  // Data is now fetched by the parent OverView component
   const overdueBooksList = overdueBooks || [];
 
   const handleViewClick = (issue: any) => {
@@ -38,11 +29,35 @@ const OverdueBooks = () => {
     <>
       <div className="rounded-xl border border-red-200 p-4">
         <div className="mb-4 flex items-center gap-2 text-red-600">
-          <img src={overdue} alt="overdue" className="h-5 w-5" />
+          <AlertTriangle className="h-5 w-5" />
           <p style={{ ...FONTS.model.subheader }}>Overdue Books</p>
         </div>
-        <div className="space-y-4 max-h-[400px] overflow-y-auto pr-1">
-          {overdueBooksList.length === 0 && (
+        <div className="space-y-4 h-100 overflow-y-auto pr-1 custom-scrollbar">
+          {(isLoading && overdueBooks === null) && (
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex flex-col gap-3 rounded-lg border border-red-100 bg-red-50/30 p-4 sm:flex-row sm:items-center sm:justify-between animate-pulse">
+                  <div className="space-y-2">
+                    <div className="h-4 w-56 bg-red-100 rounded"></div>
+                    <div className="flex gap-3">
+                      <div className="h-3 w-20 bg-red-50 rounded"></div>
+                      <div className="h-3 w-36 bg-red-50 rounded"></div>
+                    </div>
+                    <div className="flex gap-2 mt-1">
+                      <div className="h-3 w-16 bg-red-50 rounded"></div>
+                      <div className="h-3 w-4 bg-red-50 rounded"></div>
+                      <div className="h-3 w-24 bg-red-50 rounded"></div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="h-7 w-16 bg-red-200 rounded-xl"></div>
+                    <div className="h-9 w-9 bg-red-100 rounded-md"></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {!isLoading && overdueBooks !== null && overdueBooksList.length === 0 && (
             <p className="text-gray-500 text-center py-4">No overdue books found</p>
           )}
           {overdueBooksList.slice(0, 5).map((issue, index) => {
@@ -86,7 +101,7 @@ const OverdueBooks = () => {
                     onClick={() => handleViewClick(issue)}
                     className="rounded-md bg-white p-2 hover:bg-red-50 border-[#0000001A] border"
                   >
-                    <img src={view} alt="view" className="h-5 w-5" />
+                    <Eye className="h-5 w-5 text-red-600" />
                   </button>
                 </div>
               </div>

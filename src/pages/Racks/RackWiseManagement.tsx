@@ -1,11 +1,11 @@
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FONTS } from "../../uiconstants/constants";
-import location from "../../assets/locationblack.png";
+import { MapPin } from "lucide-react";
 import RackDetails from "../../components/rack/Rackdetail";
 import type { AppDispatch, RootState } from "../../store/store";
 import { fetchRacks } from "../../store/slices/racksSlice";
-import Loader from "../../components/shared/Loader";
+import CardSkeleton from "../../components/shared/CardSkeleton";
 import IssueBook from "../../components/IssueBook/IssueBook";
 
 const RackWiseBookManagement = () => {
@@ -16,7 +16,7 @@ const RackWiseBookManagement = () => {
   const [showIssueBook, setShowIssueBook] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const hasFetched = useRef(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   const filteredRacks = racks?.filter((rack: any) => {
     if (!searchTerm) return true;
@@ -27,13 +27,14 @@ const RackWiseBookManagement = () => {
   }) || [];
 
   useEffect(() => {
-    if (!hasFetched.current) {
-      if (!racks || racks.length === 0) {
-        dispatch(fetchRacks());
-      }
-      hasFetched.current = true;
+    const initFetch = async () => {
+      await dispatch(fetchRacks());
+      setHasFetched(true);
+    };
+    if (!hasFetched) {
+      initFetch();
     }
-  }, [dispatch, racks?.length]);
+  }, [dispatch, hasFetched]);
 
   return (
     <div className="p-6 bg-white">
@@ -59,8 +60,8 @@ const RackWiseBookManagement = () => {
         </div>
       </div>
 
-      {isLoading && (
-        <Loader text="Loading racks..." className="min-h-[200px]" />
+      {(isLoading && racks.length === 0) && (
+        <CardSkeleton count={3} />
       )}
 
       {error && (
@@ -69,7 +70,7 @@ const RackWiseBookManagement = () => {
         </div>
       )}
 
-      {!isLoading && !error && (
+      {!error && (racks.length > 0 || !isLoading) && (
         <div className="grid grid-cols-1 md:grid-cols-3 py-5 gap-6">
           {filteredRacks.map((rack: any, index: number) => (
             <div
@@ -82,7 +83,7 @@ const RackWiseBookManagement = () => {
             >
               <div className="flex justify-between items-center bg-blue-50 p-3 rounded-lg mb-4">
                 <div className="flex items-center gap-2">
-                  <img src={location} alt="location" className="w-5 h-5" />
+                  <MapPin className="w-5 h-5 text-blue-600" />
                   <div>
                     <p className="font-semibold">{rack.rackNumber || rack.rack || `Rack ${index + 1}`}</p>
                     <p className="text-sm text-gray-500">{rack.location || 'Main Hall'}</p>
@@ -137,7 +138,7 @@ const RackWiseBookManagement = () => {
               </div>
             </div>
           ))}
-          {filteredRacks.length === 0 && (
+          {!isLoading && hasFetched && filteredRacks.length === 0 && (
             <div className="col-span-3 text-center py-8">
               <p className="text-gray-500">No racks found matching your search</p>
             </div>

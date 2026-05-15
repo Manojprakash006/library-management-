@@ -4,12 +4,21 @@ import {
   fetchRackByNumber,
 } from '../../features/Racks/thunks';
 
+interface ShelfInfo {
+  shelfNumber: string;
+  totalBooks: number;
+  totalQuantity: number;
+  capacity: number;
+}
+
 interface Rack {
   _id: string;
-  rackNumber?: string;
+  rackNumber: string;
   location?: string;
-  capacity?: number;
-  books?: number;
+  totalBooks: number;
+  totalQuantity: number;
+  capacity: number;
+  shelves?: Record<string, ShelfInfo>;
   available?: number;
   issued?: number;
   recentBooks?: string[];
@@ -51,7 +60,7 @@ const racksSlice = createSlice({
       })
       .addCase(fetchRacks.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.racks = action.payload;
+        state.racks = action.payload.data || action.payload || [];
       })
       .addCase(fetchRacks.rejected, (state, action) => {
         state.isLoading = false;
@@ -64,7 +73,7 @@ const racksSlice = createSlice({
       })
       .addCase(fetchRackByNumber.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.selectedRack = action.payload;
+        state.selectedRack = action.payload.data || action.payload;
       })
       .addCase(fetchRackByNumber.rejected, (state, action) => {
         state.isLoading = false;

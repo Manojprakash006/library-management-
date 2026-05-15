@@ -1,21 +1,20 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
-import { fetchMembers, removeMember, setPagination } from "../../store/slices/membersSlice";
+import { fetchMembers, removeMember } from "../../store/slices/membersSlice";
 import ViewMemberModal from "../../components/members/ViewMember";
 import type { Member } from "../../types/Types";
-// import { useState } from "react";
-// import ViewMemberModal, { type Member } from "../../components/members/ViewMember";
-import view from "../../assets/view.png"; 
-import edit from "../../assets/edit.png";
-import deletei from "../../assets/delete.png";    
+import { Eye, Edit2, Trash2 } from "lucide-react";
 import AddNewMemberModal from "../../components/Dashboard/QuickAction/AddNewMember";
 import EditMember from "../../components/members/EditMember";
 import DeleteMemberModal from "../../components/members/DeleteMember";
 import toast from "react-hot-toast";
-import Loader from "../../components/shared/Loader";
+
+import TableSkeleton from "../../components/shared/TableSkeleton";
 import IssueBook from "../../components/IssueBook/IssueBook";
+
 import Pagination from "../../components/shared/Pagination";
+import { socketService } from "../../services/socketService";
 
 const Members = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -28,18 +27,30 @@ const Members = () => {
   const [deleteModal, setDeleteModal] = useState<Member | null>(null);
   const [showIssueBook, setShowIssueBook] = useState(false);
 
-  const lastFetchRef = useRef<{page:number, limit:number}>({page: 0, limit: 0});
+
+
+  // Debounced search effect
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      dispatch(fetchMembers({ page: 1, limit, search }));
+    }, 500);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [dispatch, search, limit]);
 
   useEffect(() => {
-    const lastFetch = lastFetchRef.current;
-    if (lastFetch.page !== page || lastFetch.limit !== limit) {
-      dispatch(fetchMembers({ page, limit }));
-      lastFetchRef.current = { page, limit };
-    }
-  }, [dispatch, page, limit]);
+    const refreshData = () => {
+      dispatch(fetchMembers({ page, limit, search }));
+    };
+
+    socketService.on("MEMBERS_UPDATED", refreshData);
+    return () => {
+      socketService.off("MEMBERS_UPDATED", refreshData);
+    };
+  }, [dispatch, page, limit, search]);
 
   const handlePageChange = (newPage: number) => {
-    dispatch(setPagination({ page: newPage, limit }));
+    dispatch(fetchMembers({ page: newPage, limit, search }));
   };
 
   const handleDeleteMember = async (member: Member) => {
@@ -52,11 +63,19 @@ const Members = () => {
     }
   };
 
-  const filtered = members.filter(
-    (m) =>
-      m.name?.toLowerCase().includes(search.toLowerCase()) ||
-      m.email?.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredMembers = members.filter((member) => {
+    const query = search.trim().toLowerCase();
+
+    if (!query) return true;
+
+    return (
+      member.name?.toLowerCase().includes(query) ||
+      member.email?.toLowerCase().includes(query) ||
+      member.memberId?.toLowerCase().includes(query) ||
+      member.phone?.toLowerCase().includes(query)
+    );
+  });
+  console.log(filteredMembers)
 
   return (
     <div className="p-8">
@@ -89,26 +108,28 @@ const Members = () => {
         )}
       </div>
 
-      {isLoading ? (
-        <Loader text="Loading members..." />
-      ) : (
-        <div className="bg-white rounded-xl overflow-x-auto border border-gray-100">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 text-gray-500 uppercase text-xs">
-              <tr>
-                <th className="px-6 py-4 text-left">Member ID</th>
-                <th className="px-6 py-4 text-left">Name</th>
-                <th className="px-6 py-4 text-left">Email</th>
-                <th className="px-6 py-4 text-left">Phone</th>
-                <th className="px-6 py-4 text-left">Active Issues</th>
-                <th className="px-6 py-4 text-left">Joined</th>
-                <th className="px-6 py-4 text-left">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {filtered.map((member) => {
-                const activeCount = member.currentlyBorrowed ?? member.booksHeld ?? 0;
-                const joinedDate = member.membershipDate || member.createdAt;
+      <div className="bg-white rounded-xl overflow-x-auto border border-gray-100">
+        <table className="min-w-full text-sm">
+          <thead className="bg-gray-50 text-gray-500 uppercase text-xs">
+            <tr>
+              <th className="px-6 py-4 text-left">Member ID</th>
+              <th className="px-6 py-4 text-left">Name</th>
+              <th className="px-6 py-4 text-left">Email</th>
+              <th className="px-6 py-4 text-left">Phone</th>
+              <th className="px-6 py-4 text-left">Active Issues</th>
+              <th className="px-6 py-4 text-left">Joined</th>
+              <th className="px-6 py-4 text-left">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200">
+            {(isLoading && filteredMembers.length === 0) ? (
+              <TableSkeleton rows={8} columns={7} />
+            ) : (
+              <>
+                {filteredMembers.map((member) => {
+
+                const activeCount = member.booksHeld ?? member.currentlyBorrowed ?? 0;
+                const joinedDate = member.joined || member.memberSince || member.createdAt;
 
                 return (   
                   <tr key={member._id}>
@@ -131,41 +152,46 @@ const Members = () => {
                     <td className="px-6 py-4 text-gray-500">
                       {joinedDate ? new Date(joinedDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="flex gap-2">
-                        <button
-                          className="p-2 rounded-lg border border-[#0000001A] hover:bg-gray-50"
-                          onClick={() => setViewMember(member)}
-                          title="View member"
-                        >
-                          <img src={view} alt="" className="h-4 w-4" />
-                        </button>
-                        <button
-                          className="p-2 border border-[#0000001A] rounded-lg hover:bg-gray-50"
-                          onClick={() => setEditMember(member)}
-                        >
-                          <img src={edit} alt="" className="h-4 w-4" />
-                        </button>
-                        <button
-                          className="p-2 border border-[#0000001A] rounded-lg hover:bg-gray-50"
-                          onClick={() => setDeleteModal(member)}
-                        >
-                          <img src={deletei} alt="" className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </td>
+                      <td className="px-6 py-4">
+                        <div className="flex gap-2">
+                          <button
+                            className="p-2 rounded-lg border border-[#0000001A] hover:bg-gray-50 text-gray-600"
+                            onClick={() => setViewMember(member)}
+                            title="View member"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </button>
+                          <button
+                            className="p-2 border border-[#0000001A] rounded-lg hover:bg-gray-50 text-gray-600"
+                            onClick={() => setEditMember(member)}
+                            title="Edit member"
+                          >
+                            <Edit2 className="h-4 w-4" />
+                          </button>
+                          <button
+                            className="p-2 border border-[#0000001A] rounded-lg hover:bg-gray-50 text-red-600"
+                            onClick={() => setDeleteModal(member)}
+                            title="Delete member"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
                   </tr>
                 );
-              })}
-              {filtered.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
-                    No members found
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                })}
+                {!isLoading && filteredMembers.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
+                      No members found
+                    </td>
+                  </tr>
+                )}
+              </>
+            )}
+          </tbody>
+        </table>
+        {!isLoading && (
           <Pagination
             currentPage={page}
             totalPages={totalPages}
@@ -173,8 +199,9 @@ const Members = () => {
             totalEntries={total}
             limit={limit}
           />
-        </div>
-      )}
+        )}
+      </div>
+
       {viewMember && (
         <ViewMemberModal
           member={viewMember}

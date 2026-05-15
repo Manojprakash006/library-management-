@@ -1,52 +1,33 @@
-import { useState, useEffect, useRef, useMemo } from "react";
-
-import { useSelector, useDispatch } from "react-redux";
-import type { RootState, AppDispatch } from "../../store/store";
-import { fetchPendingRequests } from "../../store/slices/dashboardSlice";
-import { fetchBooks } from "../../store/slices/booksSlice";
-import { fetchMembers } from "../../store/slices/membersSlice";
-
+import { useState, useMemo } from "react";
+import { useSelector } from "react-redux";
+import type { RootState } from "../../store/store";
 import pendingIcon from "../../assets/Admin icon.png";
 import bookk from "../../assets/open book.png";
-// import users from "../../assets/users.png";
 import view from "../../assets/login/view.png";
 import accept from "../../assets/accept.png"
 import reject from "../../assets/reject.png"
 import booksIcon from "../../assets/books.png"
-import edit from "../../assets/edit.png"
 import location from "../../assets/location.png"
-import Editmember from "./QuickAction/Editmember";
 import { FONTS } from '../../uiconstants/constants';
 import ViewMemberModal from "../../components/members/ViewMember";
 import Pendingbook from "../request/Pendingbook";
 import ApproveBookRequest from "../../components/Dashboard/QuickAction/Approverequest";
 import DeclineRentalRequest from "./QuickAction/Rejectbook";
 
-
-// const filters = [
-//   { id: 1, label: "By Request", icon: bookk },
-//   { id: 2, label: "By Member", icon: users },
-// ];
-
 export const Pending = () => {
-  const [activeFilter, setActiveFilter] = useState<number>(2);
-  const [selectedMember, setSelectedMember] = useState<any>(null);
+
   const [viewMember, setViewMember] = useState<any | null>(null);
   const [showApproveBookRequest, setApproveBookRequest] = useState<any | null>(null);
   const [selectedApproveRequest, setSelectedApproveRequest] = useState<any>(null);
   const [showDeclineRentalRequest, setDeclineRentalRequest] = useState<any | null>(null);
   const [selectedRejectRequest, setSelectedRejectRequest] = useState<any>(null);
-  const [showEditmember, setEditmember] = useState(false);
   const [showPendingbook, setshowPendingbook] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
 
-  const dispatch = useDispatch<AppDispatch>();
-  const { pendingRequests } = useSelector((state: RootState) => state.dashboard);
-  const { books } = useSelector((state: RootState) => state.books);
-  const { members } = useSelector((state: RootState) => state.members);
-  const hasFetched = useRef(false);
+  const { pendingRequests, isLoading } = useSelector((state: RootState) => state.dashboard);
+  const { books, isLoading: isLoadingBooks } = useSelector((state: RootState) => state.books);
+  const { members, isLoading: isLoadingMembers } = useSelector((state: RootState) => state.members);
 
-  // Create lookup maps
   const booksMap = useMemo(() => {
     const map: Record<string, any> = {};
     books?.forEach((b: any) => { map[b._id] = b; });
@@ -59,7 +40,6 @@ export const Pending = () => {
     return map;
   }, [members]);
 
-  // Safe date formatter
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return 'Unknown';
     try {
@@ -72,25 +52,14 @@ export const Pending = () => {
   };
 
 
-  useEffect(() => {
-    if (!hasFetched.current) {
-      hasFetched.current = true;
-      dispatch(fetchPendingRequests());
-      dispatch(fetchBooks());
-      dispatch(fetchMembers());
-    }
-  }, [dispatch]);
-
   const pendingRequestsList = [...(pendingRequests || [])].sort((a: any, b: any) => {
     const dateA = new Date(a.requestDate || a.createdAt || 0).getTime();
     const dateB = new Date(b.requestDate || b.createdAt || 0).getTime();
     return dateB - dateA;
   });
 
-  // Transform flat list of requests into grouped by member structure
   const groupedByMember = pendingRequestsList.reduce((acc: any, request: any) => {
     const memberId = request?.member?._id || request?.memberId;
-    // Look up member from membersMap
     const memberData = typeof memberId === 'string' ? membersMap[memberId] : null;
     if (!acc[memberId]) {
       acc[memberId] = {
@@ -112,7 +81,6 @@ export const Pending = () => {
       };
     }
     acc[memberId].requests += 1;
-    // Look up book from booksMap
     const bookId = request?.book?._id || request?.bookId;
     const bookData = typeof bookId === 'string' ? booksMap[bookId] : null;
     acc[memberId].books.push({
@@ -141,31 +109,56 @@ export const Pending = () => {
           <img src={pendingIcon} alt="" className="h-5 w-5" />
           <p style={{ ...FONTS.model.subheader }}>Pending Requests ({totalRequests})</p>
         </div>
-        {/* <div className="inline-flex rounded-full bg-gray-100 p-1">
-      {filters.map((filter) => {
-        const isActive = activeFilter === filter.id;
-        return (
-          <button
-            key={filter.id}
-            onClick={() => setActiveFilter(filter.id)}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium transition-all
-              ${
-                isActive
-                  ? "bg-black text-white shadow"
-                  : "text-gray-600 hover:text-gray-900" }`}>
-            <img
-              src={filter.icon}
-              alt=""
-              className={`h-4 w-4 ${
-                isActive ? "invert" : "opacity-70" }`}/>
-            {filter.label}
-          </button>
-        );
-      })}
-    </div> */}
       </div>
-      <div className="flex flex-col gap-4 max-h-[500px] overflow-y-auto pr-1">
-        {groupedUsers.length === 0 && (
+      <div className="flex flex-col gap-4 max-h-125 overflow-y-auto pr-1 custom-scrollbar">
+        {((isLoading || isLoadingBooks || isLoadingMembers) && pendingRequests === null) && (
+          <div className="space-y-6">
+            {[1, 2].map((i) => (
+              <div key={i} className="rounded-lg border border-gray-100 bg-[#FAF5FF]/30 p-4 shadow-sm animate-pulse">
+                <div className="flex gap-3 mb-6">
+                  <div className="h-12 w-12 shrink-0 rounded-full bg-purple-100"></div>
+                  <div className="flex-1 space-y-3">
+                    <div className="flex justify-between items-start">
+                      <div className="h-5 w-40 bg-purple-100 rounded"></div>
+                      <div className="flex gap-2">
+                        <div className="h-5 w-20 bg-purple-50 rounded-md"></div>
+                        <div className="h-5 w-20 bg-purple-50 rounded-md"></div>
+                      </div>
+                    </div>
+                    <div className="flex gap-4">
+                      <div className="h-3 w-32 bg-purple-50 rounded"></div>
+                      <div className="h-3 w-24 bg-purple-50 rounded"></div>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="h-3 w-48 bg-purple-50 rounded"></div>
+                      <div className="h-3 w-56 bg-purple-50 rounded"></div>
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-3 border-t border-purple-100 pt-4">
+                  <div className="h-4 w-32 bg-purple-100 rounded mb-4"></div>
+                  {[1, 2].map(j => (
+                    <div key={j} className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-100">
+                      <div className="flex gap-3 items-center">
+                        <div className="h-8 w-8 bg-gray-100 rounded"></div>
+                        <div className="space-y-2">
+                          <div className="h-3 w-40 bg-gray-200 rounded"></div>
+                          <div className="h-2 w-24 bg-gray-100 rounded"></div>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <div className="h-8 w-8 bg-gray-100 rounded-lg"></div>
+                        <div className="h-8 w-8 bg-gray-100 rounded-lg"></div>
+                        <div className="h-8 w-8 bg-gray-100 rounded-lg"></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {!isLoading && pendingRequests !== null && groupedUsers.length === 0 && (
           <p className="text-gray-500 text-center py-4">No pending requests found</p>
         )}
         {groupedUsers.slice(0, 2).map((user: any, index: number) => {
@@ -236,12 +229,12 @@ export const Pending = () => {
 
                             <div className="flex items-center">
                               <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${book.status === 'Pending' || book.status === 'PENDING'
-                                  ? 'bg-orange-100 text-orange-700'
-                                  : book.status === 'Approved' || book.status === 'APPROVED'
-                                    ? 'bg-green-100 text-green-700'
-                                    : book.status === 'Rejected' || book.status === 'REJECTED'
-                                      ? 'bg-red-100 text-red-700'
-                                      : 'bg-gray-100 text-gray-700'
+                                ? 'bg-orange-100 text-orange-700'
+                                : book.status === 'Approved' || book.status === 'APPROVED'
+                                  ? 'bg-green-100 text-green-700'
+                                  : book.status === 'Rejected' || book.status === 'REJECTED'
+                                    ? 'bg-red-100 text-red-700'
+                                    : 'bg-gray-100 text-gray-700'
                                 }`}>
                                 {book.status || 'Pending'}
                               </span>
@@ -355,12 +348,7 @@ export const Pending = () => {
         })}
       </div>
 
-      {showEditmember && selectedMember && (
-        < Editmember
-          onClose={() => setEditmember(false)}
-          member={selectedMember}
-        />
-      )}
+
       {viewMember && (
         <ViewMemberModal
           member={viewMember}

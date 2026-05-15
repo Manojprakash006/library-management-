@@ -1,7 +1,6 @@
 import NavBar from "../components/shared/NavBar";
 import { FONTS, GRADIENTS } from "../uiconstants/constants";
-import dash from "../assets/Admin icon.png";
-import users from "../assets/users.png";
+import { LayoutDashboard, User } from "lucide-react";
 import { Link, Outlet, useNavigate } from "react-router-dom";
 import Cards from "../components/Cards/Cards";
 import { Bell, LogOut } from "lucide-react";
@@ -9,8 +8,17 @@ import { useSelector, useDispatch } from "react-redux";
 import type { RootState, AppDispatch } from "../store/store";
 import { fetchMemberNotifications } from "../features/Notifications/thunks";
 import { useEffect, useState } from "react";
+import { fetchStatCards } from "../store/slices/dashboardSlice";
 import toast from "react-hot-toast";
 import { useAuth } from "../contexts/AuthContext";
+import { socketService } from "../services/socketService";
+import { addNotification, setUnreadCount } from "../store/slices/notificationsSlice";
+import { fetchBooks, fetchCategories } from "../features/Books/thunks";
+import { fetchRacks } from "../features/Racks/thunks";
+import { fetchAllRequests } from "../features/Requests/thunks";
+import { fetchAllSystemFines } from "../features/Payments/thunks";
+import { fetchAllIssues } from "../features/IssuedBooks/thunks";
+import { registerPushNotifications } from "../services/pushService";
 
 const LogoutButton = () => {
   const navigate = useNavigate();
@@ -66,7 +74,7 @@ const ProfileButton = () => {
       to="/profile"
       className="flex items-center gap-2 bg-white/20 px-3 sm:px-4 py-2 rounded-lg text-white hover:bg-white/30 transition"
     >
-      <img src={users} alt="Profile" className="h-4 w-4 invert brightness-0" />
+      <User className="h-4 w-4" />
       <span className="text-xs sm:text-sm hidden sm:inline">Profile</span>
     </Link>
   );
@@ -96,25 +104,103 @@ const NotificationsButton = () => {
   );
 };
 
+import { fetchLibraryInfo, setLibraryInfo } from "../store/slices/contactSlice";
+import { fetchProfile } from "../features/Profile/thunks";
+
 const MainLayout = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { libraryInfo } = useSelector((state: RootState) => state.contact);
+  const { profile } = useSelector((state: RootState) => state.profile);
+
+  const adminName = profile?.name || profile?.admin?.name || profile?.data?.name || "Admin";
+
+  useEffect(() => {
+    dispatch(fetchLibraryInfo());
+    dispatch(fetchProfile());
+    if ("Notification" in window) {
+      Notification.requestPermission().then(permission => {
+        if (permission === "granted") {
+          registerPushNotifications();
+        }
+      });
+    }
+    socketService.connect();
+
+    socketService.on('newNotification', (notification: any) => {
+      dispatch(addNotification(notification));
+      if (notification.message) {
+        toast.success(notification.message, { id: notification.message });
+      }
+      
+      // Browser Desktop Notification
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(notification.title || "Library Update", {
+          body: notification.message,
+          icon: "/favicon.ico"
+        });
+      }
+    });
+
+    socketService.on('unreadCount', (count) => {
+      dispatch(setUnreadCount(count));
+    });
+
+    socketService.on('BOOKS_UPDATED', () => {
+      dispatch(fetchBooks({ page: 1, limit: 1000 }));
+      dispatch(fetchCategories());
+      dispatch(fetchRacks());
+      dispatch(fetchStatCards());
+    });
+
+    socketService.on('ISSUES_UPDATED', () => {
+      dispatch(fetchAllIssues({ page: 1, limit: 10 }));
+      dispatch(fetchStatCards());
+    });
+
+    socketService.on('REQUESTS_UPDATED', () => {
+      dispatch(fetchAllRequests({ page: 1, limit: 10 }));
+      dispatch(fetchStatCards());
+    });
+
+    socketService.on('MEMBERS_UPDATED', () => {
+      dispatch(fetchStatCards());
+    });
+
+    socketService.on('FINES_UPDATED', () => {
+      dispatch(fetchAllSystemFines({ page: 1, limit: 10 }));
+      dispatch(fetchStatCards());
+    });
+
+    socketService.on('DATA_UPDATED', () => {
+      dispatch(fetchStatCards());
+    });
+
+    socketService.on('library_info_updated', (updatedConfig) => {
+      dispatch(setLibraryInfo(updatedConfig));
+    });
+
+    return () => {
+    };
+  }, [dispatch]);
+
   return (
-    <>
-      <div className="sticky top-0 z-50 bg-white">
-        <div
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+<div className="fixed top-0 left-0 right-0 z-40 bg-white shadow-md"> 
+          <div
           style={{ ...FONTS.header, background: GRADIENTS.primary }}
           className="flex flex-col gap-4 sm:flex-row sm:items-center justify-between px-4 sm:px-8 py-4 sm:py-6 scrollbar-hide"
         >
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="bg-white/20 h-10 w-10 sm:h-14 sm:w-14 rounded-xl flex items-center justify-center shrink-0">
-              <img src={dash} alt="Dashboard" className="h-5 w-5 sm:h-7 sm:w-7" />
+               <LayoutDashboard className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
             </div>
 
             <div>
-              <h1 className="text-white text-lg sm:text-xl font-semibold">
-                Admin Dashboard
+              <h1 className="text-white text-xl sm:text-2xl font-bold">
+                {libraryInfo?.libraryName || "Admin Dashboard"}
               </h1>
-              <p className="text-white/80 text-xs sm:text-sm">
-                Library Management System
+              <p className="text-white/90 text-sm sm:text-base font-semibold mt-1">
+                Welcome, {adminName}
               </p>
             </div>
           </div>
@@ -124,14 +210,15 @@ const MainLayout = () => {
             <LogoutButton />
           </div>
         </div>
+        <NavBar />
       </div>
-
-      <Cards/>
-      <NavBar />
-      <div className="px-2 sm:px-4 md:ml-3 mt-4 overflow-x-hidden">
-        <Outlet />
+      <div className="mt-55 sm:mt-50 md:mt-45 lg:mt-42.5 flex-1 pt-4">
+        <Cards />
+        <div className="px-2 sm:px-4 md:ml-3 mt-4 pb-10">
+          <Outlet />
+        </div>
       </div>
-    </>
+    </div>
   );
 };
 

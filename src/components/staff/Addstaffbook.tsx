@@ -1,5 +1,5 @@
 import { X, Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
 import { addStaff, fetchStaff } from "../../features/Staff/thunks";
@@ -26,21 +26,57 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
     emergencyContact: "",
     role: "staff",
   });
+  const [errors, setErrors] = useState<any>({});
+
+  // Input refs for auto-focus
+  const fullNameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const shiftRef = useRef<HTMLSelectElement>(null);
 
   const handleChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev: any) => {
+        const newErrors = { ...prev };
+        delete newErrors[field];
+        return newErrors;
+      });
+    }
   };
 
   const handleSubmit = async () => {
-    if (!formData.fullName || !formData.email || !formData.phone || !formData.password || !formData.shift) {
-      toast.error("Please fill in required fields: Full Name, Email, Phone, Password, and Shift");
+    const newErrors: any = {};
+    if (!formData.fullName.trim()) newErrors.fullName = "Full Name is required";
+    if (!formData.email.trim()) newErrors.email = "Email is required";
+    if (!formData.phone.trim()) {
+      newErrors.phone = "Phone number is required";
+    } else if (!/^\d{10}$/.test(formData.phone)) {
+      newErrors.phone = "Phone number must be exactly 10 digits";
+    }
+    if (!formData.password) newErrors.password = "Password is required";
+    if (formData.password && formData.password.length < 6) newErrors.password = "Password must be at least 6 characters";
+    if (!formData.shift) newErrors.shift = "Shift is required";
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      toast.error("Please fill in all required fields", { id: "add-staff-val" });
+      
+      // Auto-focus the first error field
+      if (newErrors.fullName) fullNameRef.current?.focus();
+      else if (newErrors.email) emailRef.current?.focus();
+      else if (newErrors.phone) phoneRef.current?.focus();
+      else if (newErrors.password) passwordRef.current?.focus();
+      else if (newErrors.shift) shiftRef.current?.focus();
+      
       return;
     }
 
     setIsSubmitting(true);
     try {
       await dispatch(addStaff(formData)).unwrap();
-      await dispatch(fetchStaff());
+      await dispatch(fetchStaff({}));
       toast.success("Staff added successfully!");
       onClose();
     } catch (error) {
@@ -53,7 +89,8 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-3xl rounded-3xl bg-white p-6 shadow-lg max-h-[90vh] overflow-y-auto scrollbar-hide">
+      <div className="w-full max-w-3xl rounded-3xl bg-white shadow-lg max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="p-6 overflow-y-auto custom-scrollbar">
         <div className="flex items-center justify-between pb-3">
           <div className="flex gap-4">
             <div className="bg-[#4F39F6] w-9 h-9 rounded-xl flex items-center justify-center">
@@ -79,13 +116,13 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               Full Name <span className="text-red-500">*</span>
             </label>
             <input
+              ref={fullNameRef}
               value={formData.fullName}
               onChange={(e) => handleChange("fullName", e.target.value)}
               placeholder="Enter full name"
-              minLength={2}
-              maxLength={100}
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all ${errors.fullName ? 'bg-red-50 border border-red-500' : 'bg-[#F9FAFB]'}`}
             />
+            {errors.fullName && <p className="text-red-500 text-[10px] font-bold mt-1 uppercase">{errors.fullName}</p>}
           </div>
 
           <div>
@@ -93,12 +130,14 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               Email <span className="text-red-500">*</span>
             </label>
             <input
+              ref={emailRef}
               type="email"
               value={formData.email}
               onChange={(e) => handleChange("email", e.target.value)}
               placeholder="staff@example.com"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all ${errors.email ? 'bg-red-50 border border-red-500' : 'bg-[#F9FAFB]'}`}
             />
+            {errors.email && <p className="text-red-500 text-[10px] font-bold mt-1 uppercase">{errors.email}</p>}
           </div>
 
           <div>
@@ -106,14 +145,14 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               Phone <span className="text-red-500">*</span>
             </label>
             <input
+              ref={phoneRef}
               type="tel"
               value={formData.phone}
               onChange={(e) => handleChange("phone", e.target.value)}
               placeholder="1234567890"
-              minLength={10}
-              maxLength={20}
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all ${errors.phone ? 'bg-red-50 border border-red-500' : 'bg-[#F9FAFB]'}`}
             />
+            {errors.phone && <p className="text-red-500 text-[10px] font-bold mt-1 uppercase">{errors.phone}</p>}
           </div>
 
           <div>
@@ -122,14 +161,14 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
             </label>
             <div className="relative mt-1">
               <input
+                ref={passwordRef}
                 type={showPassword ? "text" : "password"}
                 value={formData.password}
                 onChange={(e) => handleChange("password", e.target.value)}
                 placeholder="Minimum 6 characters"
-                minLength={6}
-                maxLength={100}
-                className="w-full rounded-lg bg-[#F9FAFB] px-4 py-3 pr-10 text-sm"
+                className={`w-full rounded-lg px-4 py-3 pr-10 text-sm transition-all ${errors.password ? 'bg-red-50 border border-red-500' : 'bg-[#F9FAFB]'}`}
               />
+              {errors.password && <p className="text-red-500 text-[10px] font-bold mt-1 uppercase">{errors.password}</p>}
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
@@ -191,14 +230,16 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               Shift <span className="text-red-500">*</span>
             </label>
             <select
+              ref={shiftRef}
               value={formData.shift}
               onChange={(e) => handleChange("shift", e.target.value)}
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all ${errors.shift ? 'bg-red-50 border border-red-500' : 'bg-[#F9FAFB]'}`}
             >
               <option value="Morning">Morning</option>
               <option value="Afternoon">Afternoon</option>
               <option value="Evening">Evening</option>
             </select>
+            {errors.shift && <p className="text-red-500 text-[10px] font-bold mt-1 uppercase">{errors.shift}</p>}
           </div>
 
           <div>
@@ -248,6 +289,7 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
 
         </div>
 
+        </div>
       </div>
     </div>
   );

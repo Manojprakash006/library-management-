@@ -71,3 +71,13 @@ export const deleteBook = async (id: string) => {
     throw error;
   }
 };
+
+export const getAllCategories = async () => {
+  try {
+    const response = await api.admin.books.getCategories();
+    return response.data?.data || response.data;
+  } catch (error) {
+    console.error('Error fetching categories:', error);
+    throw error;
+  }
+};

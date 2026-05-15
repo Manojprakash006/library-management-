@@ -1,9 +1,9 @@
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import bookIcon from "../../../assets/booksss.png";
 import reject from "../../../assets/reject.png"
 import type { AppDispatch, RootState } from "../../../store/store";
-import { rejectBookRequest, fetchAllRequests } from "../../../store/slices/requestsSlice";
+import { rejectBookRequest, fetchPendingRequestsCount } from "../../../store/slices/requestsSlice";
 import toast from "react-hot-toast";
 
 type Props = {
@@ -21,38 +21,40 @@ type Props = {
 const DeclineRentalRequest: React.FC<Props> = ({ onClose, request = {} }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { isLoading } = useSelector((state: RootState) => state.requests);
-  const [selectedReason, setSelectedReason] = useState("");
 
-  // Get books from Redux for lookup
+
   const { books } = useSelector((state: RootState) => state.books);
 
-  // Create lookup map
   const booksMap = useMemo(() => {
     const map: Record<string, any> = {};
     books?.forEach((b: any) => { map[b._id] = b; });
     return map;
   }, [books]);
 
-  // Get book data - check both populated object and ID lookup
   const getBookData = () => {
-    if (request?.book?.title) return request.book;
+    if (request?.book && typeof request.book === 'object' && request.book.title) {
+      return request.book;
+    }
+
     const bookIdObj = request?.bookId;
-    if (typeof bookIdObj === "object" && bookIdObj?.title) return bookIdObj;
-    const bookIdStr = typeof request?.book === "string" ? request.book : typeof bookIdObj === "string" ? bookIdObj : undefined;
-    return bookIdStr ? booksMap[bookIdStr] : null;
+    if (bookIdObj && typeof bookIdObj === 'object' && bookIdObj.title) {
+      return bookIdObj;
+    }
+
+    const id = (typeof request?.book === 'string' ? request.book : null) ||
+               (typeof request?.bookId === 'string' ? request.bookId : null);
+
+    if (id) {
+      return booksMap[id] || null;
+    }
+
+    return null;
   };
 
   const book = getBookData() || {};
   const requestId = request?._id || '';
 
-  const reasons = [
-    "Book is currently checked out",
-    "Book is under maintenance",
-    "Book is reserved by another customer",
-    "Insufficient stock available",
-    "Rental period exceeds policy limits",
-    "Other reason",
-  ];
+
 
   const handleReject = async () => {
     if (!requestId) {
@@ -63,8 +65,7 @@ const DeclineRentalRequest: React.FC<Props> = ({ onClose, request = {} }) => {
     try {
       await dispatch(rejectBookRequest(requestId)).unwrap();
       toast.success("Request rejected successfully!");
-      // Refresh requests list from API
-      dispatch(fetchAllRequests());
+      dispatch(fetchPendingRequestsCount());
       onClose();
     } catch (error) {
       console.error("Failed to reject request:", error);
@@ -94,37 +95,39 @@ const DeclineRentalRequest: React.FC<Props> = ({ onClose, request = {} }) => {
               <p className="text-sm text-gray-500">{book?.author || 'Unknown Author'}</p>
             </div>
           </div>
-          <div>
-            <p className="font-medium mb-2">Reason for Decline</p>
+          <div className="space-y-3">
 
-            <div className="space-y-2">
-              {reasons.map((reason, index) => (
-                <button
-                  key={index}
-                  onClick={() => setSelectedReason(reason)}
-                  className={`w-full text-left px-3 py-2 border rounded-lg text-sm 
-                  ${selectedReason === reason
-                      ? "border-red-200 bg-red-50"
-                      : "border-gray-200 hover:bg-gray-50"}`}>
-                  {reason}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <p className="font-medium mb-1">
-              Next available date (if applicable)
-            </p>
+            <div className="rounded-xl border border-red-100 bg-red-50 p-4">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-red-500"></div>
 
-            <div className="relative">
-              <input
-                type="date"
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 pr-10 text-sm outline-none" />
+                <p className="font-semibold text-red-700">
+                  Request Action
+                </p>
+              </div>
+
+              <p className="text-sm text-gray-700 mt-2 leading-6">
+                You are about to decline this Book request. This action will update
+                the request status and remove it from the active approval queue.
+              </p>
             </div>
 
-            <p className="  mt-1">
-              Leave empty if no future availability is planned
-            </p>
+            <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-gray-700">
+                  Current Request State
+                </p>
+
+                <span className="px-2 py-1 rounded-full bg-orange-100 text-orange-600 text-xs">
+                  Pending Request
+                </span>
+              </div>
+
+              <p className="text-sm text-gray-500 mt-2">
+                Please confirm before proceeding with the rejection process.
+              </p>
+            </div>
+
           </div>
           <div className="flex justify-between gap-3 pt-3">
             <button

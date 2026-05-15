@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
@@ -26,28 +26,73 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
     role: staff.role || "staff",
     password: "",
   });
+  const [errors, setErrors] = useState<any>({});
+
+  const fullNameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const shiftRef = useRef<HTMLSelectElement>(null);
 
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev: any) => {
+        const newErrors = { ...prev };
+        delete newErrors[field];
+        return newErrors;
+      });
+    }
   };
 
   const handleSubmit = async () => {
+    const newErrors: any = {};
+    if (!formData.fullName.trim()) newErrors.fullName = "Full Name is required";
+    if (!formData.email.trim()) newErrors.email = "Email is required";
+    if (!formData.phone.trim()) {
+      newErrors.phone = "Phone number is required";
+    } else if (!/^\d{10}$/.test(formData.phone)) {
+      newErrors.phone = "Phone number must be exactly 10 digits";
+    }
+    if (formData.password && formData.password.length < 6) newErrors.password = "Password must be at least 6 characters";
+    if (!formData.shift) newErrors.shift = "Shift is required";
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      toast.error("Please fill in all required fields", { id: "edit-staff-val" });
+      
+      if (newErrors.fullName) fullNameRef.current?.focus();
+      else if (newErrors.email) emailRef.current?.focus();
+      else if (newErrors.phone) phoneRef.current?.focus();
+      else if (newErrors.password) passwordRef.current?.focus();
+      else if (newErrors.shift) shiftRef.current?.focus();
+      
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      await dispatch(editStaff({ id: staff._id, data: formData })).unwrap();
-      await dispatch(fetchStaff());
+      // Create a copy of the data and remove the password if it's empty
+      const payload: any = { ...formData };
+      if (!payload.password) {
+        delete payload.password;
+      }
+
+      await dispatch(editStaff({ id: staff._id, data: payload })).unwrap();
+      await dispatch(fetchStaff({ page: 1, limit: 10 })); // Assuming standard params
       toast.success("Staff updated successfully!");
       onClose();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to update staff:", error);
-      toast.error("Failed to update staff");
+      toast.error(error || "Failed to update staff");
     } finally {
       setIsSubmitting(false);
     }
   };
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-      <div className="bg-white  p-6   w-full max-w-4xl   max-h-[90vh] rounded-2xl shadow-lg  overflow-y-auto scrollbar-hide">
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+      <div className="w-full max-w-4xl rounded-2xl bg-white shadow-lg max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="p-6 overflow-y-auto custom-scrollbar">
          <div className="flex  gap-2   ">
           
    <div className="bg-[#4F39F6] w-9 h-9 rounded-xl flex items-center  justify-center">
@@ -68,42 +113,47 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
 
           <label className="text-sm">Full Name *</label>
           <input
+            ref={fullNameRef}
             type="text"
             value={formData.fullName}
             onChange={(e) => handleChange('fullName', e.target.value)}
             placeholder="Enter full name"
-            minLength={2}
-            maxLength={100}
-            className="w-full bg-gray-100 border border-gray-300 rounded-lg p-2 mb-3" />
+            className={`w-full border rounded-lg p-2 mb-1 transition-all ${errors.fullName ? 'bg-red-50 border-red-500' : 'bg-gray-100 border-gray-300'}`} />
+          {errors.fullName && <p className="text-red-500 text-[10px] font-bold mb-3 uppercase">{errors.fullName}</p>}
+          {!errors.fullName && <div className="mb-3"></div>}
 
           <label className="text-sm">Email *</label>
           <input
+            ref={emailRef}
             type="email"
             value={formData.email}
             onChange={(e) => handleChange('email', e.target.value)}
             placeholder="staff@example.com"
-            className="w-full bg-gray-100 border border-gray-300 rounded-lg p-2 mb-3" />
+            className={`w-full border rounded-lg p-2 mb-1 transition-all ${errors.email ? 'bg-red-50 border-red-500' : 'bg-gray-100 border-gray-300'}`} />
+          {errors.email && <p className="text-red-500 text-[10px] font-bold mb-3 uppercase">{errors.email}</p>}
+          {!errors.email && <div className="mb-3"></div>}
 
           <label className="text-sm">Phone *</label>
           <input
+            ref={phoneRef}
             type="tel"
             value={formData.phone}
             onChange={(e) => handleChange('phone', e.target.value)}
             placeholder="1234567890"
-            minLength={10}
-            maxLength={20}
-            className="w-full bg-gray-100 border border-gray-300 rounded-lg p-2 mb-3"/>
+            className={`w-full border rounded-lg p-2 mb-1 transition-all ${errors.phone ? 'bg-red-50 border-red-500' : 'bg-gray-100 border-gray-300'}`} />
+          {errors.phone && <p className="text-red-500 text-[10px] font-bold mb-3 uppercase">{errors.phone}</p>}
+          {!errors.phone && <div className="mb-3"></div>}
 
           <label className="text-sm">Password</label>
           <div className="relative mb-3">
             <input
+              ref={passwordRef}
               type={showPassword ? "text" : "password"}
               value={formData.password}
               onChange={(e) => handleChange('password', e.target.value)}
               placeholder="Leave blank to keep current password"
-              minLength={6}
-              maxLength={100}
-              className="w-full bg-gray-100 border border-gray-300 rounded-lg p-2 pr-10" />
+              className={`w-full border rounded-lg p-2 pr-10 transition-all ${errors.password ? 'bg-red-50 border-red-500' : 'bg-gray-100 border-gray-300'}`} />
+            {errors.password && <p className="text-red-500 text-[10px] font-bold mt-1 uppercase">{errors.password}</p>}
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
@@ -135,14 +185,17 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
 
           <label className="text-sm">Shift *</label>
           <select
+            ref={shiftRef}
             value={formData.shift}
             onChange={(e) => handleChange('shift', e.target.value)}
-            className="w-full bg-gray-100 border border-gray-300 rounded-lg p-2 mb-3"
+            className={`w-full border rounded-lg p-2 mb-1 transition-all ${errors.shift ? 'bg-red-50 border-red-500' : 'bg-gray-100 border-gray-300'}`}
           >
             <option value="Morning">Morning</option>
             <option value="Afternoon">Afternoon</option>
             <option value="Evening">Evening</option>
           </select>
+          {errors.shift && <p className="text-red-500 text-[10px] font-bold mb-3 uppercase">{errors.shift}</p>}
+          {!errors.shift && <div className="mb-3"></div>}
           <label className="text-sm">Status</label>
           <select
             value={formData.status}
@@ -166,6 +219,7 @@ const EditStaffbook: React.FC<EditStaffProps> = ({ staff, onClose }) => {
             className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50" >
             {isSubmitting ? 'Updating...' : 'Update Staff Member'}
           </button>
+        </div>
         </div>
       </div>
     </div>

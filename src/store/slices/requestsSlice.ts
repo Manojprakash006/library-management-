@@ -104,7 +104,7 @@ const requestsSlice = createSlice({
       })
       .addCase(fetchPendingRequestsCount.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.pendingCount = action.payload?.count || action.payload || 0;
+        state.pendingCount = action.payload?.count ?? action.payload ?? 0;
       })
       .addCase(fetchPendingRequestsCount.rejected, (state, action) => {
         state.isLoading = false;
@@ -117,7 +117,8 @@ const requestsSlice = createSlice({
       })
       .addCase(addRequest.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.requests.unshift(action.payload);
+        const newRequest = action.payload.data || action.payload;
+        state.requests.unshift(newRequest);
       })
       .addCase(addRequest.rejected, (state, action) => {
         state.isLoading = false;
@@ -130,9 +131,10 @@ const requestsSlice = createSlice({
       })
       .addCase(editRequest.fulfilled, (state, action) => {
         state.isLoading = false;
-        const index = state.requests.findIndex((r) => r._id === action.payload._id);
+        const updatedRequest = action.payload.data || action.payload;
+        const index = state.requests.findIndex((r) => r._id === updatedRequest._id);
         if (index !== -1) {
-          state.requests[index] = action.payload;
+          state.requests[index] = updatedRequest;
         }
       })
       .addCase(editRequest.rejected, (state, action) => {
@@ -153,31 +155,49 @@ const requestsSlice = createSlice({
         state.error = action.payload as string;
       })
       // Approve Request
-      .addCase(approveBookRequest.pending, (state) => {
+      .addCase(approveBookRequest.pending, (state, action) => {
         state.isLoading = true;
         state.error = null;
+        // Optimistic update
+        const id = action.meta.arg;
+        const index = state.requests.findIndex((r) => r._id === id);
+        if (index !== -1) {
+          state.requests[index].status = 'Approved';
+          state.pendingCount = Math.max(0, state.pendingCount - 1);
+        }
       })
       .addCase(approveBookRequest.fulfilled, (state, action) => {
         state.isLoading = false;
-        const index = state.requests.findIndex((r) => r._id === action.payload._id);
+        const updatedRequest = action.payload.data || action.payload;
+        const index = state.requests.findIndex((r) => r._id === updatedRequest._id);
         if (index !== -1) {
-          state.requests[index] = action.payload;
+          state.requests[index] = updatedRequest;
         }
       })
       .addCase(approveBookRequest.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
+        // Revert optimistic update if needed (or just let the next fetch fix it)
+        // For simplicity, we just show the error.
       })
       // Reject Request
-      .addCase(rejectBookRequest.pending, (state) => {
+      .addCase(rejectBookRequest.pending, (state, action) => {
         state.isLoading = true;
         state.error = null;
+        // Optimistic update
+        const id = action.meta.arg;
+        const index = state.requests.findIndex((r) => r._id === id);
+        if (index !== -1) {
+          state.requests[index].status = 'Rejected';
+          state.pendingCount = Math.max(0, state.pendingCount - 1);
+        }
       })
       .addCase(rejectBookRequest.fulfilled, (state, action) => {
         state.isLoading = false;
-        const index = state.requests.findIndex((r) => r._id === action.payload._id);
+        const updatedRequest = action.payload.data || action.payload;
+        const index = state.requests.findIndex((r) => r._id === updatedRequest._id);
         if (index !== -1) {
-          state.requests[index] = action.payload;
+          state.requests[index] = updatedRequest;
         }
       })
       .addCase(rejectBookRequest.rejected, (state, action) => {

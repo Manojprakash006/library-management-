@@ -1,27 +1,27 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../../store/store";
-import { fetchBooks, setPagination } from "../../store/slices/booksSlice";
+import { fetchBooks } from "../../store/slices/booksSlice";
 import ViewBookModal from "../../components/books/ViewModal";
 import AddNewBookModal from "../../components/Dashboard/QuickAction/AddNewBook";
+import type { Book } from "../../types/Types";
 import { FONTS } from "../../uiconstants/constants";
 import view from "../../assets/view.png";
 import edit from "../../assets/edit.png";
 import deletei from "../../assets/delete.png";
 import EditNewBookModal from "../../components/books/EditBook";
 import DeleteBookModal from "../../components/books/DeleteModal";
-import Loader from "../../components/shared/Loader";
+import TableSkeleton from "../../components/shared/TableSkeleton";
 import IssueBook from "../../components/IssueBook/IssueBook";
 import Pagination from "../../components/shared/Pagination";
-import  { FaStar } from "react-icons/fa";
 import ReviewsModal from "../../components/books/ReviewsModal";
+import { socketService } from "../../services/socketService";
 
-// ... (Book type remains same)
 
 export default function Books() {
   const dispatch = useDispatch<AppDispatch>();
   const { books, isLoading, total, page, limit, totalPages } = useSelector((state: RootState) => state.books);
-  
+
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [search, setSearch] = useState("");
   const [showAddBook, setShowAddBook] = useState(false);
@@ -31,28 +31,38 @@ export default function Books() {
   const [showIssueBook, setShowIssueBook] = useState(false);
   const [showReviewsModal, setShowReviewsModal] = useState(false);
 
-  const lastFetchRef = useRef<{page:number, limit:number}>({page: 0, limit: 0});
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      dispatch(fetchBooks({ page: 1, limit: 10, search }));
+    }, 500);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [dispatch, search]);
 
   useEffect(() => {
-    const lastFetch = lastFetchRef.current;
-    if (lastFetch.page !== page || lastFetch.limit !== limit) {
-      dispatch(fetchBooks({ page, limit }));
-      lastFetchRef.current = { page, limit };
-    }
-  }, [dispatch, page, limit]);
+    const refreshData = () => {
+      dispatch(fetchBooks({ page, limit, search }));
+    };
+
+    socketService.on('BOOKS_UPDATED', refreshData);
+    
+    return () => {
+      socketService.off('BOOKS_UPDATED', refreshData);
+    };
+  }, [dispatch, page, limit, search]);
 
   const handlePageChange = (newPage: number) => {
-    dispatch(setPagination({ page: newPage, limit }));
+    dispatch(fetchBooks({ page: newPage, limit, search }));
   };
 
   const filteredBooks = books.filter((book) => {
-    const searchLower = search.toLowerCase();
+    const searchText = search.toLowerCase();
+
     return (
-      book.title?.toLowerCase().includes(searchLower) ||
-      book.author?.toLowerCase().includes(searchLower) ||
-      book.isbn?.toLowerCase().includes(searchLower) ||
-      book.bookId?.toLowerCase().includes(searchLower) ||
-      book._id?.toLowerCase().includes(searchLower)
+      book.title?.toLowerCase().includes(searchText) ||
+      book.author?.toLowerCase().includes(searchText) ||
+      book.bookId?.toLowerCase().includes(searchText) ||
+      book.category?.toLowerCase().includes(searchText)
     );
   });
 
@@ -64,7 +74,7 @@ export default function Books() {
           placeholder="Search books by title, author, ISBN..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full md:w-96 rounded-lg bg-gray-100 px-4 py-2 text-sm outline-none"/>
+          className="w-full md:w-96 rounded-lg bg-gray-100 px-4 py-2 text-sm outline-none" />
 
         <div className="flex gap-3">
           <button
@@ -74,7 +84,7 @@ export default function Books() {
             + Add Book
           </button>
 
-          <button 
+          <button
             className="bg-[#0A0A0A] text-white px-4 py-2 rounded-lg text-sm"
             onClick={() => setShowIssueBook(true)}
           >
@@ -87,36 +97,51 @@ export default function Books() {
         <AddNewBookModal onClose={() => setShowAddBook(false)} />
       )}
       <div className="overflow-x-auto bg-white rounded-lg border border-gray-200">
-        {isLoading ? (
-          <Loader text="Loading books..." />
-        ) : (
-          <>
-            <table className="min-w-full text-sm text-left">
-              <thead
-                className="bg-[#F9FAFB] text-gray-600 uppercase text-xs"
-                style={{ ...FONTS.table.header }}
-              >
-                <tr>
-                  <th className="px-4 py-3">Book ID</th>
-                  <th className="px-4 py-3">Title</th>
-                  <th className="px-4 py-3">Author</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Rack/Shelf</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-center">Reviews</th>
-                  <th className="px-4 py-3">Actions</th>
-                </tr>
-              </thead>
+        <table className="min-w-full text-sm text-left">
+          <thead
+            className="bg-[#F9FAFB] text-gray-600 uppercase text-xs"
+            style={{ ...FONTS.table.header }}
+          >
+            <tr>
+              <th className="px-4 py-3">Book ID</th>
+              <th className="px-4 py-3">Title</th>
+              <th className="px-4 py-3">Author</th>
+              <th className="px-4 py-3">Category</th>
+              <th className="px-4 py-3">Rack/Shelf</th>
+              <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3 text-center">Reviews</th>
+              <th className="px-4 py-3">Actions</th>
+            </tr>
+          </thead>
 
-              <tbody className="divide-y divide-gray-200">
-                {filteredBooks.map((book) => (
+          <tbody className="divide-y divide-gray-200">
+            {(isLoading && filteredBooks.length === 0) ? (
+              <TableSkeleton rows={8} columns={8} />
+            ) : (
+              <>
+                {filteredBooks.map((book) => ( 
+
                   <tr key={book._id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-4 py-3 text-[#717182]">{book.bookId || book._id}</td>
                     <td
                       className="px-4 py-3 font-medium"
                       style={{ ...FONTS.table.boldertext }}
                     >
-                      {(book.title.toUpperCase())}
+                      <div className="flex flex-col">
+                        <span>{book.title.toUpperCase()}</span>
+                        <div className="flex gap-2 mt-1">
+                          {book.damagedQuantity > 0 && (
+                            <span className="bg-orange-50 text-orange-600 text-[10px] px-1.5 py-0.5 rounded border border-orange-200">
+                              {book.damagedQuantity} DAMAGED
+                            </span>
+                          )}
+                          {book.lostQuantity > 0 && (
+                            <span className="bg-red-50 text-red-600 text-[10px] px-1.5 py-0.5 rounded border border-red-200">
+                              {book.lostQuantity} LOST
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-[#717182]">{(book.author.toUpperCase())}</td>
                     <td className="px-4 py-3">
@@ -144,11 +169,10 @@ export default function Books() {
 
                     <td className="px-4 py-3">
                       <span
-                        className={`px-2 py-1 rounded-full text-xs text-white ${
-                          book.status === "Available"
-                            ? "bg-[#00C950]"
-                            : "bg-[#FB2C36]"
-                        }`}>
+                        className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider text-white ${book.status?.toLowerCase() === "available"
+                          ? "bg-green-500"
+                          : "bg-red-500"
+                          }`}>
                         {book.status}
                       </span>
                     </td>
@@ -161,7 +185,7 @@ export default function Books() {
                           setShowReviewsModal(true);
                         }}
                       >
-                        View Reviews
+                        View Reviews {(book.totalReviews ?? 0) > 0 && `(${book.totalReviews})`}
                       </button>
                     </td>
 
@@ -198,24 +222,27 @@ export default function Books() {
                     </td>
                   </tr>
                 ))}
-                {filteredBooks.length === 0 && (
+                {!isLoading && filteredBooks.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="px-4 py-8 text-center text-gray-500">
+                    <td colSpan={8} className="px-6 py-8 text-center text-gray-500">
                       No books found
                     </td>
                   </tr>
                 )}
-              </tbody>
-            </table>
-            <Pagination
-              currentPage={page}
-              totalPages={totalPages}
-              onPageChange={handlePageChange}
-              totalEntries={total}
-              limit={limit}
-            />
-          </>
+              </>
+            )}
+          </tbody>
+        </table>
+        {!isLoading && filteredBooks.length > 0 && (
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+            totalEntries={total}
+            limit={limit}
+          />
         )}
+
       </div>
 
       {showViewModal && selectedBook && (
@@ -253,7 +280,7 @@ export default function Books() {
       )}
 
       {showReviewsModal && selectedBook && (
-        <ReviewsModal 
+        <ReviewsModal
           book={selectedBook}
           onClose={() => {
             setShowReviewsModal(false);

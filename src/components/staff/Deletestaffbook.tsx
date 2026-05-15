@@ -10,7 +10,7 @@ interface Props {
 
 const DeleteStaffbooks: React.FC<Props> = ({ staff, onClose, onDeleteStaff }) => {
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 backdrop-blur-sm p-4">
 
       <div className="bg-white rounded-2xl w-[600px] p-6">
         <div className="flex items-start justify-between gap-3">

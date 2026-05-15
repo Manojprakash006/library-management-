@@ -54,13 +54,16 @@ const activityLogsSlice = createSlice({
       .addCase(fetchActivityLogs.fulfilled, (state, action) => {
         state.isLoading = false;
         if (action.payload && action.payload.data) {
-          state.logs = action.payload.data;
-          state.total = action.payload.total || 0;
-          state.page = action.payload.page || 1;
-          state.limit = action.payload.limit || 10;
-          state.totalPages = action.payload.totalPages || 0;
+          const { data, count, page, limit } = action.payload;
+          state.logs = data;
+          state.total = count || 0;
+          state.page = page || 1;
+          state.limit = limit || 10;
+          state.totalPages = Math.ceil((count || 0) / (limit || 10));
         } else {
           state.logs = Array.isArray(action.payload) ? action.payload : [];
+          state.total = state.logs.length;
+          state.totalPages = Math.ceil(state.total / state.limit);
         }
       })
       .addCase(fetchActivityLogs.rejected, (state, action) => {

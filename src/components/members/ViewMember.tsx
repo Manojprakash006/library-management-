@@ -4,11 +4,11 @@ import phone from "../../assets/phone.png";
 import date from "../../assets/dateblue.png";
 import book from "../../assets/open book.png";
 import user from "../../assets/userblue.png"
-import type { Member } from "../../types/Types";
+import type { Member } from "../../types/Types"; 
 
-type ViewMemberModalProps = {
+type ViewMemberModalProps = { 
   member: Member;
-  onClose: () => void;
+  onClose: () => void; 
   finePerDay?: number;    
 };
 
@@ -41,12 +41,17 @@ const InfoRow: React.FC<{
   label: string;
   value: string;
 }> = ({ icon, label, value }) => (
-  <div className="flex flex-col gap-0.5">
+  <div className="flex flex-col gap-0.5 min-w-0">
+
     <span className="flex items-center gap-1.5 text-[11px] text-gray-400 font-medium uppercase tracking-wide">
-      {icon}
+      <span className="shrink-0">{icon}</span>
       {label}
     </span>
-    <span className="text-sm font-semibold text-gray-900 pl-5">{value}</span>
+
+    <span className="text-sm font-semibold text-gray-900 pl-5 wrap-break-word leading-snug">
+      {value || '-'}
+    </span>
+
   </div>
 );
 
@@ -137,13 +142,25 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <StatCard value={booksHeld} label="Books Held"  accent={booksHeld > 0 ? "text-[#155DFC]" : "text-gray-900"} />
-            <StatCard value={booksAtHome} label="At Home" accent={booksAtHome > 0 ? "text-orange-500" : "text-gray-900"} />
-            <StatCard value={readingInside} label="Inside" accent={readingInside > 0 ? "text-indigo-600" : "text-gray-900"} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <StatCard
+              value={booksHeld}
+              label="Books Held"
+              accent={booksHeld > 0 ? "text-[#155DFC]" : "text-gray-900"}
+            />
+            <StatCard
+              value={booksAtHome}
+              label="At Home"
+              accent={booksAtHome > 0 ? "text-orange-500" : "text-gray-900"}
+            />
+            <StatCard
+              value={readingInside}
+              label="Inside"
+              accent={readingInside > 0 ? "text-indigo-600" : "text-gray-900"}
+            />
           </div>
 
-          <div className="flex gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <StatCard
               value={`₹${totalFines}`}
               label="Pending Fines"
@@ -156,7 +173,6 @@ const ViewMemberModal: React.FC<ViewMemberModalProps> = ({
             />
           </div>
 
-          {/* Current Books */}
           {books.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-3">

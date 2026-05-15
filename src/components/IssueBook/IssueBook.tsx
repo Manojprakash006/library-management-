@@ -8,9 +8,12 @@ import toast from "react-hot-toast";
 
 type IssueCardProps = {
   onClose: () => void;
+  currentPage?: number;
+  limit?: number;
+  status?: string;
 };
 
-const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
+const IssueBook: React.FC<IssueCardProps> = ({ onClose, currentPage = 1, limit = 10, status = 'active' }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { books, members, isLoading } = useSelector((state: RootState) => state.dashboard);
 
@@ -21,6 +24,10 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
   const [days, setDays] = useState<number>(7);
   const [memberSearch, setMemberSearch] = useState("");
   const [bookSearch, setBookSearch] = useState("");
+  const [errors, setErrors] = useState<{
+    member?: string;
+    books?: string;
+  }>({});
 
   const rawBooks = books || [];
 
@@ -77,10 +84,10 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
   const remainingSlots = issueType === "home" ? (maxAllowed - homeBooksHeld) : 999;
 
   useEffect(() => {
-    dispatch(fetchBooks());
-    dispatch(fetchMembers());
-    dispatch(fetchAllIssues());
-  }, [dispatch]);
+    dispatch(fetchBooks({ limit: 1000 })); // Fetch more books for selection
+    dispatch(fetchMembers({ limit: 1000 })); // Fetch more members for selection
+    dispatch(fetchAllIssues({ page: currentPage, limit, status }));
+  }, [dispatch, currentPage, limit, status]);
 
   const handleAddBook = (bookId: string) => {
     if (!bookId) return;
@@ -112,8 +119,13 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
   };
 
   const handleIssue = async () => {
-    if (selectedBooks.length === 0 || !selectedMemberId) {
-      toast.error("Please select at least one book and a member");
+    const newErrors: any = {};
+    if (!selectedMemberId) newErrors.member = "Please select a member";
+    if (selectedBooks.length === 0) newErrors.books = "Please add at least one book to the basket";
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      toast.error("Please select a member and add books", { id: "issue-val" });
       return;
     }
 
@@ -133,9 +145,9 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
         await dispatch(issueBook(payload)).unwrap();
       }
 
-      await dispatch(fetchBooks());
-      await dispatch(fetchMembers());
-      await dispatch(fetchAllIssues());
+      await dispatch(fetchBooks({ limit: 1000 }));
+      await dispatch(fetchMembers({ limit: 1000 }));
+      await dispatch(fetchAllIssues({ page: currentPage, limit, status }));
 
       toast.success(`${selectedBooks.length} book(s) issued successfully`);
       onClose();
@@ -168,7 +180,7 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
           </button>
         </div>
 
-        <div className="overflow-y-auto px-6 py-5 space-y-6 scrollbar-hide">
+        <div className="overflow-y-auto px-6 py-5 space-y-6 custom-scrollbar">
           {/* Member Selection */}
           <div className="space-y-2">
             <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Step 1: Select Member</label>
@@ -177,14 +189,15 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
               placeholder="Search member ID or name..."
               value={memberSearch}
               onChange={(e) => setMemberSearch(e.target.value)}
-              className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2 text-xs outline-none focus:border-indigo-400 transition-all mb-1"
+              className={`w-full bg-white border rounded-xl px-4 py-2 text-xs outline-none transition-all mb-1 ${errors.member ? 'border-red-500 bg-red-50' : 'border-gray-200 focus:border-indigo-400'}`}
             />
             <select
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all"
+              className={`w-full bg-gray-50 border rounded-xl px-4 py-3 text-sm text-gray-900 focus:outline-none transition-all ${errors.member ? 'border-red-500 bg-red-50' : 'border-gray-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10'}`}
               value={selectedMemberId}
               onChange={(e) => {
                 setSelectedMemberId(e.target.value);
                 setSelectedBooks([]); // Reset basket when member changes
+                setErrors(prev => ({ ...prev, member: undefined }));
               }}
             >
               <option value="">Choose a member</option>
@@ -194,6 +207,9 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
                 </option>
               ))}
             </select>
+            {errors.member && (
+              <p className="text-red-500 text-[10px] font-bold mt-1 uppercase">{errors.member}</p>
+            )}
             {selectedMember && (
               <div className="flex items-center justify-between px-1">
                 {issueType === "home" ? (
@@ -247,14 +263,17 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
                   placeholder="Search book title or ID..."
                   value={bookSearch}
                   onChange={(e) => setBookSearch(e.target.value)}
-                  className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2 text-xs outline-none focus:border-indigo-400 transition-all mb-1"
+                  className={`w-full bg-white border rounded-xl px-4 py-2 text-xs outline-none transition-all mb-1 ${errors.books ? 'border-red-500 bg-red-50' : 'border-gray-200 focus:border-indigo-400'}`}
                 />
                 <div className="flex flex-col sm:flex-row gap-2 items-end">
                   <div className="flex-1 w-full space-y-1">
                     <select
-                      className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-[#4F39F6] transition-all appearance-none cursor-pointer"
+                      className={`w-full bg-gray-50 border rounded-xl px-4 py-3 text-sm text-gray-900 focus:outline-none transition-all appearance-none cursor-pointer ${errors.books ? 'border-red-500 bg-red-50' : 'border-gray-200 focus:border-[#4F39F6]'}`}
                       value={searchBook}
-                      onChange={(e) => setSearchBook(e.target.value)}
+                      onChange={(e) => {
+                        setSearchBook(e.target.value);
+                        setErrors(prev => ({ ...prev, books: undefined }));
+                      }}
                     >
                       <option value="">Search and pick a book</option>
                       {booksList.map((book: any) => {
@@ -301,6 +320,9 @@ const IssueBook: React.FC<IssueCardProps> = ({ onClose }) => {
                   </div>
                 ))}
 
+                {errors.books && (
+                  <p className="text-red-500 text-[10px] font-bold mt-2 uppercase text-center">{errors.books}</p>
+                )}
                 {selectedBooks.length === 0 && (
                   <div className="border border-dashed border-gray-200 rounded-xl py-8 flex flex-col items-center justify-center opacity-40">
                     <svg className="w-8 h-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>

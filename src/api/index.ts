@@ -47,6 +47,9 @@ class Client {
       delete: (id: string) => httpClient.delete(API_END_POINTS.books.delete.replace(":id", id)),
       createReview: (data: any) => httpClient.post(API_END_POINTS.books.createReview, data),
       getReviews: (bookId: string) => httpClient.get(API_END_POINTS.books.getReviews.replace(":bookId", bookId)),
+      getCategories: () => httpClient.get(API_END_POINTS.books.categories),
+      getConfig: () => httpClient.get(API_END_POINTS.books.config),
+      updateConfig: (data: any) => httpClient.patch(API_END_POINTS.books.config, data),
     },
 
     bookRequests: {
@@ -69,7 +72,7 @@ class Client {
       getByDateCount: () => httpClient.get(API_END_POINTS.issueBooks.getbydatecount),
       create: (data: any) => httpClient.post(API_END_POINTS.issueBooks.create, data),
       update: (id: string, data: any) => httpClient.update(API_END_POINTS.issueBooks.update.replace(":id", id), data),
-      return: (id: string) => httpClient.update(API_END_POINTS.issueBooks.return.replace(":id", id), {}),
+      return: (id: string, data: any = {}) => httpClient.update(API_END_POINTS.issueBooks.return.replace(":id", id), data),
       delete: (id: string) => httpClient.delete(API_END_POINTS.issueBooks.delete.replace(":id", id)),
       getByMember: (memberId: string, params?: any) => httpClient.get(API_END_POINTS.issueBooks.getByMember.replace(":memberId", memberId), params),
     },
@@ -124,6 +127,7 @@ class Client {
       getUnread: () => httpClient.get(API_END_POINTS.memberNotifications.getUnread),
       markAsRead: (id: string) => httpClient.post(API_END_POINTS.memberNotifications.markAsRead.replace(":id", id), {}),
       markAllRead: () => httpClient.post(API_END_POINTS.memberNotifications.markAllRead, {}),
+      subscribePush: (subscription: any) => httpClient.post(API_END_POINTS.memberNotifications.subscribePush, subscription),
     },
 
     reviews: {
@@ -138,6 +142,13 @@ class Client {
       payFine: (id: string, data: any) => httpClient.post(API_END_POINTS.payment.cashpayment.replace(":id", id), data),
     },
 
+    contact: {
+      getAllMessages: () => httpClient.get(API_END_POINTS.contact.messages),
+      updateMessageStatus: (id: string, status: string) => httpClient.patch(API_END_POINTS.contact.updateStatus.replace(":id", id), { status }),
+      getLibraryInfo: () => httpClient.get(API_END_POINTS.contact.getInfo),
+      updateLibraryInfo: (data: any) => httpClient.patch(API_END_POINTS.contact.updateInfo, data),
+      sendReply: (id: string, message: string) => httpClient.post(API_END_POINTS.contact.reply.replace(":id", id), { message }),
+    },
   };
 }
 

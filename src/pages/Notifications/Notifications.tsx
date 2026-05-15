@@ -8,15 +8,18 @@ import {
 import type { AppDispatch, RootState } from '../../store/store';
 import { FONTS } from '../../uiconstants/constants';
 import { CheckCheck, Circle, Bell } from 'lucide-react';
-import toast from 'react-hot-toast';   
-import Loader from '../../components/shared/Loader';
+import toast from 'react-hot-toast';
+import ListSkeleton from '../../components/shared/ListSkeleton';
 
 const NotificationsPage = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { notifications, isLoading } = useSelector((state: RootState) => state.notifications);
 
   useEffect(() => {
-    dispatch(fetchMemberNotifications());
+    const loadNotifications = async () => {
+      await dispatch(fetchMemberNotifications());
+    };
+    loadNotifications();
   }, [dispatch]);
 
   const handleMarkAsRead = async (id: string, read: boolean) => {
@@ -49,7 +52,7 @@ const NotificationsPage = () => {
   const unreadCount = notifications.filter(n => !n.read).length;
      
   return (
-    <div className="p-6 max-w-4xl mx-auto mt-4">
+    <div className="p-6 w-full mx-auto mt-4">
       <div className="flex items-center justify-between mb-8">
         <div className="flex items-center gap-3">
           <div className="bg-blue-50 text-blue-600 p-3 rounded-xl border border-blue-100">
@@ -78,17 +81,17 @@ const NotificationsPage = () => {
       </div>
 
       <div className="space-y-4">
-        {isLoading && notifications.length === 0 ? (
-          <Loader text="Loading notifications..." className="min-h-[200px]" />
+        {(isLoading && notifications.length === 0) ? (
+          <ListSkeleton count={4} />
         ) : notifications.length === 0 ? (
           <div className="text-center p-12 bg-white rounded-xl border border-gray-100">
             <Bell className="w-12 h-12 mx-auto text-gray-200 mb-4" />
             <p className="text-gray-500">You don't have any notifications right now.</p>
           </div>
         ) : (
-          notifications.map((notification) => (
+          notifications.map((notification, index) => (
             <div
-              key={notification._id}   
+              key={`${notification._id}-${index}`}
               onClick={() => handleMarkAsRead(notification._id, notification.read)}
               className={`p-5 rounded-xl border transition-all cursor-pointer flex gap-4 ${
                 notification.read 

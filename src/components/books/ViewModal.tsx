@@ -6,41 +6,6 @@ import isbnIcon from "../../assets/ISBN.png";
 import bookIcon from "../../assets/book.png";
 import type { Book } from "../../types/Types";
 
-export type IssueRecord = {
-  id: string;
-  borrowerName: string;
-  borrowerId: string;
-  issueDate: string;
-  dueDate: string;
-  type: string;
-  status: string;
-};
-
-export type CurrentIssue = {
-  borrowerName: string;
-  borrowerId: string;
-  issueDate: string;
-  dueDate: string;
-  type: string;
-};
-
-export type Book = {
-  _id: string;
-  bookId?: string;
-  title: string;
-  author: string;
-  isbn?: string;
-  category: string;
-  rack?: string;
-  rackNumber?: string;
-  shelfNumber?: string;
-  location?: string;
-  dateAdded?: string;
-  createdAt?: string;
-  status: string;
-  currentIssue?: CurrentIssue;
-  issueHistory?: IssueRecord[];
-};
 
 type ViewBookModalProps = {
   book: Book;
@@ -172,6 +137,10 @@ const ViewBookModal: React.FC<ViewBookModalProps> = ({ book, onClose }) => {
               label="Date Added"
               value={formatDate(book.createdAt || book.dateAdded || "")}
             />
+
+            <MetaField icon={bookIcon} label="Total Copies" value={String(book.quantity || 0)} />
+            <MetaField icon={bookIcon} label="Damaged Copies" value={String(book.damagedQuantity || 0)} valueClassName="text-orange-600" />
+            <MetaField icon={bookIcon} label="Lost Copies" value={String(book.lostQuantity || 0)} valueClassName="text-red-600" />
           </div>
 
           {book.status === "Available" && (

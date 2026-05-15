@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store";
 import { editMember, fetchMembers } from "../../store/slices/membersSlice";
@@ -21,20 +21,52 @@ const EditMember: React.FC<EditMemberModalProps> = ({ member, onClose }) => {
     phone: member.phone || '',
     address: member.address || '',
   });
+  const [errors, setErrors] = useState<any>({});
+
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev: any) => {
+        const newErrors = { ...prev };
+        delete newErrors[field];
+        return newErrors;
+      });
+    }
   };
 
   const handleSave = async () => {
+    const newErrors: any = {};
+    if (!formData.name.trim()) newErrors.name = "Full Name is required";
+    if (!formData.email.trim()) newErrors.email = "Email is required";
+    if (!formData.phone.trim()) {
+      newErrors.phone = "Phone number is required";
+    } else if (!/^\d{10}$/.test(formData.phone)) {
+      newErrors.phone = "Phone number must be exactly 10 digits";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      toast.error("Please fill in all required fields", { id: "edit-member-val" });
+      
+      if (newErrors.name) nameRef.current?.focus();
+      else if (newErrors.email) emailRef.current?.focus();
+      else if (newErrors.phone) phoneRef.current?.focus();
+      
+      return;
+    }
+
     setIsSaving(true);
     try {
       await dispatch(editMember({
         id: member._id,
         data: formData
       })).unwrap();
-      await dispatch(fetchMembers());
+      await dispatch(fetchMembers({}));
       toast.success("Member updated successfully!");
       onClose();
     } catch (error) {
@@ -46,10 +78,8 @@ const EditMember: React.FC<EditMemberModalProps> = ({ member, onClose }) => {
   };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div
-        className="w-full max-w-3xl rounded-3xl bg-white p-6 shadow-lg 
-                      max-h-[90vh] overflow-y-auto scrollbar-hide"
-      >
+      <div className="w-full max-w-3xl rounded-3xl bg-white shadow-lg max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="p-6 overflow-y-auto custom-scrollbar">
         <div className="flex items-center justify-between pb-3">
           <div className="flex gap-4">
             <div className="bg-[#4F39F6] w-9 h-9 rounded-xl flex items-center justify-center">
@@ -80,21 +110,26 @@ const EditMember: React.FC<EditMemberModalProps> = ({ member, onClose }) => {
           <div className="md:col-span-2">
             <label className="text-sm font-medium">Full Name <span className="text-red-500">*</span></label>
             <input
+              ref={nameRef}
               value={formData.name}
               onChange={(e) => handleChange('name', e.target.value)}
               placeholder="Enter full name"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm" />
+              className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all ${errors.name ? 'bg-red-50 border border-red-500' : 'bg-[#F9FAFB]'}`}
+            />
+            {errors.name && <p className="text-red-500 text-[10px] font-bold mt-1 uppercase">{errors.name}</p>}
           </div>
           <div className="md:col-span-2">
             <label className="text-sm font-medium">
               Email<span className="text-red-500">*</span>
             </label>
             <input
+              ref={emailRef}
               value={formData.email}
               onChange={(e) => handleChange('email', e.target.value)}
               placeholder="Enter email"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all ${errors.email ? 'bg-red-50 border border-red-500' : 'bg-[#F9FAFB]'}`}
             />
+            {errors.email && <p className="text-red-500 text-[10px] font-bold mt-1 uppercase">{errors.email}</p>}
           </div>
 
           <div className="md:col-span-2">
@@ -102,11 +137,13 @@ const EditMember: React.FC<EditMemberModalProps> = ({ member, onClose }) => {
               Phone Number <span className="text-red-500">*</span>
             </label>
             <input
+              ref={phoneRef}
               value={formData.phone}
               onChange={(e) => handleChange('phone', e.target.value)}
               placeholder="Enter phone number"
-              className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
+              className={`mt-1 w-full rounded-lg px-4 py-3 text-sm transition-all ${errors.phone ? 'bg-red-50 border border-red-500' : 'bg-[#F9FAFB]'}`}
             />
+            {errors.phone && <p className="text-red-500 text-[10px] font-bold mt-1 uppercase">{errors.phone}</p>}
           </div>
 
           <div className="md:col-span-2">
@@ -147,6 +184,7 @@ const EditMember: React.FC<EditMemberModalProps> = ({ member, onClose }) => {
             <img src={print} alt="" className="h-5 w-5" />
             {isSaving ? 'Saving...' : 'Update Member'}
           </button>
+        </div>
         </div>
       </div>
     </div>

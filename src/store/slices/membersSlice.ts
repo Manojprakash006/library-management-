@@ -102,7 +102,8 @@ const membersSlice = createSlice({
       })
       .addCase(addMember.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.members.push(action.payload);
+        const newMember = action.payload.data || action.payload;
+        state.members.push(newMember);
       })
       .addCase(addMember.rejected, (state, action) => {
         state.isLoading = false;
@@ -115,9 +116,10 @@ const membersSlice = createSlice({
       })
       .addCase(editMember.fulfilled, (state, action) => {
         state.isLoading = false;
-        const index = state.members.findIndex((m) => m._id === action.payload._id);
+        const updatedMember = action.payload.data || action.payload;
+        const index = state.members.findIndex((m) => m._id === updatedMember._id);
         if (index !== -1) {
-          state.members[index] = action.payload;
+          state.members[index] = updatedMember;
         }
       })
       .addCase(editMember.rejected, (state, action) => {

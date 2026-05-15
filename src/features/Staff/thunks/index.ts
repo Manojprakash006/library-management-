@@ -10,7 +10,7 @@ import {
 
 export const fetchStaff = createAsyncThunk(
   'staff/fetchStaff',
-  async (params: any, { rejectWithValue }) => {
+  async (params: any = {}, { rejectWithValue }) => {
     try {
       const data = await getAllStaff(params);
       return data;

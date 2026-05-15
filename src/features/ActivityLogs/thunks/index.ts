@@ -9,7 +9,7 @@ export const fetchActivityLogs = createAsyncThunk(
       if (response.success === false && response.message) {
         return rejectWithValue(response.message);
       }
-      return response.data !== undefined ? response.data : response;
+      return response;
     } catch (error: any) {
       if (error.response?.data?.message) {
         return rejectWithValue(error.response.data.message);

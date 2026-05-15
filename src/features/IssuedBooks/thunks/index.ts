@@ -110,9 +110,9 @@ export const updateExistingIssue = createAsyncThunk(
 
 export const returnBookIssue = createAsyncThunk(
   'issuedBooks/returnBookIssue',
-  async (id: string, { rejectWithValue }) => {
+  async ({ id, data }: { id: string; data?: any }, { rejectWithValue }) => {
     try {
-      const response = await returnIssue(id);
+      const response = await returnIssue(id, data);
       return response;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to return issue');

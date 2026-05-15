@@ -44,6 +44,8 @@ export const API_END_POINTS = {
     delete: "/library/books/books/:id",
     createReview: "/library/books/books/reviews",
     getReviews: "/library/books/books/reviews/:bookId",
+    categories: "/library/books/books/categories/all",
+    config: "/library/books/config",
   },
 
   bookRequests: {
@@ -102,6 +104,8 @@ export const API_END_POINTS = {
 
   activities: {
     getLogs: "/library/members/activities/logs",
+    recent: "/library/members/activities/recent",
+    createLog: "/library/members/activities/logs",
   },
 
   notifications: {
@@ -119,6 +123,7 @@ export const API_END_POINTS = {
     getUnread: "/library/members/notifications/member/unread",
     markAsRead: "/library/members/notifications/:id/read",
     markAllRead: "/library/members/notifications/mark-all-read",
+    subscribePush: "/library/members/notifications/subscribe-push",
   },
 
   Reviews: {
@@ -131,5 +136,12 @@ export const API_END_POINTS = {
     cashpayment: "/library/payments/fines/:id/pay",
     getall: "/library/payments/fines/member/:memberId",
     getAll: "/library/payments/fines",
+  },
+  contact: {
+    messages: "/library/members/contact/messages",
+    updateStatus: "/library/members/contact/status/:id",
+    getInfo: "/library/members/contact/info",
+    updateInfo: "/library/members/contact/info",
+    reply: "/library/members/contact/reply/:id",
   }
 };

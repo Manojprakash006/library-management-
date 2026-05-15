@@ -63,12 +63,15 @@ export type Book = {
   status: BookStatus;
   description?: string;
   quantity?: number;
+  damagedQuantity?: number;
+  lostQuantity?: number;
   rating?: number;
   coverUrl?: string;
   dateAdded?: string;
   createdAt?: string;
   currentIssue?: CurrentIssue;
   issueHistory?: IssueRecord[];
+  totalReviews?: number;
 };
 
 export type Member = {

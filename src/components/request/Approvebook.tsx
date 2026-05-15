@@ -1,10 +1,9 @@
 import { X } from "lucide-react";
 import React, { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import type { AppDispatch, RootState } from "../../store/store";
+import { useDispatch } from "react-redux";
+import type { AppDispatch } from "../../store/store";
 import { approveBookRequest, fetchAllRequests } from "../../store/slices/requestsSlice";
-import image from "../../assets/image 1.png"
-import accept from "../../assets/accept.png"
+
 import toast from "react-hot-toast";
 
 type ApproveBookRequestProps = {
@@ -44,7 +43,7 @@ const ApproveBook: React.FC<ApproveBookRequestProps> = ({ onClose, request = {} 
       await dispatch(approveBookRequest(requestId)).unwrap();
       toast.success("Request approved successfully!");
       // Refresh requests after approve
-      dispatch(fetchAllRequests());
+      dispatch(fetchAllRequests({}));
       onClose();
     } catch (error) {
       console.error("Approval failed:", error);
@@ -64,7 +63,7 @@ const ApproveBook: React.FC<ApproveBookRequestProps> = ({ onClose, request = {} 
         </p>
                   </div>
         <button onClick={onClose}>
-            < X className="h-5 w-5 text-gray-500" />
+            <X className="h-5 w-5 text-gray-500" />
           </button>
         </div>
         <div className="mb-4 space-y-3 border px-2 bg-blue-50 border-gray-200">
