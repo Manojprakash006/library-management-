@@ -141,6 +141,8 @@ class Client {
       getAllFines: (params?: any) => httpClient.get(API_END_POINTS.payment.getAll, params),
       createFine: (data: any) => httpClient.post(API_END_POINTS.payment.lostdamage, data),
       payFine: (id: string, data: any) => httpClient.post(API_END_POINTS.payment.cashpayment.replace(":id", id), data),
+      updateFine: (id: string, data: any) => httpClient.post(API_END_POINTS.payment.update.replace(":id", id), data),
+      deleteFine: (id: string) => httpClient.post(API_END_POINTS.payment.delete.replace(":id", id), {}),
     },
 
     contact: {

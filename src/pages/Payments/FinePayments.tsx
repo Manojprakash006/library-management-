@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Search, ChevronDown, User, Receipt, Plus, X } from 'lucide-react';
+import { Search, ChevronDown, User, Receipt, Plus, X, Printer, Edit2, Trash2 } from 'lucide-react';
 import { FONTS } from '../../uiconstants/constants';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../../store/store';
@@ -37,6 +37,7 @@ export const FinePayments = () => {
   // Payment Form
   const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'UPI' | 'CARD'>('CASH');
   const [referenceId, setReferenceId] = useState('');
+  const [editingFine, setEditingFine] = useState<Fine | null>(null);
 
   // Fetch book price when bookId changes
   useEffect(() => {
@@ -155,21 +156,38 @@ export const FinePayments = () => {
     setSelectedMemberId(memberId);
   };
 
-  const handleCreateFine = () => {
+  const handleCreateFine = async () => {
     if (!createMemberId || !createAmount || !createReason || !createIssueId) {
       alert('Please fill all fields and select a valid book issue');
       return;
     }
-    dispatch(
-      createManualFine({
-        memberId: createMemberId,
-        bookId: createBookId,
-        issueId: createIssueId,
-        amount: parseFloat(createAmount),
-        reason: createReason,
-      })
-    );
-    setShowCreateModal(false);
+
+    if (editingFine) {
+      const api = new Client();
+      try {
+        await api.admin.payment.updateFine(editingFine._id || editingFine.id || '', {
+          amount: parseFloat(createAmount),
+          reason: createReason,
+        });
+        dispatch(fetchAllSystemFines({ page: 1, limit: 1000 }));
+        setShowCreateModal(false);
+        setEditingFine(null);
+      } catch (err) {
+        alert('Failed to update fine');
+      }
+    } else {
+      dispatch(
+        createManualFine({
+          memberId: createMemberId,
+          bookId: createBookId,
+          issueId: createIssueId,
+          amount: parseFloat(createAmount),
+          reason: createReason,
+        })
+      );
+      setShowCreateModal(false);
+    }
+    
     setCreateMemberId('');
     setCreateBookId('');
     setCreateIssueId('');
@@ -352,6 +370,7 @@ export const FinePayments = () => {
                     <th className="pb-3 text-xs sm:text-sm font-medium text-gray-500">Reason</th>
                     <th className="pb-3 text-xs sm:text-sm font-medium text-gray-500 text-right">Amount</th>
                     <th className="pb-3 text-xs sm:text-sm font-medium text-gray-500 pl-4">Status</th>
+                    <th className="pb-3 text-xs sm:text-sm font-medium text-gray-500 text-right pr-4">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -395,6 +414,51 @@ export const FinePayments = () => {
                           <span className={`px-2 py-1 rounded-full text-[10px] sm:text-xs font-medium ${status.className}`}>
                             {status.text}
                           </span>
+                        </td>
+                        <td className="py-4 text-right pr-4">
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                window.open(`http://localhost:3005/fines/${fine._id || fine.id}/invoice`, '_blank');
+                              }}
+                              className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                              title="Print Invoice"
+                            >
+                              <Printer size={14} />
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingFine(fine);
+                                setCreateMemberId(fine.memberId);
+                                setCreateBookId(fine.bookId || '');
+                                setCreateIssueId(fine.issueId || '');
+                                setCreateAmount(fine.amount.toString());
+                                setCreateReason(fine.reason);
+                                setShowCreateModal(true);
+                              }}
+                              className="p-1.5 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition"
+                              title="Edit Fine"
+                            >
+                              <Edit2 size={14} />
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (window.confirm('Are you sure you want to delete this fine?')) {
+                                  const api = new Client();
+                                  api.admin.payment.deleteFine(fine._id || fine.id).then(() => {
+                                    dispatch(fetchAllSystemFines({ page: 1, limit: 1000 }));
+                                  });
+                                }
+                              }}
+                              className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                              title="Delete Fine"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -543,8 +607,10 @@ export const FinePayments = () => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
           <div className="bg-white rounded-xl p-5 sm:p-6 w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl animate-in zoom-in duration-200">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-base sm:text-lg font-semibold text-gray-800">Create Manual Fine</h3>
-              <button onClick={() => setShowCreateModal(false)} className="text-gray-400 hover:text-gray-600 p-1">
+              <h3 className="text-base sm:text-lg font-semibold text-gray-800">
+                {editingFine ? 'Edit Fine Record' : 'Create Manual Fine'}
+              </h3>
+              <button onClick={() => { setShowCreateModal(false); setEditingFine(null); }} className="text-gray-400 hover:text-gray-600 p-1">
                 <X size={20} />
               </button>
             </div>
