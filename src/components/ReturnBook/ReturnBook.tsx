@@ -186,6 +186,7 @@ const ReturnBook: React.FC<ReturnBookProps> = ({ onClose, currentPage = 1, limit
                 >
                   <div className="text-sm font-medium">{getBookTitle(issue)}</div>
                   <div className="text-xs mt-1 text-gray-500">
+                    <span className="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-bold mr-2">{issue.copyNumber || 'N/A'}</span>
                     {getMemberName(issue)} <span className="mx-1">•</span> Due: {formatDate(issue.dueDate)}
                   </div>
                 </div>

@@ -212,12 +212,12 @@ const BooksRequest = () => {
     
     // Safety Net: Client-side filtering in case server returns mixed data
     return rawRequestsList.filter((item: any) => {
-      const status = item.status?.toLowerCase();
+      const status = item.status?.toLowerCase() || '';
       if (activeTab === 'pending') {
-        return status === 'pending';
+        return status.includes('pending');
       } else {
         // History tab: show everything EXCEPT pending
-        return status !== 'pending';
+        return !status.includes('pending');
       }
     });
   }, [rawRequestsList, activeTab]);
@@ -351,17 +351,17 @@ const BooksRequest = () => {
                     </div>
                     <p className="text-gray-600 font-medium">{formatDate(requestDate)}</p>
                     <div>
-                      <span className={`rounded-full px-3 py-1 text-xs text-white ${item.status?.toLowerCase() === "rejected" ? "bg-red-500" :
-                        item.status?.toLowerCase() === "pending" ? "bg-yellow-500" :
-                          item.status?.toLowerCase() === "approved" ? "bg-green-500" :
-                            item.status?.toLowerCase() === "issued" ? "bg-blue-600" :
-                              item.status?.toLowerCase() === "returned" ? "bg-teal-500" : "bg-gray-500"
+                      <span className={`rounded-full px-3 py-1 text-xs text-white ${item.status?.toLowerCase().includes("rejected") ? "bg-red-500" :
+                        item.status?.toLowerCase().includes("pending") ? "bg-yellow-500" :
+                          item.status?.toLowerCase().includes("approved") ? "bg-green-500" :
+                            item.status?.toLowerCase().includes("issued") ? "bg-blue-600" :
+                              item.status?.toLowerCase().includes("returned") ? "bg-teal-500" : "bg-gray-500"
                         }`}>
                         {item.status || "Unknown"}
                       </span>
                     </div>
                     <div className="flex justify-start md:justify-center gap-2">
-                      {item.status?.toLowerCase() === "pending" && (
+                      {item.status?.toLowerCase().includes("pending") && (
                         <>
                           <button
                             className="rounded-lg border border-gray-200 p-2 hover:bg-gray-100 text-gray-600 transition-colors"
@@ -389,13 +389,23 @@ const BooksRequest = () => {
                         </>
                       )}
 
-                      {item.status?.toLowerCase() !== "pending" && (
-                        <div className="flex flex-col items-center">
-                          <span className="text-[10px] text-gray-400 uppercase font-bold">Processed On</span>
-                          <span className={`rounded-lg px-3 py-1 text-xs border ${item.status?.toLowerCase() === 'rejected' ? 'bg-red-50 border-red-100 text-red-600' : 'bg-green-50 border-green-100 text-green-600'
-                            }`}>
-                            {formatDate(item.updatedAt)}
-                          </span>
+                      {!item.status?.toLowerCase().includes("pending") && (
+                        <div className="flex flex-col items-center gap-1">
+                          <div className="flex flex-col items-center">
+                            <span className="text-[10px] text-gray-400 uppercase font-bold text-center">Processed On</span>
+                            <span className={`rounded-lg px-3 py-1 text-xs border ${item.status?.toLowerCase() === 'rejected' ? 'bg-red-50 border-red-100 text-red-600' : 'bg-green-50 border-green-100 text-green-600'
+                              }`}>
+                              {formatDate(item.processedDate || item.updatedAt)}
+                            </span>
+                          </div>
+                          {item.processedBy && (
+                            <div className="flex flex-col items-center">
+                              <span className="text-[10px] text-gray-400 uppercase font-bold text-center">By Staff</span>
+                              <span className="text-xs font-medium text-gray-600">
+                                {typeof item.processedBy === 'object' ? item.processedBy.fullName : 'Admin'}
+                              </span>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>

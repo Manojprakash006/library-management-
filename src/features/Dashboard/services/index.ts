@@ -62,7 +62,7 @@ export const getMembers = async (params?: any) => {
   }
 };
 
-export const createIssueBook = async (data: { bookId: string; memberId: string; issueType: string; days?: number }) => {
+export const createIssueBook = async (data: { bookId: string; memberId: string; copyNumber: string; issueType: string; numberOfDays?: number }) => {
   try {
     const response = await api.admin.issueBooks.create(data);
     return response.data;

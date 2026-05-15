@@ -85,7 +85,7 @@ export const fetchMembers = createAsyncThunk(
 
 export const issueBook = createAsyncThunk(
   'dashboard/issueBook',
-  async (data: { bookId: string; memberId: string; issueType: string; days?: number }, { rejectWithValue }) => {
+  async (data: { bookId: string; memberId: string; copyNumber: string; issueType: string; numberOfDays?: number }, { rejectWithValue }) => {
     try {
       const response = await createIssueBook(data);
       return response;

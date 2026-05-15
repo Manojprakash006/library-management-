@@ -48,6 +48,7 @@ class Client {
       createReview: (data: any) => httpClient.post(API_END_POINTS.books.createReview, data),
       getReviews: (bookId: string) => httpClient.get(API_END_POINTS.books.getReviews.replace(":bookId", bookId)),
       getCategories: () => httpClient.get(API_END_POINTS.books.categories),
+      getCopies: (id: string) => httpClient.get(API_END_POINTS.books.getCopies.replace(":id", id)),
       getConfig: () => httpClient.get(API_END_POINTS.books.config),
       updateConfig: (data: any) => httpClient.patch(API_END_POINTS.books.config, data),
     },
@@ -149,6 +150,16 @@ class Client {
       updateLibraryInfo: (data: any) => httpClient.patch(API_END_POINTS.contact.updateInfo, data),
       sendReply: (id: string, message: string) => httpClient.post(API_END_POINTS.contact.reply.replace(":id", id), { message }),
     },
+    
+    systemConfig: {
+      get: () => httpClient.get('/library/members/system-config'),
+      update: (data: any) => httpClient.patch('/library/members/system-config', data),
+    },
+
+    libraryConfig: {
+      get: () => httpClient.get('/library/books/config'),
+      update: (data: any) => httpClient.patch('/library/books/config', data),
+    }
   };
 }
 

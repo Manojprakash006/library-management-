@@ -1,4 +1,7 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchBookCopies } from "../../store/slices/booksSlice";
+import type { RootState, AppDispatch } from "../../store/store";
 import idIcon from "../../assets/Id.png";
 import locationIcon from "../../assets/location.png";
 import dateIcon from "../../assets/date.png";
@@ -82,6 +85,13 @@ const MetaField: React.FC<MetaFieldProps> = ({
 );
 
 const ViewBookModal: React.FC<ViewBookModalProps> = ({ book, onClose }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { selectedBookCopies, isLoading } = useSelector((state: RootState) => state.books);
+
+  useEffect(() => {
+    dispatch(fetchBookCopies(book._id));
+  }, [dispatch, book._id]);
+
   return (
     <div
       className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
@@ -231,6 +241,57 @@ const ViewBookModal: React.FC<ViewBookModalProps> = ({ book, onClose }) => {
               )}
             </>
           )}
+
+          {/* Individual Copies Section */}
+          <div className="pt-4 border-t border-gray-100">
+            <p className="font-bold text-sm text-gray-900 mb-3 flex items-center justify-between">
+              Individual Book Copies
+              <span className="text-[10px] font-bold text-gray-400 uppercase bg-gray-100 px-2 py-0.5 rounded-full">
+                Total: {selectedBookCopies?.length || 0}
+              </span>
+            </p>
+
+            <div className="space-y-2">
+              {isLoading && selectedBookCopies.length === 0 ? (
+                <div className="flex justify-center py-4">
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-indigo-600"></div>
+                </div>
+              ) : selectedBookCopies?.length > 0 ? (
+                <div className="grid grid-cols-1 gap-2">
+                  {selectedBookCopies.map((copy: any) => (
+                    <div key={copy._id} className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm hover:border-indigo-100 transition-colors">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-2 h-2 rounded-full ${
+                          copy.status?.toLowerCase() === 'available' ? 'bg-green-500' :
+                          copy.status?.toLowerCase() === 'issued' ? 'bg-red-500' :
+                          'bg-gray-400'
+                        }`} />
+                        <div>
+                          <p className="text-xs font-bold text-gray-900">{copy.copyNumber}</p>
+                          <p className="text-[10px] text-gray-400 font-medium">
+                            Condition: <span className={`font-bold uppercase ${
+                              copy.condition?.toLowerCase() === 'damaged' ? 'text-orange-600 bg-orange-50 px-1 rounded' : 
+                              copy.condition?.toLowerCase() === 'lost' ? 'text-red-600 bg-red-50 px-1 rounded' : 
+                              'text-indigo-500'
+                            }`}>{copy.condition}</span>
+                          </p>
+                        </div>
+                      </div>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
+                        copy.status?.toLowerCase() === 'available' ? 'bg-green-50 text-green-600' :
+                        copy.status?.toLowerCase() === 'issued' ? 'bg-red-50 text-red-600' :
+                        'bg-gray-100 text-gray-500'
+                      }`}>
+                        {copy.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-gray-400 italic text-center py-2">No individual copies tracked for this book.</p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>
