@@ -5,6 +5,7 @@ import { fetchActivityLogs } from "../../features/ActivityLogs/thunks";
 import { setPagination } from "../../store/slices/activityLogsSlice";
 import { fetchLibraryConfig, updateLibraryConfig } from "../../store/slices/configSlice";
 import { fetchLibraryInfo, updateLibraryInfo as updatePublicInfo } from "../../store/slices/contactSlice";
+import { fetchSystemSettings, updateSystemSettings } from "../../store/slices/systemSettingsSlice";
 import { fetchRacks } from "../../store/slices/racksSlice";
 import ListSkeleton from "../../components/shared/ListSkeleton";
 import Pagination from "../../components/shared/Pagination";
@@ -19,14 +20,22 @@ import holidayIcon from "../../assets/Systems/holidayIcon.png"
 const System = () => {
 
   const dispatch = useAppDispatch();
-  const [activeTab, setActiveTab] = useState<'logs' | 'config' | 'info'>('logs');
+  const [activeTab, setActiveTab] = useState<'logs' | 'config' | 'info' | 'settings'>('logs');
 
   const { logs, isLoading: logsLoading, error: logsError, total, page, limit, totalPages } = useAppSelector((state) => state.activityLogs);
 
   const { config, isLoading: configLoading } = useAppSelector((state) => state.config);
   const { libraryInfo, isLoading: infoLoading } = useAppSelector((state) => state.contact);
   const { racks } = useAppSelector((state) => state.racks);
-  const [tempConfig, setTempConfig] = useState({ maxRackCapacity: 50, maxShelfCapacity: 10 });
+  const { settings, isLoading: settingsLoading } = useAppSelector((state) => state.systemSettings);
+  
+  const [tempConfig, setTempConfig] = useState<any>({ 
+    maxRackCapacity: 50, 
+    maxShelfCapacity: 10,
+    overdueFinePerDay: 10,
+    damagedFinePercent: 50,
+    lostFinePercent: 100
+  });
   const [tempInfo, setTempInfo] = useState<any>({});
   const [isEditingInfo, setIsEditingInfo] = useState(false);
 
@@ -57,6 +66,15 @@ const System = () => {
         await dispatch(fetchLibraryInfo());
       };
       loadInfo();
+    }
+    if (activeTab === 'settings') {
+      const loadSettings = async () => {
+        await Promise.all([
+          dispatch(fetchLibraryConfig()),
+          dispatch(fetchSystemSettings())
+        ]);
+      };
+      loadSettings();
     }
   }, [dispatch, activeTab]);
 
@@ -89,10 +107,20 @@ const System = () => {
     if (config) {
       setTempConfig({
         maxRackCapacity: config.maxRackCapacity ?? 50,
-        maxShelfCapacity: config.maxShelfCapacity ?? 10
+        maxShelfCapacity: config.maxShelfCapacity ?? 10,
+        overdueFinePerDay: config.overdueFinePerDay ?? 10,
+        damagedFinePercent: config.damagedFinePercent ?? 50,
+        lostFinePercent: config.lostFinePercent ?? 100
       });
     }
   }, [config]);
+
+  const [tempSettings, setTempSettings] = useState<any>({});
+  useEffect(() => {
+    if (settings) {
+      setTempSettings(settings);
+    }
+  }, [settings]);
 
   const handlePageChange = (newPage: number) => {
     dispatch(setPagination({ page: newPage, limit }));
@@ -100,7 +128,14 @@ const System = () => {
 
   const handleSaveConfig = async () => {
     try {
-      await dispatch(updateLibraryConfig(tempConfig)).unwrap();
+      const cleanedConfig = {
+        maxRackCapacity: tempConfig.maxRackCapacity,
+        maxShelfCapacity: tempConfig.maxShelfCapacity,
+        overdueFinePerDay: tempConfig.overdueFinePerDay,
+        damagedFinePercent: tempConfig.damagedFinePercent,
+        lostFinePercent: tempConfig.lostFinePercent
+      };
+      await dispatch(updateLibraryConfig(cleanedConfig)).unwrap();
       toast.success("Configuration updated successfully");
     } catch (err: any) {
       toast.error(err || "Update failed");
@@ -148,6 +183,14 @@ const System = () => {
           >
             Library Info
             {activeTab === 'info' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600" />}
+          </button>
+          <button
+            onClick={() => setActiveTab('settings')}
+            className={`pb-4 px-2 text-xs md:text-sm font-medium transition-colors relative shrink-0 ${activeTab === 'settings' ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'
+              }`}
+          >
+            Policy Settings
+            {activeTab === 'settings' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600" />}
           </button>
         </div>
 
@@ -366,7 +409,7 @@ const System = () => {
               </div>
             </div>
           </div>
-        ) : (
+        ) : activeTab === 'info' ? (
           <div className="max-w-4xl animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20">
             {/* Header Section */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 px-2">
@@ -1058,12 +1101,162 @@ const System = () => {
                     )}
                   </div>
                 </div>
+            </div>
+          </div>
+        </div>
+        ) : activeTab === 'settings' ? (
+          <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 max-w-4xl">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {/* Fine Settings */}
+              <div className="bg-white border border-gray-100 rounded-3xl p-6 md:p-8 shadow-sm">
+                <div className="flex items-center gap-3 mb-8">
+                  <div className="p-2 bg-red-50 text-red-600 rounded-lg">
+                    <ShieldAlert size={20} />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-900">Fine Policies</h3>
+                    <p className="text-xs text-gray-500">Configure penalty amounts</p>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div>
+                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Overdue Fine (Per Day)</label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        value={tempConfig.overdueFinePerDay}
+                        onChange={(e) => setTempConfig({ ...tempConfig, overdueFinePerDay: parseInt(e.target.value) || 0 })}
+                        className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all"
+                      />
+                      <span className="absolute right-5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">₹</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Damaged Book Fine (%)</label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        value={tempConfig.damagedFinePercent}
+                        onChange={(e) => setTempConfig({ ...tempConfig, damagedFinePercent: parseInt(e.target.value) || 0 })}
+                        className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all"
+                      />
+                      <span className="absolute right-5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">% of Price</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Lost Book Fine (%)</label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        value={tempConfig.lostFinePercent}
+                        onChange={(e) => setTempConfig({ ...tempConfig, lostFinePercent: parseInt(e.target.value) || 0 })}
+                        className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all"
+                      />
+                      <span className="absolute right-5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">% of Price</span>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={handleSaveConfig}
+                    className="w-full bg-gray-900 text-white font-bold py-3 rounded-2xl hover:bg-black transition-all flex items-center justify-center gap-2 mt-4"
+                  >
+                    <Save size={16} /> Save Fines
+                  </button>
+                </div>
+              </div>
+
+              {/* Attendance Settings */}
+              <div className="bg-white border border-gray-100 rounded-3xl p-6 md:p-8 shadow-sm">
+                <div className="flex items-center gap-3 mb-8">
+                  <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
+                    <Clock size={20} />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-900">Attendance Policies</h3>
+                    <p className="text-xs text-gray-500">Staff shift & rules</p>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Shift Start</label>
+                      <input
+                        type="text"
+                        value={tempSettings.shiftStartTime || ""}
+                        onChange={(e) => setTempSettings({ ...tempSettings, shiftStartTime: e.target.value })}
+                        placeholder="09:00 AM"
+                        className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Shift End</label>
+                      <input
+                        type="text"
+                        value={tempSettings.shiftEndTime || ""}
+                        onChange={(e) => setTempSettings({ ...tempSettings, shiftEndTime: e.target.value })}
+                        placeholder="06:00 PM"
+                        className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] uppercase tracking-widest font-black text-gray-400 block mb-2">Grace Period (Mins)</label>
+                    <input
+                      type="number"
+                      value={tempSettings.gracePeriod || 0}
+                      onChange={(e) => setTempSettings({ ...tempSettings, gracePeriod: parseInt(e.target.value) || 0 })}
+                      className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-5 py-3 text-sm font-bold outline-none"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+                    <div>
+                      <p className="text-sm font-bold text-gray-700">Auto Absent</p>
+                      <p className="text-[10px] text-gray-400 font-bold uppercase">Run daily at 11 PM</p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        className="sr-only peer"
+                        checked={tempSettings.autoAbsentEnabled || false}
+                        onChange={(e) => setTempSettings({ ...tempSettings, autoAbsentEnabled: e.target.checked })}
+                      />
+                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
+                  </div>
+
+                  <button
+                    disabled={settingsLoading}
+                    onClick={async () => {
+                      try {
+                        const cleanedSettings = {
+                          shiftStartTime: tempSettings.shiftStartTime,
+                          shiftEndTime: tempSettings.shiftEndTime,
+                          gracePeriod: tempSettings.gracePeriod,
+                          autoAbsentEnabled: tempSettings.autoAbsentEnabled
+                        };
+                        await dispatch(updateSystemSettings(cleanedSettings)).unwrap();
+                        toast.success("Attendance settings updated");
+                      } catch (err: any) {
+                        toast.error(err || "Update failed");
+                      }
+                    }}
+                    className="w-full bg-blue-600 text-white font-bold py-3 rounded-2xl hover:bg-blue-700 transition-all flex items-center justify-center gap-2 mt-4"
+                  >
+                    <Save size={16} /> {settingsLoading ? "Saving..." : "Save Policies"}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        )}
+        ) : null}
       </div>
-  );
+    );
 };
 
 export default System;
