@@ -62,10 +62,10 @@ export const deleteRequest = async (id: string) => {
   }
 };
 
-export const approveRequest = async (id: string) => {
+export const approveRequest = async (id: string, data?: {renewDays?: number}) => {
   try {
-    const response = await api.admin.bookRequests.approve(id);
-    return response.data;
+    const response = await api.admin.bookRequests.approve(id, data);
+    return response;
   } catch (error) {
     console.error('Error approving request:', error);
     throw error;

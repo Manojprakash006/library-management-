@@ -60,7 +60,7 @@ class Client {
       create: (data: any) => httpClient.post(API_END_POINTS.bookRequests.create, data),
       update: (id: string, data: any) => httpClient.update(API_END_POINTS.bookRequests.update.replace(":id", id), data),
       delete: (id: string) => httpClient.delete(API_END_POINTS.bookRequests.delete.replace(":id", id)),
-      approve: (id: string) => httpClient.update(API_END_POINTS.bookRequests.approve.replace(":id", id), {}),
+      approve: (id: string, data?: any) => httpClient.update(API_END_POINTS.bookRequests.approve.replace(":id", id), data),
       reject: (id: string) => httpClient.update(API_END_POINTS.bookRequests.reject.replace(":id", id), {}),
     },
 
