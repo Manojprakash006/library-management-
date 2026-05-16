@@ -420,7 +420,7 @@ export const FinePayments = () => {
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                window.open(`http://localhost:3005/fines/${fine._id || fine.id}/invoice`, '_blank');
+                                window.open(`http://localhost:3000/library/payments/fines/${fine._id || fine.id}/invoice`, '_blank');
                               }}
                               className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
                               title="Print Invoice"
