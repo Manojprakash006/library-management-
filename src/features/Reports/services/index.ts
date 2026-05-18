@@ -51,3 +51,73 @@ export const getMemberActivity = async () => {
     throw error;
   }
 };
+
+export const getOverviewReport = async (params?: any) => {
+  try {
+    const response = await api.admin.reports.overview(params);
+    return response.data?.data || response.data || {};
+  } catch (error) {
+    console.error('Error fetching overview report:', error);
+    throw error;
+  }
+};
+
+export const getStaffReport = async (params?: any) => {
+  try {
+    const response = await api.admin.reports.staff(params);
+    return response.data?.data || response.data || {};
+  } catch (error) {
+    console.error('Error fetching staff report:', error);
+    throw error;
+  }
+};
+
+export const getBooksReport = async (params?: any) => {
+  try {
+    const response = await api.admin.reports.books(params);
+    return response.data?.data || response.data || {};
+  } catch (error) {
+    console.error('Error fetching books report:', error);
+    throw error;
+  }
+};
+
+export const getMembersReport = async (params?: any) => {
+  try {
+    const response = await api.admin.reports.members(params);
+    return response.data?.data || response.data || {};
+  } catch (error) {
+    console.error('Error fetching members report:', error);
+    throw error;
+  }
+};
+
+export const getPaymentsReport = async (params?: any) => {
+  try {
+    const response = await api.admin.reports.payments(params);
+    return response.data?.data || response.data || {};
+  } catch (error) {
+    console.error('Error fetching payments report:', error);
+    throw error;
+  }
+};
+
+export const getRequestsReport = async (params?: any) => {
+  try {
+    const response = await api.admin.reports.requests(params);
+    return response.data?.data || response.data || {};
+  } catch (error) {
+    console.error('Error fetching requests report:', error);
+    throw error;
+  }
+};
+
+export const getReviewsReport = async (params?: any) => {
+  try {
+    const response = await api.admin.reports.reviews(params);
+    return response.data?.data || response.data || {};
+  } catch (error) {
+    console.error('Error fetching reviews report:', error);
+    throw error;
+  }
+};

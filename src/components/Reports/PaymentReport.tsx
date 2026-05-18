@@ -1,43 +1,91 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
   PieChart, Pie, Cell, AreaChart, Area
 } from 'recharts';
-import { DollarSign, CreditCard, AlertCircle, TrendingUp, Download, Eye, FileText } from 'lucide-react';
+import { DollarSign, AlertCircle, TrendingUp, Download, Eye, FileText } from 'lucide-react';
+import { RootState, AppDispatch } from '../../store/store';
+import { fetchPaymentsReport } from '../../store/slices/reportsSlice';
 
-const mockFineRevenue = [
-  { name: 'Mon', revenue: 1200 },
-  { name: 'Tue', revenue: 1800 },
-  { name: 'Wed', revenue: 1100 },
-  { name: 'Thu', revenue: 2400 },
-  { name: 'Fri', revenue: 3200 },
-  { name: 'Sat', revenue: 4500 },
-  { name: 'Sun', revenue: 2100 },
-];
-
-const mockReasonData = [
-  { name: 'Overdue', value: 5500, count: 120 },
-  { name: 'Damage', value: 2400, count: 15 },
-  { name: 'Lost', value: 3800, count: 8 },
-];
-
-const mockPaymentMethods = [
-  { name: 'Cash', value: 4200 },
-  { name: 'UPI', value: 5800 },
-  { name: 'Card', value: 1700 },
-];
-
-const recentPayments = [
-  { id: 'INV-001', member: 'Rajesh Kumar', amount: 450, reason: 'Overdue', method: 'UPI', date: '2024-05-15', status: 'Paid' },
-  { id: 'INV-002', member: 'Anitha Sharma', amount: 1200, reason: 'Damage', method: 'Cash', date: '2024-05-14', status: 'Paid' },
-  { id: 'INV-003', member: 'Suresh Raina', amount: 2800, reason: 'Lost', method: 'Card', date: '2024-05-14', status: 'Paid' },
-  { id: 'INV-004', member: 'Priya Dharshini', amount: 150, reason: 'Overdue', method: 'UPI', date: '2024-05-13', status: 'Paid' },
-  { id: 'INV-005', member: 'Kiran Deep', amount: 500, reason: 'Overdue', method: 'UPI', date: '2024-05-12', status: 'Paid' },
-];
+interface PaymentReportProps {
+  filterType: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom';
+  startDate: Date | null;
+  endDate: Date | null;
+}
 
 const COLORS = ['#10B981', '#3B82F6', '#F59E0B', '#EF4444'];
 
-const PaymentReport = () => {
+const PaymentReport: React.FC<PaymentReportProps> = ({ filterType, startDate, endDate }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { paymentsReport, isLoading } = useSelector((state: RootState) => state.reports);
+
+  useEffect(() => {
+    dispatch(fetchPaymentsReport({ filterType, startDate, endDate }));
+  }, [dispatch, filterType, startDate, endDate]);
+
+  const data = paymentsReport || {
+    stats: {
+      totalFines: 11700,
+      totalBookValue: 450000,
+      unpaidFines: 2450
+    },
+    revenueTrends: [
+      { name: 'Mon', revenue: 1200 },
+      { name: 'Tue', revenue: 1800 },
+      { name: 'Wed', revenue: 1100 },
+      { name: 'Thu', revenue: 2400 },
+      { name: 'Fri', revenue: 3200 },
+      { name: 'Sat', revenue: 4500 },
+      { name: 'Sun', revenue: 2100 },
+    ],
+    reasons: [
+      { name: 'Overdue', value: 5500, count: 120 },
+      { name: 'Damage', value: 2400, count: 15 },
+      { name: 'Lost', value: 3800, count: 8 },
+    ],
+    paymentMethods: [
+      { name: 'Cash', value: 4200 },
+      { name: 'UPI', value: 5800 },
+      { name: 'Card', value: 1700 },
+    ],
+    recentPayments: [
+      { id: 'INV-001', member: 'Rajesh Kumar', amount: 450, reason: 'Overdue', method: 'UPI', date: '2024-05-15', status: 'Paid' },
+      { id: 'INV-002', member: 'Anitha Sharma', amount: 1200, reason: 'Damage', method: 'Cash', date: '2024-05-14', status: 'Paid' },
+      { id: 'INV-003', member: 'Suresh Raina', amount: 2800, reason: 'Lost', method: 'Card', date: '2024-05-14', status: 'Paid' },
+      { id: 'INV-004', member: 'Priya Dharshini', amount: 150, reason: 'Overdue', method: 'UPI', date: '2024-05-13', status: 'Paid' },
+      { id: 'INV-005', member: 'Kiran Deep', amount: 500, reason: 'Overdue', method: 'UPI', date: '2024-05-12', status: 'Paid' },
+    ]
+  };
+
+  if (isLoading && !paymentsReport) {
+    return (
+      <div className="space-y-6 pb-20 animate-pulse">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm h-24"></div>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-gray-100 shadow-sm h-80"></div>
+          <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm h-80"></div>
+        </div>
+      </div>
+    );
+  }
+
+  const stats = data.stats || {
+    totalFines: 11700,
+    totalBookValue: 450000,
+    unpaidFines: 2450
+  };
+  const revenueTrends = data.revenueTrend || data.revenueTrends || [];
+  const reasons = data.fineBreakdown || data.reasons || [];
+  const paymentMethods = data.paymentMethods || [];
+  const recentPayments = data.detailedPayments || data.recentPayments || [];
+
+  const totalRevenue = stats.totalFines || 1;
+
   return (
     <div className="space-y-6 pb-20">
       {/* Stats Overview */}
@@ -48,7 +96,7 @@ const PaymentReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Total Fines Collected</p>
-            <p className="text-xl font-bold">₹11,700</p>
+            <p className="text-xl font-bold">₹{(stats.totalFines || 0).toLocaleString('en-IN')}</p>
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -57,7 +105,7 @@ const PaymentReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Total Book Value</p>
-            <p className="text-xl font-bold">₹4,50,000</p>
+            <p className="text-xl font-bold">₹{(stats.totalBookValue || 0).toLocaleString('en-IN')}</p>
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -66,7 +114,7 @@ const PaymentReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Unpaid Fines</p>
-            <p className="text-xl font-bold">₹2,450</p>
+            <p className="text-xl font-bold">₹{(stats.unpaidFines || 0).toLocaleString('en-IN')}</p>
           </div>
         </div>
       </div>
@@ -77,7 +125,7 @@ const PaymentReport = () => {
           <h3 className="text-lg font-semibold mb-6 text-gray-800">Daily Revenue Trend</h3>
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={mockFineRevenue}>
+              <AreaChart data={revenueTrends}>
                 <defs>
                   <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#10B981" stopOpacity={0.3}/>
@@ -103,7 +151,7 @@ const PaymentReport = () => {
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={mockReasonData}
+                  data={reasons}
                   cx="50%"
                   cy="50%"
                   innerRadius={60}
@@ -111,7 +159,7 @@ const PaymentReport = () => {
                   paddingAngle={5}
                   dataKey="value"
                 >
-                  {mockReasonData.map((entry, index) => (
+                  {reasons.map((entry: any, index: number) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
@@ -131,7 +179,7 @@ const PaymentReport = () => {
           <h3 className="text-lg font-semibold mb-6 text-gray-800">Preferred Payment Methods</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={mockPaymentMethods}>
+              <BarChart data={paymentMethods}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 12}} />
                 <YAxis axisLine={false} tickLine={false} tick={{fontSize: 12}} />
@@ -159,12 +207,12 @@ const PaymentReport = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {mockReasonData.map((reason, idx) => (
+                {reasons.map((reason: any, idx: number) => (
                   <tr key={idx} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4 font-medium text-gray-900">{reason.name}</td>
-                    <td className="px-6 py-4 text-right text-gray-600 font-bold">₹{reason.value.toLocaleString()}</td>
+                    <td className="px-6 py-4 text-right text-gray-600 font-bold">₹{(reason.value || 0).toLocaleString()}</td>
                     <td className="px-6 py-4 text-right text-gray-600">
-                      {Math.round((reason.value / 11700) * 100)}%
+                      {Math.round(((reason.value || 0) / totalRevenue) * 100)}%
                     </td>
                   </tr>
                 ))}
@@ -197,7 +245,7 @@ const PaymentReport = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {recentPayments.map((p, i) => (
+              {recentPayments.map((p: any, i: number) => (
                 <tr key={i} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4 text-sm font-mono text-gray-500">{p.id}</td>
                   <td className="px-6 py-4 font-bold text-gray-800 text-sm">{p.member}</td>
@@ -220,7 +268,7 @@ const PaymentReport = () => {
                         <button className="p-2 hover:bg-gray-100 text-gray-600 rounded-lg transition-colors" title="Download PDF">
                            <FileText className="w-4 h-4" />
                         </button>
-                     </div>
+                      </div>
                   </td>
                 </tr>
               ))}

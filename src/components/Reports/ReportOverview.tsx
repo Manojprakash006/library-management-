@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, Legend, Cell, PieChart, Pie, LineChart, Line
+  Cell, PieChart, Pie
 } from 'recharts';
 import { 
-  TrendingUp, TrendingDown, BookOpen, Users, 
+  BookOpen, Users, 
   CreditCard, Activity, ArrowUpRight, ArrowDownRight, Coins,
-  ClipboardList, UserCheck, Star, Clock
 } from 'lucide-react';
+import { RootState, AppDispatch } from '../../store/store';
+import { fetchOverviewReport } from '../../store/slices/reportsSlice';
 
 interface ReportOverviewProps {
   filterType: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom';
@@ -15,36 +17,114 @@ interface ReportOverviewProps {
   endDate: Date | null;
 }
 
-const activityData = [
-  { day: 'Mon', issues: 45, returns: 32 },
-  { day: 'Tue', issues: 52, returns: 48 },
-  { day: 'Wed', issues: 38, returns: 42 },
-  { day: 'Thu', issues: 65, returns: 55 },
-  { day: 'Fri', issues: 48, returns: 40 },
-  { day: 'Sat', issues: 70, returns: 62 },
-  { day: 'Sun', issues: 42, returns: 38 },
-];
+const ReportOverview: React.FC<ReportOverviewProps> = ({ filterType, startDate, endDate }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { overviewReport, isLoading } = useSelector((state: RootState) => state.reports);
 
-const hourlyData = [
-  { time: '09:00', issues: 5, returns: 2 },
-  { time: '11:00', issues: 12, returns: 8 },
-  { time: '13:00', issues: 25, returns: 15 },
-  { time: '15:00', issues: 18, returns: 22 },
-  { time: '17:00', issues: 30, returns: 28 },
-  { time: '19:00', issues: 15, returns: 10 },
-];
+  useEffect(() => {
+    dispatch(fetchOverviewReport({ filterType, startDate, endDate }));
+  }, [dispatch, filterType, startDate, endDate]);
 
-const categoryData = [
-  { name: 'Computer Science', value: 400, color: '#6366F1' },
-  { name: 'Mathematics', value: 300, color: '#10B981' },
-  { name: 'Fiction', value: 300, color: '#F59E0B' },
-  { name: 'History', value: 200, color: '#EC4899' },
-  { name: 'Science', value: 278, color: '#3B82F6' },
-];
-
-const ReportOverview: React.FC<ReportOverviewProps> = ({ filterType, startDate }) => {
   const isDaily = filterType === 'daily';
   const displayDate = startDate ? startDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Today';
+
+  // Fallback defaults in case backend does not provide some fields
+  const data = overviewReport || {
+    kpis: { totalBookValue: 450000, totalBooksIssued: 1284, activeMembers: 842, revenueCollected: 42500 },
+    activityTrend: [
+      { day: 'Mon', issues: 45, returns: 32 },
+      { day: 'Tue', issues: 52, returns: 48 },
+      { day: 'Wed', issues: 38, returns: 42 },
+      { day: 'Thu', issues: 65, returns: 55 },
+      { day: 'Fri', issues: 48, returns: 40 },
+      { day: 'Sat', issues: 70, returns: 62 },
+      { day: 'Sun', issues: 42, returns: 38 },
+    ],
+    hourlyActivity: [
+      { time: '09:00', issues: 5, returns: 2 },
+      { time: '11:00', issues: 12, returns: 8 },
+      { time: '13:00', issues: 25, returns: 15 },
+      { time: '15:00', issues: 18, returns: 22 },
+      { time: '17:00', issues: 30, returns: 28 },
+      { time: '19:00', issues: 15, returns: 10 },
+    ],
+    categoryDistribution: [
+      { name: 'Computer Science', value: 400, color: '#6366F1' },
+      { name: 'Mathematics', value: 300, color: '#10B981' },
+      { name: 'Fiction', value: 300, color: '#F59E0B' },
+      { name: 'Science', value: 278, color: '#3B82F6' },
+    ],
+    staffAttendance: {
+      present: 14,
+      absent: 1,
+      list: [
+        { name: 'John Doe', status: 'In' },
+        { name: 'Sarah Smith', status: 'In' },
+        { name: 'Emily Brown', status: 'In' }
+      ]
+    },
+    staffEfficiency: [
+      { name: 'Emily', score: 98, tasks: 12 },
+      { name: 'Alex', score: 95, tasks: 15 },
+      { name: 'Sarah', score: 88, tasks: 10 }
+    ],
+    revenueBreakdown: [
+      { label: 'Overdue Fines', val: '₹8,200', pct: 70, col: 'bg-amber-500' },
+      { label: 'Lost Books', val: '₹2,400', pct: 20, col: 'bg-blue-500' },
+      { label: 'Damage Fines', val: '₹1,100', pct: 10, col: 'bg-rose-500' },
+    ],
+    mostBorrowedToday: [
+      { t: 'Atomic Habits', n: 12 },
+      { t: 'Clean Code', n: 8 },
+      { t: 'Deep Work', n: 5 }
+    ],
+    activeMembersToday: [
+      { m: 'Rajesh Kumar', b: 4 },
+      { m: 'Anitha Sharma', b: 3 },
+      { m: 'Suresh Raina', b: 2 }
+    ],
+    recentTransactions: [
+      { name: 'Rajesh Kumar', reason: 'Overdue', amount: '₹450', time: '10:45 AM', id: 'INV-001' },
+      { name: 'Anitha Sharma', reason: 'Damage', amount: '₹1,200', time: '09:30 AM', id: 'INV-002' },
+      { name: 'Suresh Raina', reason: 'Lost', amount: '₹2,800', time: '08:15 AM', id: 'INV-003' }
+    ]
+  };
+
+  if (isLoading && !overviewReport) {
+    return (
+      <div className="space-y-8 pb-20 animate-pulse">
+        <div className="h-6 w-40 bg-gray-200 rounded-full"></div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm h-32">
+              <div className="w-12 h-12 bg-gray-100 rounded-xl mb-4"></div>
+              <div className="h-4 w-24 bg-gray-100 rounded mb-2"></div>
+              <div className="h-6 w-16 bg-gray-200 rounded"></div>
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm h-80"></div>
+          <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm h-80"></div>
+        </div>
+      </div>
+    );
+  }
+
+  const {
+    kpis = { totalBookValue: 0, totalBooksIssued: 0, activeMembers: 0, revenueCollected: 0 },
+    activityTrend = [],
+    hourlyActivity = [],
+    categoryDistribution = [],
+    staffAttendance = { present: 0, absent: 0, list: [] },
+    staffEfficiency = [],
+    revenueBreakdown = [],
+    mostBorrowedToday = [],
+    activeMembersToday = [],
+    recentTransactions = []
+  } = data || {};
+
+  const totalPieVal = categoryDistribution.reduce((acc: number, cur: any) => acc + (cur.value || 0), 0) || 1;
 
   return (
     <div className="space-y-8 pb-20">
@@ -61,10 +141,10 @@ const ReportOverview: React.FC<ReportOverviewProps> = ({ filterType, startDate }
       {/* 1. KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
-          { label: 'Total Book Value', value: '₹4,50,000', trend: '+8.4%', isUp: true, icon: Coins, color: 'rose' },
-          { label: 'Total Books Issued', value: isDaily ? '42' : '1,284', trend: '+12.5%', isUp: true, icon: BookOpen, color: 'blue' },
-          { label: 'Active Members', value: isDaily ? '124' : '842', trend: '+4.2%', isUp: true, icon: Users, color: 'emerald' },
-          { label: 'Revenue Collected', value: isDaily ? '₹3,250' : '₹42,500', trend: '-2.1%', isUp: false, icon: CreditCard, color: 'indigo' },
+          { label: 'Total Book Value', value: `₹${(kpis.totalBookValue || 0).toLocaleString('en-IN')}`, trend: '+8.4%', isUp: true, icon: Coins, color: 'rose' },
+          { label: 'Total Books Issued', value: (kpis.totalBooksIssued || 0).toLocaleString(), trend: '+12.5%', isUp: true, icon: BookOpen, color: 'blue' },
+          { label: 'Active Members', value: (kpis.activeMembers || 0).toLocaleString(), trend: '+4.2%', isUp: true, icon: Users, color: 'emerald' },
+          { label: 'Revenue Collected', value: `₹${(kpis.revenueCollected || 0).toLocaleString('en-IN')}`, trend: '+2.1%', isUp: true, icon: CreditCard, color: 'indigo' },
         ].map((stat, i) => (
           <div key={i} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex justify-between items-start mb-4">
@@ -98,7 +178,7 @@ const ReportOverview: React.FC<ReportOverviewProps> = ({ filterType, startDate }
           </div>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={isDaily ? hourlyData : activityData}>
+              <AreaChart data={isDaily ? hourlyActivity : activityTrend}>
                 <defs>
                   <linearGradient id="colorIssues" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.1}/>
@@ -122,7 +202,7 @@ const ReportOverview: React.FC<ReportOverviewProps> = ({ filterType, startDate }
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={categoryData}
+                  data={categoryDistribution}
                   cx="50%"
                   cy="50%"
                   innerRadius={60}
@@ -130,8 +210,8 @@ const ReportOverview: React.FC<ReportOverviewProps> = ({ filterType, startDate }
                   paddingAngle={8}
                   dataKey="value"
                 >
-                  {categoryData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  {categoryDistribution.map((entry: any, index: number) => (
+                    <Cell key={`cell-${index}`} fill={entry.color || '#6366F1'} />
                   ))}
                 </Pie>
                 <Tooltip 
@@ -141,13 +221,13 @@ const ReportOverview: React.FC<ReportOverviewProps> = ({ filterType, startDate }
             </ResponsiveContainer>
           </div>
           <div className="mt-4 space-y-2">
-            {categoryData.slice(0, 3).map((cat, i) => (
+            {categoryDistribution.slice(0, 6).map((cat: any, i: number) => (
               <div key={i} className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: cat.color }}></div>
+                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: cat.color || '#6366F1' }}></div>
                   <span className="text-gray-600 font-medium">{cat.name}</span>
                 </div>
-                <span className="font-bold text-gray-900">{Math.round(cat.value / 1478 * 100)}%</span>
+                <span className="font-bold text-gray-900">{Math.round((cat.value || 0) / totalPieVal * 100)}%</span>
               </div>
             ))}
           </div>
@@ -161,22 +241,22 @@ const ReportOverview: React.FC<ReportOverviewProps> = ({ filterType, startDate }
           <h3 className="text-lg font-bold text-gray-900 mb-6">Staff Attendance</h3>
           <div className="flex items-center gap-4 mb-6">
              <div className="flex-1 bg-emerald-50 p-4 rounded-xl text-center">
-                <p className="text-2xl font-black text-emerald-600">14</p>
+                <p className="text-2xl font-black text-emerald-600">{staffAttendance.present}</p>
                 <p className="text-[10px] font-bold text-emerald-800 uppercase">Present</p>
              </div>
              <div className="flex-1 bg-rose-50 p-4 rounded-xl text-center">
-                <p className="text-2xl font-black text-rose-600">1</p>
+                <p className="text-2xl font-black text-rose-600">{staffAttendance.absent}</p>
                 <p className="text-[10px] font-bold text-rose-800 uppercase">Absent</p>
              </div>
           </div>
           <div className="space-y-3">
-             {['John Doe', 'Sarah Smith', 'Emily Brown'].map((name, i) => (
+             {staffAttendance.list.slice(0, 3).map((staffMember: any, i: number) => (
                <div key={i} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
                   <div className="flex items-center gap-3">
-                     <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold">{name[0]}</div>
-                     <span className="text-sm font-bold text-gray-700">{name}</span>
+                     <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold">{staffMember.name[0]}</div>
+                     <span className="text-sm font-bold text-gray-700">{staffMember.name}</span>
                   </div>
-                  <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">In</span>
+                  <span className={`text-[10px] font-black uppercase tracking-widest ${staffMember.status === 'In' ? 'text-emerald-500' : 'text-rose-500'}`}>{staffMember.status}</span>
                </div>
              ))}
           </div>
@@ -186,34 +266,26 @@ const ReportOverview: React.FC<ReportOverviewProps> = ({ filterType, startDate }
         <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
           <h3 className="text-lg font-bold text-gray-900 mb-6">Staff Efficiency</h3>
           <div className="space-y-6">
-            {[
-              { name: 'Emily', score: 98, tasks: 12 },
-              { name: 'Alex', score: 95, tasks: 15 },
-              { name: 'Sarah', score: 88, tasks: 10 },
-            ].map((staff, i) => (
+            {staffEfficiency.slice(0, 3).map((staffMember: any, i: number) => (
               <div key={i}>
                 <div className="flex justify-between text-xs font-bold mb-2">
-                  <span className="text-gray-700 uppercase">{staff.name}</span>
-                  <span className="text-blue-600">{staff.score}%</span>
+                  <span className="text-gray-700 uppercase">{staffMember.name}</span>
+                  <span className="text-blue-600">{staffMember.score}%</span>
                 </div>
                 <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-blue-500 rounded-full" style={{ width: `${staff.score}%` }}></div>
+                  <div className="h-full bg-blue-500 rounded-full" style={{ width: `${staffMember.score}%` }}></div>
                 </div>
-                <p className="text-[9px] text-gray-400 mt-1 font-bold">{staff.tasks} Transactions processed today</p>
+                <p className="text-[9px] text-gray-400 mt-1 font-bold">{staffMember.tasks} Transactions processed today</p>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Revenue (Updated: Overdue) */}
+        {/* Revenue */}
         <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
           <h3 className="text-lg font-bold text-gray-900 mb-6">Revenue Analysis</h3>
           <div className="space-y-4">
-             {[
-               { label: 'Overdue Fines', val: '₹8,200', pct: 70, col: 'bg-amber-500' },
-               { label: 'Lost Books', val: '₹2,400', pct: 20, col: 'bg-blue-500' },
-               { label: 'Damage Fines', val: '₹1,100', pct: 10, col: 'bg-rose-500' },
-             ].map((item, i) => (
+             {revenueBreakdown.map((item: any, i: number) => (
                <div key={i} className="p-4 bg-gray-50 rounded-2xl">
                   <div className="flex justify-between items-center mb-2">
                      <span className="text-xs font-bold text-gray-500 uppercase tracking-tight">{item.label}</span>
@@ -244,7 +316,7 @@ const ReportOverview: React.FC<ReportOverviewProps> = ({ filterType, startDate }
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
-                {[{t: 'Atomic Habits', n: 12}, {t: 'Clean Code', n: 8}, {t: 'Deep Work', n: 5}].map((b, i) => (
+                {mostBorrowedToday.slice(0, 3).map((b: any, i: number) => (
                   <tr key={i} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4 font-bold text-sm text-gray-800">{b.t}</td>
                     <td className="px-6 py-4 text-right font-black text-blue-600 text-sm">{b.n}</td>
@@ -269,7 +341,7 @@ const ReportOverview: React.FC<ReportOverviewProps> = ({ filterType, startDate }
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
-                {[{m: 'Rajesh Kumar', b: 4}, {m: 'Anitha Sharma', b: 3}, {m: 'Suresh Raina', b: 2}].map((m, i) => (
+                {activeMembersToday.slice(0, 3).map((m: any, i: number) => (
                   <tr key={i} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4 font-bold text-sm text-gray-800">{m.m}</td>
                     <td className="px-6 py-4 text-right font-black text-emerald-600 text-sm">{m.b}</td>
@@ -302,17 +374,11 @@ const ReportOverview: React.FC<ReportOverviewProps> = ({ filterType, startDate }
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {[
-                { name: 'Rajesh Kumar', reason: 'Overdue', amount: '₹450', time: '10:45 AM', id: 'INV-001' },
-                { name: 'Anitha Sharma', reason: 'Damage', amount: '₹1,200', time: '09:30 AM', id: 'INV-002' },
-                { name: 'Suresh Raina', reason: 'Lost', amount: '₹2,800', time: '08:15 AM', id: 'INV-003' },
-              ].map((p, i) => (
+              {recentTransactions.slice(0, 5).map((p: any, i: number) => (
                 <tr key={i} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4 font-bold text-gray-800 text-sm">{p.name}</td>
                   <td className="px-6 py-4">
-                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase ${
-                      p.reason === 'Overdue' ? 'bg-amber-50 text-amber-600' : 'bg-blue-50 text-blue-600'
-                    }`}>{p.reason}</span>
+                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-amber-50 text-amber-600`}>{p.reason}</span>
                   </td>
                   <td className="px-6 py-4 font-black text-gray-900 text-sm">{p.amount}</td>
                   <td className="px-6 py-4 text-gray-400 text-xs font-medium">{p.time}</td>

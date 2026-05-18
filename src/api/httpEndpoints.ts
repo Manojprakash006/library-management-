@@ -96,6 +96,13 @@ export const API_END_POINTS = {
     rackInventory: "/library/books/reports/rack-inventory",
     rackInventoryByNumber: "/library/books/reports/rack-inventory/:rackNumber",
     memberActivity: "/library/books/reports/member-activity",
+    overview: "/library/books/reports/overview",
+    staff: "/library/books/reports/staff",
+    books: "/library/books/reports/books",
+    members: "/library/books/reports/members",
+    payments: "/library/books/reports/payments",
+    requests: "/library/books/reports/requests",
+    reviews: "/library/books/reports/reviews",
   },
 
   racks: {

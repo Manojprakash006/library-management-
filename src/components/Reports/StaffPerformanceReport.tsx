@@ -1,29 +1,77 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
-  LineChart, Line, AreaChart, Area
+  AreaChart, Area
 } from 'recharts';
 import { Users, Clock, CheckCircle, AlertCircle } from 'lucide-react';
+import { RootState, AppDispatch } from '../../store/store';
+import { fetchStaffReport } from '../../store/slices/reportsSlice';
 
-const mockAttendanceData = [
-  { name: 'Mon', present: 12, absent: 2, late: 1 },
-  { name: 'Tue', present: 14, absent: 1, late: 0 },
-  { name: 'Wed', present: 13, absent: 2, late: 0 },
-  { name: 'Thu', present: 15, absent: 0, late: 0 },
-  { name: 'Fri', present: 11, absent: 3, late: 1 },
-  { name: 'Sat', present: 14, absent: 1, late: 0 },
-  { name: 'Sun', present: 10, absent: 5, late: 0 },
-];
+interface StaffPerformanceReportProps {
+  filterType: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom';
+  startDate: Date | null;
+  endDate: Date | null;
+}
 
-const mockPerformanceData = [
-  { name: 'Alex', booksProcessed: 45, accuracy: 98, responseTime: 12 },
-  { name: 'Sarah', booksProcessed: 52, accuracy: 95, responseTime: 10 },
-  { name: 'John', booksProcessed: 38, accuracy: 99, responseTime: 15 },
-  { name: 'Emily', booksProcessed: 61, accuracy: 92, responseTime: 8 },
-  { name: 'Mike', booksProcessed: 48, accuracy: 97, responseTime: 11 },
-];
+const StaffPerformanceReport: React.FC<StaffPerformanceReportProps> = ({ filterType, startDate, endDate }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { staffReport, isLoading } = useSelector((state: RootState) => state.reports);
 
-const StaffPerformanceReport = () => {
+  useEffect(() => {
+    dispatch(fetchStaffReport({ filterType, startDate, endDate }));
+  }, [dispatch, filterType, startDate, endDate]);
+
+  const data = staffReport || {
+    stats: {
+      totalStaff: 15,
+      avgAttendance: 94,
+      avgWorkingHours: 7.8,
+      lateComers: 2
+    },
+    attendanceTrends: [
+      { name: 'Mon', present: 12, absent: 2, late: 1 },
+      { name: 'Tue', present: 14, absent: 1, late: 0 },
+      { name: 'Wed', present: 13, absent: 2, late: 0 },
+      { name: 'Thu', present: 15, absent: 0, late: 0 },
+      { name: 'Fri', present: 11, absent: 3, late: 1 },
+      { name: 'Sat', present: 14, absent: 1, late: 0 },
+      { name: 'Sun', present: 10, absent: 5, late: 0 },
+    ],
+    productivity: [
+      { name: 'Alex', booksProcessed: 45, accuracy: 98, responseTime: 12 },
+      { name: 'Sarah', booksProcessed: 52, accuracy: 95, responseTime: 10 },
+      { name: 'John', booksProcessed: 38, accuracy: 99, responseTime: 15 },
+      { name: 'Emily', booksProcessed: 61, accuracy: 92, responseTime: 8 },
+      { name: 'Mike', booksProcessed: 48, accuracy: 97, responseTime: 11 },
+    ],
+    details: [
+      { name: 'Alex', booksProcessed: 45, accuracy: 98, responseTime: 12 },
+      { name: 'Sarah', booksProcessed: 52, accuracy: 95, responseTime: 10 },
+      { name: 'John', booksProcessed: 38, accuracy: 99, responseTime: 15 },
+      { name: 'Emily', booksProcessed: 61, accuracy: 92, responseTime: 8 },
+      { name: 'Mike', booksProcessed: 48, accuracy: 97, responseTime: 11 },
+    ]
+  };
+
+  if (isLoading && !staffReport) {
+    return (
+      <div className="space-y-6 animate-pulse">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm h-24"></div>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm h-80"></div>
+          <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm h-80"></div>
+        </div>
+      </div>
+    );
+  }
+
+  const { stats, attendanceTrends, productivity, details } = data;
+
   return (
     <div className="space-y-6">
       {/* Stats Overview */}
@@ -34,7 +82,7 @@ const StaffPerformanceReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Total Staff</p>
-            <p className="text-xl font-bold">15</p>
+            <p className="text-xl font-bold">{stats.totalStaff}</p>
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -43,7 +91,7 @@ const StaffPerformanceReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Avg Attendance</p>
-            <p className="text-xl font-bold">94%</p>
+            <p className="text-xl font-bold">{stats.avgAttendance}%</p>
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -52,7 +100,7 @@ const StaffPerformanceReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Avg Working Hrs</p>
-            <p className="text-xl font-bold">7.8h</p>
+            <p className="text-xl font-bold">{stats.avgWorkingHours}h</p>
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -61,7 +109,7 @@ const StaffPerformanceReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Late Comers</p>
-            <p className="text-xl font-bold">2</p>
+            <p className="text-xl font-bold">{stats.lateComers}</p>
           </div>
         </div>
       </div>
@@ -72,7 +120,7 @@ const StaffPerformanceReport = () => {
           <h3 className="text-lg font-semibold mb-6 text-gray-800">Attendance Trends</h3>
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={mockAttendanceData}>
+              <BarChart data={attendanceTrends}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} />
                 <YAxis axisLine={false} tickLine={false} />
@@ -93,7 +141,7 @@ const StaffPerformanceReport = () => {
           <h3 className="text-lg font-semibold mb-6 text-gray-800">Staff Productivity (Books Processed)</h3>
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={mockPerformanceData}>
+              <AreaChart data={productivity}>
                 <defs>
                   <linearGradient id="colorBooks" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#10B981" stopOpacity={0.3}/>
@@ -131,20 +179,20 @@ const StaffPerformanceReport = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {mockPerformanceData.map((staff, idx) => (
+              {details.map((staffMember: any, idx: number) => (
                 <tr key={idx} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4">
-                    <div className="font-medium text-gray-900">{staff.name}</div>
+                    <div className="font-medium text-gray-900">{staffMember.name}</div>
                   </td>
-                  <td className="px-6 py-4 text-gray-600">{staff.booksProcessed}</td>
+                  <td className="px-6 py-4 text-gray-600">{staffMember.booksProcessed}</td>
                   <td className="px-6 py-4 text-gray-600">96%</td>
-                  <td className="px-6 py-4 text-gray-600">{staff.responseTime} mins</td>
+                  <td className="px-6 py-4 text-gray-600">{staffMember.responseTime} mins</td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
                       <div className="flex-1 h-2 bg-gray-100 rounded-full max-w-[100px]">
-                        <div className="h-full bg-green-500 rounded-full" style={{ width: `${staff.accuracy}%` }}></div>
+                        <div className="h-full bg-green-500 rounded-full" style={{ width: `${staffMember.accuracy}%` }}></div>
                       </div>
-                      <span className="text-xs font-medium">{staff.accuracy}%</span>
+                      <span className="text-xs font-medium">{staffMember.accuracy}%</span>
                     </div>
                   </td>
                   <td className="px-6 py-4">

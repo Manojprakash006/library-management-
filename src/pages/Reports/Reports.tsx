@@ -23,9 +23,9 @@ import BookReviewReport from "../../components/Reports/BookReviewReport";
 
 const Reports = () => {
   const [activeTab, setActiveTab] = useState("overview");
-  const [startDate, setStartDate] = useState<Date | null>(new Date(new Date().setDate(new Date().getDate() - 7)));
+  const [startDate, setStartDate] = useState<Date | null>(new Date());
   const [endDate, setEndDate] = useState<Date | null>(new Date());
-  const [filterType, setFilterType] = useState<'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom'>('weekly');
+  const [filterType, setFilterType] = useState<'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom'>('daily');
 
   const handleDateChange = (dates: [Date | null, Date | null]) => {
     const [start, end] = dates;
@@ -58,7 +58,7 @@ const Reports = () => {
       case "requests":
         return <RequestReport {...reportProps} />;
       case "reviews":
-        return <BookReviewReport />;
+        return <BookReviewReport {...reportProps} />;
       case "overview":
       default:
         return <ReportOverview {...reportProps} />;

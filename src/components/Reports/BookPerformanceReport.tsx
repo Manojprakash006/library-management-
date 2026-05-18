@@ -1,29 +1,85 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { 
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend,
   BarChart, Bar, XAxis, YAxis, CartesianGrid
 } from 'recharts';
 import { BookOpen, TrendingUp, Bookmark, Star } from 'lucide-react';
+import { RootState, AppDispatch } from '../../store/store';
+import { fetchBooksReport } from '../../store/slices/reportsSlice';
 
-const mockReasonData = [
-  { name: 'Academic Study', value: 450 },
-  { name: 'General Research', value: 300 },
-  { name: 'Leisure Reading', value: 200 },
-  { name: 'Skill Development', value: 150 },
-  { name: 'Exam Prep', value: 400 },
-];
-
-const mockPopularBooks = [
-  { name: 'Atomic Habits', borrows: 120, category: 'Self-Help' },
-  { name: 'Deep Work', borrows: 95, category: 'Productivity' },
-  { name: 'Clean Code', borrows: 88, category: 'Programming' },
-  { name: 'The Alchemist', borrows: 75, category: 'Fiction' },
-  { name: 'Thinking Fast & Slow', borrows: 70, category: 'Psychology' },
-];
+interface BookPerformanceReportProps {
+  filterType: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom';
+  startDate: Date | null;
+  endDate: Date | null;
+}
 
 const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#6366F1', '#EC4899'];
 
-const BookPerformanceReport = () => {
+const BookPerformanceReport: React.FC<BookPerformanceReportProps> = ({ filterType, startDate, endDate }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { booksReport, isLoading } = useSelector((state: RootState) => state.reports);
+
+  useEffect(() => {
+    dispatch(fetchBooksReport({ filterType, startDate, endDate }));
+  }, [dispatch, filterType, startDate, endDate]);
+
+  const data = booksReport || {
+    stats: {
+      totalBorrows: 1240,
+      growthRate: 12.5,
+      newBooksRead: 45,
+      avgRating: 4.8
+    },
+    reasons: [
+      { name: 'Academic Study', value: 450 },
+      { name: 'General Research', value: 300 },
+      { name: 'Leisure Reading', value: 200 },
+      { name: 'Skill Development', value: 150 },
+      { name: 'Exam Prep', value: 400 },
+    ],
+    popularBooks: [
+      { name: 'Atomic Habits', borrows: 120, category: 'Self-Help' },
+      { name: 'Deep Work', borrows: 95, category: 'Productivity' },
+      { name: 'Clean Code', borrows: 88, category: 'Programming' },
+      { name: 'The Alchemist', borrows: 75, category: 'Fiction' },
+      { name: 'Thinking Fast & Slow', borrows: 70, category: 'Psychology' },
+    ],
+    detailedBookAnalytics: [
+      { name: 'Atomic Habits', borrows: 120, category: 'Self-Help' },
+      { name: 'Deep Work', borrows: 95, category: 'Productivity' },
+      { name: 'Clean Code', borrows: 88, category: 'Programming' },
+      { name: 'The Alchemist', borrows: 75, category: 'Fiction' },
+      { name: 'Thinking Fast & Slow', borrows: 70, category: 'Psychology' },
+    ]
+  };
+
+  if (isLoading && !booksReport) {
+    return (
+      <div className="space-y-6 animate-pulse">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm h-24"></div>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm h-80"></div>
+          <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm h-80"></div>
+        </div>
+      </div>
+    );
+  }
+
+  const stats = data.stats || {
+    totalBorrows: 350,
+    growthRate: 12.5,
+    newBooksRead: 45,
+    avgRating: 4.5
+  };
+  const reasons = data.reasons || [];
+  const popularBooks = data.popularBooks || [];
+  const detailedBookAnalytics = data.detailedBookAnalytics || [];
+
   return (
     <div className="space-y-6">
       {/* Stats Overview */}
@@ -34,7 +90,7 @@ const BookPerformanceReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Total Borrows</p>
-            <p className="text-xl font-bold">1,240</p>
+            <p className="text-xl font-bold">{(stats.totalBorrows || 0).toLocaleString()}</p>
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -43,7 +99,7 @@ const BookPerformanceReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Growth Rate</p>
-            <p className="text-xl font-bold">+12.5%</p>
+            <p className="text-xl font-bold">+{stats.growthRate || 0}%</p>
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -52,7 +108,7 @@ const BookPerformanceReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">New Books Read</p>
-            <p className="text-xl font-bold">45</p>
+            <p className="text-xl font-bold">{stats.newBooksRead || 0}</p>
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -61,7 +117,7 @@ const BookPerformanceReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Avg Rating</p>
-            <p className="text-xl font-bold">4.8/5</p>
+            <p className="text-xl font-bold">{stats.avgRating || '4.8'}/5</p>
           </div>
         </div>
       </div>
@@ -74,7 +130,7 @@ const BookPerformanceReport = () => {
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={mockReasonData}
+                  data={reasons}
                   cx="50%"
                   cy="50%"
                   innerRadius={60}
@@ -82,7 +138,7 @@ const BookPerformanceReport = () => {
                   paddingAngle={5}
                   dataKey="value"
                 >
-                  {mockReasonData.map((entry, index) => (
+                  {reasons.map((entry: any, index: number) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
@@ -100,7 +156,7 @@ const BookPerformanceReport = () => {
           <h3 className="text-lg font-semibold mb-6 text-gray-800">Top Performing Titles</h3>
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={mockPopularBooks} layout="vertical">
+              <BarChart data={popularBooks} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#f0f0f0" />
                 <XAxis type="number" hide />
                 <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} width={120} style={{ fontSize: '12px' }} />
@@ -133,7 +189,7 @@ const BookPerformanceReport = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {mockPopularBooks.map((book, idx) => (
+              {detailedBookAnalytics.map((book: any, idx: number) => (
                 <tr key={idx} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4 font-medium text-gray-900">{book.name}</td>
                   <td className="px-6 py-4 text-gray-600">

@@ -100,6 +100,13 @@ class Client {
       rackInventory: (params?: any) => httpClient.get(API_END_POINTS.reports.rackInventory, params),
       rackInventoryByNumber: (rackNumber: string, params?: any) => httpClient.get(API_END_POINTS.reports.rackInventoryByNumber.replace(":rackNumber", rackNumber), params),
       memberActivity: (params?: any) => httpClient.get(API_END_POINTS.reports.memberActivity, params),
+      overview: (params?: any) => httpClient.get(API_END_POINTS.reports.overview, params),
+      staff: (params?: any) => httpClient.get(API_END_POINTS.reports.staff, params),
+      books: (params?: any) => httpClient.get(API_END_POINTS.reports.books, params),
+      members: (params?: any) => httpClient.get(API_END_POINTS.reports.members, params),
+      payments: (params?: any) => httpClient.get(API_END_POINTS.reports.payments, params),
+      requests: (params?: any) => httpClient.get(API_END_POINTS.reports.requests, params),
+      reviews: (params?: any) => httpClient.get(API_END_POINTS.reports.reviews, params),
     },
 
     racks: {

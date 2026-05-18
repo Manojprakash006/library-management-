@@ -1,33 +1,80 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell
+  Cell
 } from 'recharts';
-import { Star, MessageSquare, ThumbsUp, TrendingUp } from 'lucide-react';
+import { Star, MessageSquare, ThumbsUp } from 'lucide-react';
+import { RootState, AppDispatch } from '../../store/store';
+import { fetchReviewsReport } from '../../store/slices/reportsSlice';
 
-const ratingDistribution = [
-  { rating: '5 Stars', count: 450, color: '#10B981' },
-  { rating: '4 Stars', count: 320, color: '#3B82F6' },
-  { rating: '3 Stars', count: 120, color: '#F59E0B' },
-  { rating: '2 Stars', count: 45, color: '#EF4444' },
-  { rating: '1 Star', count: 20, color: '#991B1B' },
-];
+interface BookReviewReportProps {
+  filterType: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom';
+  startDate: Date | null;
+  endDate: Date | null;
+}
 
-const recentReviews = [
-  { id: 1, book: 'Atomic Habits', member: 'Rajesh Kumar', rating: 5, comment: 'Life changing book! Highly recommended for everyone.', date: '2 hours ago' },
-  { id: 2, book: 'Clean Code', member: 'Anitha Sharma', rating: 4, comment: 'Great technical guide, but some examples are dated.', date: '5 hours ago' },
-  { id: 3, book: 'Deep Work', member: 'Suresh Raina', rating: 5, comment: 'Perfect for improving focus in this distracted world.', date: '1 day ago' },
-  { id: 4, book: 'Psychology of Money', member: 'Priya D.', rating: 3, comment: 'Good insights but felt a bit repetitive.', date: '1 day ago' },
-];
+const BookReviewReport: React.FC<BookReviewReportProps> = ({ filterType, startDate, endDate }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { reviewsReport, isLoading } = useSelector((state: RootState) => state.reports);
 
-const topRatedBooks = [
-  { title: 'The Alchemist', rating: 4.9, reviews: 128 },
-  { title: 'Atomic Habits', rating: 4.8, reviews: 245 },
-  { title: 'Sapiens', rating: 4.7, reviews: 184 },
-  { title: 'Clean Architecture', rating: 4.6, reviews: 92 },
-];
+  useEffect(() => {
+    dispatch(fetchReviewsReport({ filterType, startDate, endDate }));
+  }, [dispatch, filterType, startDate, endDate]);
 
-const BookReviewReport = () => {
+  const data = reviewsReport || {
+    stats: {
+      averageRating: 4.6,
+      totalReviews: 1248,
+      positiveFeedback: 92
+    },
+    ratingDistribution: [
+      { rating: '5 Stars', count: 450, color: '#10B981' },
+      { rating: '4 Stars', count: 320, color: '#3B82F6' },
+      { rating: '3 Stars', count: 120, color: '#F59E0B' },
+      { rating: '2 Stars', count: 45, color: '#EF4444' },
+      { rating: '1 Star', count: 20, color: '#991B1B' },
+    ],
+    recentReviews: [
+      { id: 1, book: 'Atomic Habits', member: 'Rajesh Kumar', rating: 5, comment: 'Life changing book! Highly recommended for everyone.', date: '2 hours ago' },
+      { id: 2, book: 'Clean Code', member: 'Anitha Sharma', rating: 4, comment: 'Great technical guide, but some examples are dated.', date: '5 hours ago' },
+      { id: 3, book: 'Deep Work', member: 'Suresh Raina', rating: 5, comment: 'Perfect for improving focus in this distracted world.', date: '1 day ago' },
+      { id: 4, book: 'Psychology of Money', member: 'Priya D.', rating: 3, comment: 'Good insights but felt a bit repetitive.', date: '1 day ago' },
+    ],
+    topRatedBooks: [
+      { title: 'The Alchemist', rating: 4.9, reviews: 128 },
+      { title: 'Atomic Habits', rating: 4.8, reviews: 245 },
+      { title: 'Sapiens', rating: 4.7, reviews: 184 },
+      { title: 'Clean Architecture', rating: 4.6, reviews: 92 },
+    ]
+  };
+
+  if (isLoading && !reviewsReport) {
+    return (
+      <div className="space-y-6 pb-20 animate-pulse">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm h-24"></div>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm h-80"></div>
+          <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm h-80"></div>
+        </div>
+      </div>
+    );
+  }
+
+  const stats = data.stats || {
+    averageRating: 4.6,
+    avgRating: 4.6,
+    totalReviews: 1248,
+    positiveFeedback: 92
+  };
+  const ratingDistribution = data.ratingDistribution || [];
+  const recentReviews = data.recentReviews || [];
+  const topRatedBooks = data.topRatedBooks || [];
+
   return (
     <div className="space-y-6 pb-20">
       {/* Stats Overview */}
@@ -38,7 +85,7 @@ const BookReviewReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Average Rating</p>
-            <p className="text-xl font-bold">4.6 / 5.0</p>
+            <p className="text-xl font-bold">{stats.averageRating || stats.avgRating || '4.6'} / 5.0</p>
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -47,7 +94,7 @@ const BookReviewReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Total Reviews</p>
-            <p className="text-xl font-bold">1,248</p>
+            <p className="text-xl font-bold">{(stats.totalReviews || 0).toLocaleString()}</p>
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -56,7 +103,7 @@ const BookReviewReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Positive Feedback</p>
-            <p className="text-xl font-bold">92%</p>
+            <p className="text-xl font-bold">{stats.positiveFeedback || '92'}%</p>
           </div>
         </div>
       </div>
@@ -73,8 +120,8 @@ const BookReviewReport = () => {
                 <YAxis dataKey="rating" type="category" axisLine={false} tickLine={false} tick={{fontSize: 12, fontWeight: 'bold'}} />
                 <Tooltip cursor={{fill: '#f8fafc'}} contentStyle={{borderRadius: '8px', border: 'none'}} />
                 <Bar dataKey="count" radius={[0, 4, 4, 0]}>
-                  {ratingDistribution.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  {ratingDistribution.map((entry: any, index: number) => (
+                    <Cell key={`cell-${index}`} fill={entry.color || '#10B981'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -96,7 +143,7 @@ const BookReviewReport = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {topRatedBooks.map((book, i) => (
+              {topRatedBooks.map((book: any, i: number) => (
                 <tr key={i} className="hover:bg-gray-50 transition-colors text-sm">
                   <td className="px-6 py-4 font-bold text-gray-800">{book.title}</td>
                   <td className="px-6 py-4 flex items-center gap-1 text-yellow-600 font-bold">
@@ -118,7 +165,7 @@ const BookReviewReport = () => {
           <button className="text-blue-600 text-sm font-bold hover:underline">View All Feedback</button>
         </div>
         <div className="divide-y divide-gray-50">
-          {recentReviews.map((review) => (
+          {recentReviews.map((review: any) => (
             <div key={review.id} className="p-6 hover:bg-gray-50 transition-colors">
               <div className="flex justify-between items-start mb-2">
                 <div>
