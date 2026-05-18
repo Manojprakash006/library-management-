@@ -41,7 +41,7 @@ const Reports = () => {
 
   const staffPerformance = [
     {
-      name: "John Mathew",
+   name: "John Mathew",
       role: "Librarian",
       attendance: "98%",
       issued: 320,
@@ -178,8 +178,6 @@ const Reports = () => {
                 </button>
               </div>
             </div>
-
-            {/* Fake Chart */}
             <div className="flex items-end justify-between h-[280px]">
 
               {[220, 260, 200, 300, 250, 340, 290, 320, 210, 280].map(
@@ -193,8 +191,6 @@ const Reports = () => {
               )}
             </div>
           </div>
-
-          {/* STAFF PERFORMANCE TABLE */}
           <div className="bg-white rounded-[30px] shadow-sm overflow-hidden">
 
             <div className="p-6 border-b border-gray-100">
@@ -213,17 +209,16 @@ const Reports = () => {
 
                 <thead className="bg-[#F9FAFB] text-left">
                   <tr className="text-gray-500 text-sm uppercase">
-
                     <th className="px-6 py-5">Staff</th>
                     <th className="px-6 py-5">Attendance</th>
                     <th className="px-6 py-5">Issued Books</th>
                     <th className="px-6 py-5">Fine Collection</th>
                     <th className="px-6 py-5">Performance</th>
-                  </tr>
+                    {/* <th className="px-6 py-5">Activity</th>
+                    <th className="px-6 py-5">Reports</th> */}  
+                  </tr>    
                 </thead>
-
-                <tbody className="divide-y divide-gray-100">
-
+              <tbody className="divide-y divide-gray-100">
                   {staffPerformance.map((staff, index) => (
                     <tr
                       key={index}
@@ -314,11 +309,8 @@ const Reports = () => {
                 return (
                   <div
                     key={index}
-                    className="flex items-center gap-4"
-                  >
-                    <div
-                      className={`h-14 w-14 rounded-2xl ${item.color} flex items-center justify-center`}
-                    >
+                    className="flex items-center gap-4">
+                    <div className={`h-14 w-14 rounded-2xl ${item.color} flex items-center justify-center`}>
                       <Icon className="h-6 w-6 text-[#202047]" />
                     </div>
 
