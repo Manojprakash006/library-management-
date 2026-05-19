@@ -1,431 +1,126 @@
-import {
-  Search,
-  Bell,
-  Settings,
-  Users,
-  BookOpen,
-  AlertTriangle,
-  ClipboardCheck,
-  TrendingUp,
-  UserCheck,
-  Send,
+import { useState } from "react";
+import { 
+  BarChart3, 
+  Users, 
+  BookOpen, 
+  CreditCard, 
+  ClipboardList, 
+  LayoutDashboard,
+  Calendar,
+  Filter,
+  Download,
+  Activity,
+  Star
 } from "lucide-react";
+import ReportFilters from "../../components/Reports/ReportFilters";
+import ReportOverview from "../../components/Reports/ReportOverview";
+import StaffPerformanceReport from "../../components/Reports/StaffPerformanceReport";
+import BookPerformanceReport from "../../components/Reports/BookPerformanceReport";
+import MemberPerformanceReport from "../../components/Reports/MemberPerformanceReport";
+import PaymentReport from "../../components/Reports/PaymentReport";
+import RequestReport from "../../components/Reports/RequestReport";
+import BookReviewReport from "../../components/Reports/BookReviewReport";
 
 const Reports = () => {
-  const stats = [
-    {
-      title: "Issued Books",
-      value: "1,284",
-      icon: BookOpen,
-      color: "from-indigo-500 to-indigo-700",
-    },
-    {
-      title: "Lost Books",
-      value: "32",
-      icon: AlertTriangle,
-      color: "from-red-500 to-red-700",
-    },
-    {
-      title: "Damaged Books",
-      value: "18",
-      icon: ClipboardCheck,
-      color: "from-orange-400 to-orange-600",
-    },
-    {
-      title: "Total Staff",
-      value: "46",
-      icon: Users,
-      color: "from-emerald-500 to-emerald-700",
-    },
+  const [activeTab, setActiveTab] = useState("overview");
+  const [startDate, setStartDate] = useState<Date | null>(new Date());
+  const [endDate, setEndDate] = useState<Date | null>(new Date());
+  const [filterType, setFilterType] = useState<'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom'>('daily');
+
+  const handleDateChange = (dates: [Date | null, Date | null]) => {
+    const [start, end] = dates;
+    setStartDate(start);
+    setEndDate(end);
+  };
+
+  const tabs = [
+    { id: "overview", label: "System Overview", icon: LayoutDashboard, color: "text-blue-600", bg: "bg-blue-50" },
+    { id: "staff", label: "Staff Performance", icon: Users, color: "text-emerald-600", bg: "bg-emerald-50" },
+    { id: "books", label: "Inventory Analysis", icon: BookOpen, color: "text-indigo-600", bg: "bg-indigo-50" },
+    { id: "members", label: "Member Engagement", icon: BarChart3, color: "text-purple-600", bg: "bg-purple-50" },
+    { id: "payments", label: "Financial Reports", icon: CreditCard, color: "text-amber-600", bg: "bg-amber-50" },
+    { id: "requests", label: "Requests & Trends", icon: ClipboardList, color: "text-rose-600", bg: "bg-rose-50" },
+    { id: "reviews", label: "Book Reviews", icon: Star, color: "text-yellow-600", bg: "bg-yellow-50" },
   ];
 
-  const staffPerformance = [
-    {
-   name: "John Mathew",
-      role: "Librarian",
-      attendance: "98%",
-      issued: 320,
-      fines: "₹12,400",
-      performance: "Excellent",
-    },
-    {
-      name: "Sarah Wilson",
-      role: "Assistant",
-      attendance: "92%",
-      issued: 210,
-      fines: "₹7,200",
-      performance: "Good",
-    },
-    {
-      name: "David Lee",
-      role: "Manager",
-      attendance: "88%",
-      issued: 170,
-      fines: "₹4,500",
-      performance: "Average",
-    },
-  ];
+  const renderActiveReport = () => {
+    const reportProps = { filterType, startDate, endDate };
+
+    switch (activeTab) {
+      case "staff":
+        return <StaffPerformanceReport {...reportProps} />;
+      case "books":
+        return <BookPerformanceReport {...reportProps} />;
+      case "members":
+        return <MemberPerformanceReport {...reportProps} />;
+      case "payments":
+        return <PaymentReport {...reportProps} />;
+      case "requests":
+        return <RequestReport {...reportProps} />;
+      case "reviews":
+        return <BookReviewReport {...reportProps} />;
+      case "overview":
+      default:
+        return <ReportOverview {...reportProps} />;
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-[#F5F7FB] p-6">
-
-      {/* HEADER */}
-      <div className="flex items-center justify-between mb-8">
-
+    <div className="p-8 min-h-screen bg-[#F8FAFC]">
+      {/* Top Header Section */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
         <div>
-          <h1 className="text-4xl font-extrabold text-[#202047]">
-            Library Reports
-          </h1>
-
-          <p className="text-gray-500 mt-2">
-            Complete analytics & management overview
-          </p>
-        </div>
-
-        <div className="flex items-center gap-4">
-
-          {/* Search */}
-          <div className="relative">
-            <Search className="absolute left-4 top-4 h-4 w-4 text-gray-400" />
-
-            <input
-              type="text"
-              placeholder="Search..."
-              className="w-[280px] bg-white rounded-full py-3 pl-11 pr-4 outline-none shadow-sm"
-            />
+          <h1 className="text-3xl font-black text-gray-900 tracking-tight mb-1">Administrative Analytics</h1>
+          <div className="flex items-center gap-2 text-gray-500 font-medium">
+             <Activity className="w-4 h-4 text-emerald-500" />
+             <span>Real-time library insights and performance metrics</span>
           </div>
-
-          {/* Icons */}
-          <div className="h-12 w-12 rounded-full bg-white flex items-center justify-center shadow-sm cursor-pointer">
-            <Settings className="h-5 w-5 text-gray-500" />
-          </div>
-
-          <div className="h-12 w-12 rounded-full bg-white flex items-center justify-center shadow-sm relative cursor-pointer">
-            <Bell className="h-5 w-5 text-gray-500" />
-
-            <span className="absolute top-3 right-3 h-2 w-2 bg-red-500 rounded-full"></span>
-          </div>
-
-          {/* Profile */}
-          <img
-            src="https://i.pravatar.cc/100"
-            alt=""
-            className="h-12 w-12 rounded-full object-cover"
-          />
         </div>
       </div>
 
-      {/* TOP STATS */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
-
-        {stats.map((item, index) => {
-          const Icon = item.icon;
-
+      {/* Modern Segmented Navigation */}
+      <div className="bg-white p-2 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-1 mb-8 overflow-x-auto no-scrollbar">
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.id;
           return (
-            <div
-              key={index}
-              className={`bg-gradient-to-r ${item.color} rounded-[28px] p-6 text-white shadow-lg`}
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2.5 px-6 py-3 rounded-xl font-bold text-sm transition-all whitespace-nowrap ${
+                isActive
+                  ? `${tab.bg} ${tab.color} shadow-sm ring-1 ring-inset ring-current/5`
+                  : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
+              }`}
             >
-              <div className="flex items-center justify-between">
-
-                <div>
-                  <p className="text-white/80 text-sm">
-                    {item.title}
-                  </p>
-
-                  <h2 className="text-4xl font-extrabold mt-3">
-                    {item.value}
-                  </h2>
-                </div>
-
-                <div className="h-16 w-16 rounded-2xl bg-white/20 flex items-center justify-center">
-                  <Icon className="h-8 w-8" />
-                </div>
-              </div>
-            </div>
+              <tab.icon className={`w-4 h-4 ${isActive ? tab.color : 'text-gray-400'}`} />
+              {tab.label}
+            </button>
           );
         })}
       </div>
 
-      {/* MAIN GRID */}
-      <div className="grid grid-cols-12 gap-6">
-
-        {/* LEFT */}
-        <div className="col-span-12 xl:col-span-8 space-y-6">
-
-          {/* ATTENDANCE */}
-          <div className="bg-white rounded-[30px] p-6 shadow-sm">
-
-            <div className="flex items-center justify-between mb-8">
-
-              <div>
-                <h2 className="text-2xl font-bold text-[#202047]">
-                  Staff Attendance
-                </h2>
-
-                <p className="text-gray-500 text-sm mt-1">
-                  Monthly & yearly attendance overview
-                </p>
-              </div>
-
-              <div className="flex gap-3">
-                <button className="bg-indigo-100 text-indigo-600 px-4 py-2 rounded-xl text-sm font-semibold">
-                  Monthly
-                </button>
-
-                <button className="bg-[#F5F7FB] text-gray-600 px-4 py-2 rounded-xl text-sm font-semibold">
-                  Yearly
-                </button>
-              </div>
-            </div>
-            <div className="flex items-end justify-between h-[280px]">
-
-              {[220, 260, 200, 300, 250, 340, 290, 320, 210, 280].map(
-                (height, index) => (
-                  <div
-                    key={index}
-                    className="w-10 bg-gradient-to-t from-indigo-600 to-cyan-400 rounded-t-2xl"
-                    style={{ height: `${height}px` }}
-                  ></div>
-                )
-              )}
-            </div>
-          </div>
-          <div className="bg-white rounded-[30px] shadow-sm overflow-hidden">
-
-            <div className="p-6 border-b border-gray-100">
-
-              <h2 className="text-2xl font-bold text-[#202047]">
-                Staff Performance
-              </h2>
-
-              <p className="text-gray-500 text-sm mt-1">
-                Track performance, issued books & fines
-              </p>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="min-w-full">
-
-                <thead className="bg-[#F9FAFB] text-left">
-                  <tr className="text-gray-500 text-sm uppercase">
-                    <th className="px-6 py-5">Staff</th>
-                    <th className="px-6 py-5">Attendance</th>
-                    <th className="px-6 py-5">Issued Books</th>
-                    <th className="px-6 py-5">Fine Collection</th>
-                    <th className="px-6 py-5">Performance</th>
-                    {/* <th className="px-6 py-5">Activity</th>
-                    <th className="px-6 py-5">Reports</th> */}  
-                  </tr>    
-                </thead>
-              <tbody className="divide-y divide-gray-100">
-                  {staffPerformance.map((staff, index) => (
-                    <tr
-                      key={index}
-                      className="hover:bg-[#F9FAFB] transition-all"
-                    >
-
-                      <td className="px-6 py-5">
-                        <div className="flex items-center gap-4">
-
-                          <img
-                            src={`https://i.pravatar.cc/100?img=${index + 10}`}
-                            alt=""
-                            className="h-12 w-12 rounded-full object-cover"
-                          />
-
-                          <div>
-                            <h3 className="font-bold text-[#202047]">
-                              {staff.name}
-                            </h3>
-
-                            <p className="text-sm text-gray-500">
-                              {staff.role}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="px-6 py-5 font-semibold text-indigo-600">
-                        {staff.attendance}
-                      </td>
-
-                      <td className="px-6 py-5">
-                        {staff.issued}
-                      </td>
-
-                      <td className="px-6 py-5 text-green-600 font-semibold">
-                        {staff.fines}
-                      </td>
-
-                      <td className="px-6 py-5">
-
-                        <span className="bg-green-100 text-green-600 px-4 py-1 rounded-full text-xs font-semibold">
-                          {staff.performance}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+      {/* Global Filter Bar (Enhanced) */}
+      <div className="mb-8">
+        <div className="flex items-center gap-2 mb-4 text-sm font-bold text-gray-400 uppercase tracking-widest px-1">
+          <Filter className="w-4 h-4" />
+          Data Scope & Range
         </div>
+        <ReportFilters 
+          startDate={startDate}
+          endDate={endDate}
+          onDateChange={handleDateChange}
+          filterType={filterType}
+          onFilterTypeChange={setFilterType}
+        />
+      </div>
 
-        {/* RIGHT SIDE */}
-        <div className="col-span-12 xl:col-span-4 space-y-6">
-
-          {/* RECENT ACTIVITY */}
-          <div className="bg-white rounded-[30px] p-6 shadow-sm">
-
-            <h2 className="text-2xl font-bold text-[#202047] mb-6">
-              Recent Activity
-            </h2>
-
-            <div className="space-y-5">
-
-              {[
-                {
-                  title: "Book Returned",
-                  desc: "Atomic Habits returned",
-                  color: "bg-green-100",
-                  icon: BookOpen,
-                },
-                {
-                  title: "Book Lost",
-                  desc: "The Alchemist reported lost",
-                  color: "bg-red-100",
-                  icon: AlertTriangle,
-                },
-                {
-                  title: "New Staff Joined",
-                  desc: "Emma joined library",
-                  color: "bg-indigo-100",
-                  icon: Users,
-                },
-              ].map((item, index) => {
-                const Icon = item.icon;
-
-                return (
-                  <div
-                    key={index}
-                    className="flex items-center gap-4">
-                    <div className={`h-14 w-14 rounded-2xl ${item.color} flex items-center justify-center`}>
-                      <Icon className="h-6 w-6 text-[#202047]" />
-                    </div>
-
-                    <div>
-                      <h3 className="font-semibold text-[#202047]">
-                        {item.title}
-                      </h3>
-
-                      <p className="text-sm text-gray-500">
-                        {item.desc}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* LIBRARY PERFORMANCE */}
-          <div className="bg-white rounded-[30px] p-6 shadow-sm">
-
-            <h2 className="text-2xl font-bold text-[#202047] mb-8">
-              Library Performance
-            </h2>
-
-            <div className="space-y-6">
-
-              {[
-                {
-                  label: "Book Issue Rate",
-                  value: "84%",
-                  color: "bg-indigo-500",
-                },
-                {
-                  label: "Fine Recovery",
-                  value: "68%",
-                  color: "bg-green-500",
-                },
-                {
-                  label: "Attendance",
-                  value: "91%",
-                  color: "bg-pink-500",
-                },
-                {
-                  label: "Inventory Health",
-                  value: "74%",
-                  color: "bg-orange-500",
-                },
-              ].map((item, index) => (
-                <div key={index}>
-
-                  <div className="flex justify-between mb-2">
-                    <p className="text-sm font-medium text-[#202047]">
-                      {item.label}
-                    </p>
-
-                    <p className="text-sm font-semibold text-gray-600">
-                      {item.value}
-                    </p>
-                  </div>
-
-                  <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
-                    <div
-                      className={`${item.color} h-full rounded-full`}
-                      style={{ width: item.value }}
-                    ></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* QUICK ACTION */}
-          <div className="bg-gradient-to-r from-[#4F46E5] to-[#6D28D9] rounded-[30px] p-6 text-white shadow-lg">
-
-            <div className="flex items-center justify-between">
-
-              <div>
-                <h2 className="text-2xl font-bold">
-                  Quick Actions
-                </h2>
-
-                <p className="text-white/80 mt-2 text-sm">
-                  Manage library instantly
-                </p>
-              </div>
-
-              <div className="h-16 w-16 rounded-2xl bg-white/20 flex items-center justify-center">
-                <TrendingUp className="h-8 w-8" />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 mt-8">
-
-              <button className="bg-white/20 hover:bg-white/30 transition-all rounded-2xl py-4 font-semibold">
-                Add Book
-              </button>
-
-              <button className="bg-white/20 hover:bg-white/30 transition-all rounded-2xl py-4 font-semibold">
-                Add Staff
-              </button>
-
-              <button className="bg-white/20 hover:bg-white/30 transition-all rounded-2xl py-4 font-semibold">
-                Issue Book
-              </button>
-
-              <button className="bg-white/20 hover:bg-white/30 transition-all rounded-2xl py-4 font-semibold">
-                Reports
-              </button>
-            </div>
-          </div>
-        </div>
+      {/* Main Reporting Canvas */}
+      <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+        {renderActiveReport()}
       </div>
     </div>
   );
 };
 
 export default Reports;
+

@@ -302,7 +302,7 @@ const Addstafbook: React.FC<AddStaffModalProps> = ({ onClose }) => {
               onChange={(e) => handleChange("designation", e.target.value)}
               className="mt-1 w-full rounded-lg bg-[#F9FAFB] px-4 py-3 text-sm"
             >
-              <option value="Staff">General Staff</option>
+              <option value="Staff">Traning Staff</option>
               <option value="Cataloguer">Cataloguer (Book Management)</option>
               <option value="Circulation Officer">Circulation Officer (Member & Issues)</option>
               <option value="Accountant">Accountant (Payment Handling)</option>

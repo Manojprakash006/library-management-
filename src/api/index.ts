@@ -100,6 +100,13 @@ class Client {
       rackInventory: (params?: any) => httpClient.get(API_END_POINTS.reports.rackInventory, params),
       rackInventoryByNumber: (rackNumber: string, params?: any) => httpClient.get(API_END_POINTS.reports.rackInventoryByNumber.replace(":rackNumber", rackNumber), params),
       memberActivity: (params?: any) => httpClient.get(API_END_POINTS.reports.memberActivity, params),
+      overview: (params?: any) => httpClient.get(API_END_POINTS.reports.overview, params),
+      staff: (params?: any) => httpClient.get(API_END_POINTS.reports.staff, params),
+      books: (params?: any) => httpClient.get(API_END_POINTS.reports.books, params),
+      members: (params?: any) => httpClient.get(API_END_POINTS.reports.members, params),
+      payments: (params?: any) => httpClient.get(API_END_POINTS.reports.payments, params),
+      requests: (params?: any) => httpClient.get(API_END_POINTS.reports.requests, params),
+      reviews: (params?: any) => httpClient.get(API_END_POINTS.reports.reviews, params),
     },
 
     racks: {
@@ -141,6 +148,8 @@ class Client {
       getAllFines: (params?: any) => httpClient.get(API_END_POINTS.payment.getAll, params),
       createFine: (data: any) => httpClient.post(API_END_POINTS.payment.lostdamage, data),
       payFine: (id: string, data: any) => httpClient.post(API_END_POINTS.payment.cashpayment.replace(":id", id), data),
+      updateFine: (id: string, data: any) => httpClient.post(API_END_POINTS.payment.update.replace(":id", id), data),
+      deleteFine: (id: string) => httpClient.post(API_END_POINTS.payment.delete.replace(":id", id), {}),
     },
 
     contact: {

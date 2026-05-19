@@ -145,5 +145,14 @@ const staffSlice = createSlice({
   },
 });
 
+export {
+  fetchStaff,
+  fetchStaffById,
+  addStaff,
+  editStaff,
+  removeStaff,
+  fetchStaffStats,
+} from '../../features/Staff/thunks';
+
 export const { clearSelectedStaff, clearError, setPagination } = staffSlice.actions;
 export default staffSlice.reducer;
