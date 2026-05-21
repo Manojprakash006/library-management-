@@ -137,6 +137,8 @@ export const API_END_POINTS = {
     cashpayment: "/library/payments/fines/:id/pay",
     getall: "/library/payments/fines/member/:memberId",
     getAll: "/library/payments/fines",
+    update: "/library/payments/fines/:id/update",
+    delete: "/library/payments/fines/:id/delete",
   },
   contact: {
     messages: "/library/members/contact/messages",

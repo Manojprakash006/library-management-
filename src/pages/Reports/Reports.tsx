@@ -1,265 +1,126 @@
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Calendar, AlertTriangle, MapPin, Users } from "lucide-react";
-import { FONTS } from "../../uiconstants/constants";
-import type { AppDispatch, RootState } from "../../store/store";
-import {
-  fetchAllReports,
-} from "../../store/slices/reportsSlice";
-
-import CardSkeleton from "../../components/shared/CardSkeleton";
+import { useState } from "react";
+import { 
+  BarChart3, 
+  Users, 
+  BookOpen, 
+  CreditCard, 
+  ClipboardList, 
+  LayoutDashboard,
+  Calendar,
+  Filter,
+  Download,
+  Activity,
+  Star
+} from "lucide-react";
+import ReportFilters from "../../components/Reports/ReportFilters";
+import ReportOverview from "../../components/Reports/ReportOverview";
+import StaffPerformanceReport from "../../components/Reports/StaffPerformanceReport";
+import BookPerformanceReport from "../../components/Reports/BookPerformanceReport";
+import MemberPerformanceReport from "../../components/Reports/MemberPerformanceReport";
+import PaymentReport from "../../components/Reports/PaymentReport";
+import RequestReport from "../../components/Reports/RequestReport";
+import BookReviewReport from "../../components/Reports/BookReviewReport";
 
 const Reports = () => {
-  const dispatch = useDispatch<AppDispatch>();
-  const {
-    dailyIssueReturn,
-    overdueReport,
-    rackInventory,
-    memberActivity,
-    isLoading,
-    error,
-  } = useSelector((state: RootState) => state.reports);
+  const [activeTab, setActiveTab] = useState("overview");
+  const [startDate, setStartDate] = useState<Date | null>(new Date(new Date().setDate(new Date().getDate() - 7)));
+  const [endDate, setEndDate] = useState<Date | null>(new Date());
+  const [filterType, setFilterType] = useState<'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom'>('weekly');
 
-  const [hasFetched, setHasFetched] = useState(false);
+  const handleDateChange = (dates: [Date | null, Date | null]) => {
+    const [start, end] = dates;
+    setStartDate(start);
+    setEndDate(end);
+  };
 
-  useEffect(() => {
-    const initFetch = async () => {
-      if (hasFetched) return;
-      setHasFetched(true);
-      
-      try {
-        await dispatch(fetchAllReports());
-      } catch (err) {
-        console.error("Failed to fetch reports:", err);
-      }
-    };
+  const tabs = [
+    { id: "overview", label: "System Overview", icon: LayoutDashboard, color: "text-blue-600", bg: "bg-blue-50" },
+    { id: "staff", label: "Staff Performance", icon: Users, color: "text-emerald-600", bg: "bg-emerald-50" },
+    { id: "books", label: "Inventory Analysis", icon: BookOpen, color: "text-indigo-600", bg: "bg-indigo-50" },
+    { id: "members", label: "Member Engagement", icon: BarChart3, color: "text-purple-600", bg: "bg-purple-50" },
+    { id: "payments", label: "Financial Reports", icon: CreditCard, color: "text-amber-600", bg: "bg-amber-50" },
+    { id: "requests", label: "Requests & Trends", icon: ClipboardList, color: "text-rose-600", bg: "bg-rose-50" },
+    { id: "reviews", label: "Book Reviews", icon: Star, color: "text-yellow-600", bg: "bg-yellow-50" },
+  ];
 
-    initFetch();
-  }, [dispatch, hasFetched]);
+  const renderActiveReport = () => {
+    const reportProps = { filterType, startDate, endDate };
 
-  const today = new Date().toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
-  }).replace(/ /g, '-');
-
-  // Get data with fallbacks
-  const dailyData = dailyIssueReturn || {};
-  const overdueData = overdueReport || {};
-  const racks = rackInventory || [];
-  const members = memberActivity || {};
+    switch (activeTab) {
+      case "staff":
+        return <StaffPerformanceReport {...reportProps} />;
+      case "books":
+        return <BookPerformanceReport {...reportProps} />;
+      case "members":
+        return <MemberPerformanceReport {...reportProps} />;
+      case "payments":
+        return <PaymentReport {...reportProps} />;
+      case "requests":
+        return <RequestReport {...reportProps} />;
+      case "reviews":
+        return <BookReviewReport />;
+      case "overview":
+      default:
+        return <ReportOverview {...reportProps} />;
+    }
+  };
 
   return (
-    <div className="p-6 min-h-screen">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">System Reports</h1>
+    <div className="p-8 min-h-screen bg-[#F8FAFC]">
+      {/* Top Header Section */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
+        <div>
+          <h1 className="text-3xl font-black text-gray-900 tracking-tight mb-1">Administrative Analytics</h1>
+          <div className="flex items-center gap-2 text-gray-500 font-medium">
+             <Activity className="w-4 h-4 text-emerald-500" />
+             <span>Real-time library insights and performance metrics</span>
+          </div>
+        </div>
       </div>
 
-      {(isLoading || !hasFetched) && !dailyIssueReturn && !overdueReport && rackInventory.length === 0 && !memberActivity && (
-        <CardSkeleton count={4} />
-      )}
+      {/* Modern Segmented Navigation */}
+      <div className="bg-white p-2 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-1 mb-8 overflow-x-auto no-scrollbar">
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2.5 px-6 py-3 rounded-xl font-bold text-sm transition-all whitespace-nowrap ${
+                isActive
+                  ? `${tab.bg} ${tab.color} shadow-sm ring-1 ring-inset ring-current/5`
+                  : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
+              }`}
+            >
+              <tab.icon className={`w-4 h-4 ${isActive ? tab.color : 'text-gray-400'}`} />
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
 
-      {!isLoading && error && (
-        <div className="text-center py-4 mb-4">
-          <p className="text-red-500 bg-red-50 p-4 rounded-lg border border-red-100">Error: {error}</p>
+      {/* Global Filter Bar (Enhanced) */}
+      <div className="mb-8">
+        <div className="flex items-center gap-2 mb-4 text-sm font-bold text-gray-400 uppercase tracking-widest px-1">
+          <Filter className="w-4 h-4" />
+          Data Scope & Range
         </div>
-      )}
+        <ReportFilters 
+          startDate={startDate}
+          endDate={endDate}
+          onDateChange={handleDateChange}
+          filterType={filterType}
+          onFilterTypeChange={setFilterType}
+        />
+      </div>
 
-      {(dailyIssueReturn || overdueReport || rackInventory.length > 0 || memberActivity) && (
-        <>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Daily Issue & Return Report */}
-            <div className="bg-white rounded-xl shadow-sm p-5 border border-gray-100">
-              <div className="flex items-center gap-2 mb-4">
-                <Calendar className="w-5 h-5 text-blue-600" />
-                <h2 className="font-semibold text-gray-700">
-                  Daily Issue & Return Report
-                </h2>
-              </div>
-
-              <div className="bg-blue-50 rounded-lg p-4">
-                <p className="text-sm text-[#1C398E] font-medium" style={{ ...FONTS.Boldtext }}>
-                  Today's Activity - {dailyData.date || today}
-                </p>
-
-                <div className="flex justify-between mt-3">
-                  <div>
-                    <p className="text-xs text-gray-500">Books Issued</p>
-                    <p className="text-lg font-bold text-blue-700">{dailyData.booksIssued ?? 0}</p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-gray-500">Books Returned</p>
-                    <p className="text-lg font-bold text-green-600">{dailyData.booksReturned ?? 0}</p>
-                  </div>
-                </div>
-              </div>
-
-              <p className="mt-4 text-sm font-medium text-[#0A0A0A]" style={{ ...FONTS.Boldtext }}>
-                Books Issued Today:
-              </p>
-              {(dailyData.issuedBooksList || []).length > 0 ? (
-                <div className="mt-2 space-y-2">
-                  {(dailyData.issuedBooksList || []).slice(0, 3).map((book: any, index: number) => (
-                    <div key={index} className="text-sm text-gray-600 border-b pb-1">
-                      {typeof book === 'string' ? book : book.title || 'Unknown Book'}
-                    </div>
-                  ))}
-                </div>
-              ) : !isLoading && dailyIssueReturn !== null ? (
-                <p className="mt-2 text-sm text-gray-400 italic">No books issued today</p>
-              ) : null}
-            </div>
-
-            {/* Overdue Report */}
-            <div className="bg-white rounded-xl shadow-sm p-5">
-              <div className="flex items-center gap-2 mb-4">
-                <AlertTriangle className="w-5 h-5 text-red-600" />
-                <h2 className="font-semibold text-gray-700">Overdue Report</h2>
-              </div>
-
-              <div className="bg-red-50 rounded-lg p-4">
-                <p className="text-sm text-[#82181A]" style={{ ...FONTS.Boldtext }}>
-                  Overdue Status
-                </p>
-
-                <div className="flex justify-between mt-3">
-                  <div>
-                    <p className="text-xs text-red-500">Active Overdues</p>
-                    <p className="text-lg font-bold text-red-600">{overdueData.overdueStatus ?? 0}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-red-500">Books Overdue</p>
-                    <p className="text-lg font-bold text-red-600">{overdueData.booksOverdue ?? overdueData.totalOverdue ?? 0}</p>
-                  </div>
-                </div>
-              </div>
-
-              <p className="mt-4 text-sm text-[#0A0A0A]" style={{ ...FONTS.Boldtext }}>
-                {(overdueData.overdueBooks || []).length > 0
-                  ? `Overdue books:`
-                  : !isLoading && overdueReport !== null ? "No overdue books" : ""}
-              </p>
-              {(overdueData.overdueBooks || []).length > 0 && (
-                <div className="mt-2 space-y-2 max-h-32 overflow-y-auto">
-                  {(overdueData.overdueBooks || []).map((book: any, index: number) => (
-                    <div key={index} className="text-sm text-gray-600 border-b pb-1">
-                      {typeof book === 'string' ? book : `${book.title || 'Unknown'} - ${book.member?.name || 'Unknown Member'}`}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-            {/* Rack-wise Inventory Report */}
-            <div className="bg-white rounded-xl shadow-sm p-5">
-              <div className="flex items-center gap-2 mb-4">
-                <MapPin className="w-5 h-5 text-blue-600" />
-                <h2 className="font-semibold text-gray-700">
-                  Rack-wise Inventory Report
-                </h2>
-              </div>
-
-              <div className="max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
-                {racks.length > 0 ? (
-                  racks.map((rack: any, index: number) => {
-                    const total = rack.total || 0;
-                    const capacity = rack.capacity || 50;
-                    const percentFull = rack.capacityPercentage || (capacity > 0 ? Math.round((total / capacity) * 100) : 0);
-
-                    return (
-                      <div
-                        key={index}
-                        className="border border-[#0000001A] rounded-lg p-4 mb-4 last:mb-0"
-                      >
-                        <div className="flex justify-between items-center">
-                          <div>
-                            <p className="font-medium text-[#0A0A0A]" style={{ ...FONTS.Boldtext }}>
-                              {rack.rackNumber || rack.rack || `Rack ${index + 1}`}
-                            </p>
-                            <p className="text-xs text-gray-400">{rack.location || 'Main Hall'}</p>
-                          </div>
-
-                          <span className="text-xs bg-black text-white px-2 py-1 rounded-full">
-                            {percentFull}% Full
-                          </span>
-                        </div>
-
-                        <div className="flex gap-30 mt-3 text-sm" style={{ ...FONTS.Boldtext }}>
-                          <div>
-                            Total <p className="font-semibold">{total}</p>
-                          </div>
-                          <div className="text-green-600" style={{ ...FONTS.Boldtext }}>
-                            Available <p className="font-semibold">{rack.available ?? 0}</p>
-                          </div>
-                          <div className="text-red-500" style={{ ...FONTS.Boldtext }}>
-                            Issued <p className="font-semibold">{rack.issued ?? 0}</p>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })
-                ) : !isLoading && rackInventory.length === 0 && (
-                  <p className="text-gray-400 italic">No rack data available</p>
-                )}
-              </div>
-            </div>
-
-            {/* Member Activity Report */}
-            <div className="bg-white rounded-xl shadow-sm p-5">
-              <div className="flex items-center gap-2 mb-4">
-                <Users className="w-5 h-5 text-green-600" />
-                <h2 className="font-semibold text-gray-700">
-                  Member Activity Report
-                </h2>
-              </div>
-
-              <div className="flex gap-4 mb-4">
-                <div className="flex-1 bg-green-50 p-4 rounded-lg">
-                  <p className="text-sm text-gray-600">Active Members</p>
-                  <p className="text-2xl font-bold text-green-600">{members.activeMembers ?? 0}</p>
-                </div>
-
-                <div className="flex-1 bg-gray-100 p-4 rounded-lg">
-                  <p className="text-sm text-gray-600">Inactive Members</p>
-                  <p className="text-2xl font-bold text-gray-600">{members.inactiveMembers ?? 0}</p>
-                </div>
-              </div>
-
-              <p className="text-[#0A0A0A] mb-2" style={{ ...FONTS.Boldtext }}>
-                Top Active Members:
-              </p>
-
-              {(members.topMembers || []).length > 0 ? (
-                (members.topMembers || []).map((member: any, index: number) => (
-                  <div
-                    key={index}
-                    className="flex justify-between items-center border border-[#0000001A] p-2 mb-2 rounded-lg"
-                  >
-                    <div>
-                      <p className="text-[#0A0A0A]" style={{ ...FONTS.Boldtext }}>
-                        {typeof member === 'string' ? member : member.name || 'Unknown'}
-                      </p>
-                      <p className="text-xs text-gray-400">
-                        Total borrowed: {member.totalBorrowed || member.borrowedBooks || 0} books
-                      </p>
-                    </div>
-
-                    <span className="text-xs bg-gray-200 px-2 py-1 rounded-full">
-                      {member.activeBooks || member.currentlyIssued || 0} active
-                    </span>
-                  </div>
-                ))
-              ) : !isLoading && memberActivity !== null ? (
-                <p className="text-gray-400 italic">No member activity data</p>
-              ) : null}
-            </div>
-          </div>
-        </>
-      )}
+      {/* Main Reporting Canvas */}
+      <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+        {renderActiveReport()}
+      </div>
     </div>
   );
 };
+
 export default Reports;
+
