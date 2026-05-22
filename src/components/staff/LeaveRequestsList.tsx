@@ -2,11 +2,15 @@ import React, { useState, useEffect } from 'react';
 import httpClient from '../../api/httpClient';
 import { FileText, Check, X, Clock, User } from 'lucide-react';
 import toast from 'react-hot-toast';
-
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
+import type { Staff } from "../../types/Types";
 
-const LeaveRequestsList = () => {
+interface LeaveRequestListProps {
+  staffData: Staff[];
+}
+
+const LeaveRequestsList = ({staffData}: LeaveRequestListProps) => {
   const [requests, setRequests] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { user } = useSelector((state: RootState) => state.auth);
@@ -20,6 +24,7 @@ const LeaveRequestsList = () => {
     try {
       const response = await httpClient.get('/library/members/leave-management/requests');
       setRequests(response.data);
+      console.log('response on leave', response);
     } catch (error) {
       console.error("Failed to fetch leave requests:", error);
     } finally {
@@ -61,6 +66,7 @@ const LeaveRequestsList = () => {
           <thead className="bg-gray-50 text-gray-500 uppercase text-[10px] font-bold tracking-wider">
             <tr>
               <th className="px-6 py-4 text-left">Staff</th>
+              <th className="px-6 py-4 text-left">Designation</th>
               <th className="px-6 py-4 text-left">Type</th>
               <th className="px-6 py-4 text-left">Duration</th>
               <th className="px-6 py-4 text-left">Reason</th>
@@ -74,7 +80,13 @@ const LeaveRequestsList = () => {
             ) : requests.length === 0 ? (
               <tr><td colSpan={6} className="py-10 text-center text-gray-400">No pending leave requests</td></tr>
             ) : (
-              requests.map((request) => (
+              requests.map((request) => {
+
+                const matchedStaff = staffData.find( (staff) =>
+                    staff._id === request.staffId?._id ||
+                    staff.staffId === request.staffId?.staffId
+                );
+                return (
                 <tr key={request._id} className="hover:bg-gray-50/50 transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
@@ -86,6 +98,11 @@ const LeaveRequestsList = () => {
                         <p className="text-[10px] text-gray-400">ID: {request.staffId?.staffId}</p>
                       </div>
                     </div>
+                  </td>
+                  <td className="px-6 py-4">
+                    <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-600 text-[10px] font-bold uppercase">
+                      {matchedStaff?.designation || '-'}
+                    </span>
                   </td>
                   <td className="px-6 py-4">
                     <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-600 text-[10px] font-bold uppercase">
@@ -141,7 +158,9 @@ const LeaveRequestsList = () => {
                     )}
                   </td>
                 </tr>
-              ))
+              )
+              }
+            )
             )}
           </tbody>
         </table>
