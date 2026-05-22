@@ -9,11 +9,7 @@ import {
   ClipboardList, UserCheck, Star, Clock
 } from 'lucide-react';
 
-interface ReportOverviewProps {
-  filterType: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom';
-  startDate: Date | null;
-  endDate: Date | null;
-}
+
 
 const activityData = [
   { day: 'Mon', issues: 45, returns: 32 },
@@ -48,15 +44,7 @@ const ReportOverview: React.FC<ReportOverviewProps> = ({ filterType, startDate }
 
   return (
     <div className="space-y-8 pb-20">
-      {/* Dynamic Header Badge */}
-      <div className="flex items-center gap-3">
-         <div className={`px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 ${
-           isDaily ? 'bg-rose-50 text-rose-600 animate-pulse' : 'bg-blue-50 text-blue-600'
-         }`}>
-            <div className={`w-2 h-2 rounded-full ${isDaily ? 'bg-rose-600' : 'bg-blue-600'}`}></div>
-            {isDaily ? `Live Report: ${displayDate}` : `${filterType} Analysis`}
-         </div>
-      </div>
+    
 
       {/* 1. KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -64,7 +52,7 @@ const ReportOverview: React.FC<ReportOverviewProps> = ({ filterType, startDate }
           { label: 'Total Book Value', value: '₹4,50,000', trend: '+8.4%', isUp: true, icon: Coins, color: 'rose' },
           { label: 'Total Books Issued', value: isDaily ? '42' : '1,284', trend: '+12.5%', isUp: true, icon: BookOpen, color: 'blue' },
           { label: 'Active Members', value: isDaily ? '124' : '842', trend: '+4.2%', isUp: true, icon: Users, color: 'emerald' },
-          { label: 'Revenue Collected', value: isDaily ? '₹3,250' : '₹42,500', trend: '-2.1%', isUp: false, icon: CreditCard, color: 'indigo' },
+          { label: 'Fines Collected', value: isDaily ? '₹3,250' : '₹42,500', trend: '-2.1%', isUp: false, icon: CreditCard, color: 'indigo' },
         ].map((stat, i) => (
           <div key={i} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex justify-between items-start mb-4">

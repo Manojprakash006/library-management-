@@ -99,21 +99,6 @@ const Reports = () => {
         })}
       </div>
 
-      {/* Global Filter Bar (Enhanced) */}
-      <div className="mb-8">
-        <div className="flex items-center gap-2 mb-4 text-sm font-bold text-gray-400 uppercase tracking-widest px-1">
-          <Filter className="w-4 h-4" />
-          Data Scope & Range
-        </div>
-        <ReportFilters 
-          startDate={startDate}
-          endDate={endDate}
-          onDateChange={handleDateChange}
-          filterType={filterType}
-          onFilterTypeChange={setFilterType}
-        />
-      </div>
-
       {/* Main Reporting Canvas */}
       <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
         {renderActiveReport()}
