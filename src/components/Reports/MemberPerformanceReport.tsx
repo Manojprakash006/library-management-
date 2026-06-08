@@ -51,6 +51,7 @@ const MemberPerformanceReport: React.FC<MemberPerformanceReportProps> = ({ start
       currentHoldings: idx % 3
     })).sort((a, b) => b.score - a.score);
   }, [memberList]);
+  console.log("member bprrwowed :", memberActivity)
 
   if (isLoading) {
     return <div className="flex justify-center items-center h-64"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500"></div></div>;
