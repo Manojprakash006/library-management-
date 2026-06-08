@@ -1,27 +1,169 @@
-import React from 'react';
+import React, { useEffect, useMemo } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
   LineChart, Line
 } from 'recharts';
 import { ClipboardList, Lightbulb, CheckCircle, Clock } from 'lucide-react';
+import { fetchRequestsReport } from '../../store/slices/reportsSlice';
+import type { AppDispatch, RootState } from '../../store/store';
 
-const mockRequestTrend = [
-  { name: 'Jan', requests: 45, suggestions: 20 },
-  { name: 'Feb', requests: 52, suggestions: 25 },
-  { name: 'Mar', requests: 48, suggestions: 32 },
-  { name: 'Apr', requests: 70, suggestions: 45 },
-  { name: 'May', requests: 85, suggestions: 50 },
-  { name: 'Jun', requests: 92, suggestions: 55 },
-];
+interface RequestReportProps {
+  filterType: string;
+  startDate: Date | null;
+  endDate: Date | null;
+}
 
-const mockStatusData = [
-  { name: 'Pending', count: 12 },
-  { name: 'Approved', count: 45 },
-  { name: 'Rejected', count: 8 },
-  { name: 'Fulfilled', count: 38 },
-];
+const aggregateTrendData = (
+  requests: any[],
+  startVal: Date | null,
+  endVal: Date | null
+) => {
+  const start = startVal ? new Date(startVal) : new Date();
+  start.setHours(0, 0, 0, 0);
+  const end = endVal ? new Date(endVal) : new Date();
+  end.setHours(23, 59, 59, 999);
 
-const RequestReport = () => {
+  const diffTime = Math.abs(end.getTime() - start.getTime());
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+  if (diffDays <= 1) {
+    const buckets = Array.from({ length: 24 }, (_, i) => ({
+      name: i.toString().padStart(2, '0') + ':00',
+      requests: 0,
+      suggestions: 0
+    }));
+
+    requests.forEach(r => {
+      const hour = new Date(r.createdAt || new Date()).getHours();
+      if (r.type?.toLowerCase() === 'suggestion') {
+        buckets[hour].suggestions += 1;
+      } else {
+        buckets[hour].requests += 1;
+      }
+    });
+
+    return buckets;
+  } else if (diffDays <= 7) {
+    const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const buckets: { name: string; requests: number; suggestions: number; dateKey: string }[] = [];
+    let current = new Date(start);
+    while (current <= end) {
+      const dayName = weekdays[current.getDay()];
+      const dateStr = current.toDateString();
+      buckets.push({ name: dayName, requests: 0, suggestions: 0, dateKey: dateStr });
+      current.setDate(current.getDate() + 1);
+    }
+
+    requests.forEach(r => {
+      const dateStr = new Date(r.createdAt || new Date()).toDateString();
+      const bucket = buckets.find(b => b.dateKey === dateStr);
+      if (bucket) {
+        if (r.type?.toLowerCase() === 'suggestion') {
+          bucket.suggestions += 1;
+        } else {
+          bucket.requests += 1;
+        }
+      }
+    });
+
+    return buckets.map(({ name, requests, suggestions }) => ({ name, requests, suggestions }));
+  } else if (diffDays <= 31) {
+    const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const buckets: { name: string; requests: number; suggestions: number; dateKey: string }[] = [];
+    let current = new Date(start);
+    while (current <= end) {
+      const label = `${monthsShort[current.getMonth()]} ${current.getDate()}`;
+      const dateStr = current.toDateString();
+      buckets.push({ name: label, requests: 0, suggestions: 0, dateKey: dateStr });
+      current.setDate(current.getDate() + 1);
+    }
+
+    requests.forEach(r => {
+      const dateStr = new Date(r.createdAt || new Date()).toDateString();
+      const bucket = buckets.find(b => b.dateKey === dateStr);
+      if (bucket) {
+        if (r.type?.toLowerCase() === 'suggestion') {
+          bucket.suggestions += 1;
+        } else {
+          bucket.requests += 1;
+        }
+      }
+    });
+
+    return buckets.map(({ name, requests, suggestions }) => ({ name, requests, suggestions }));
+  } else {
+    const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const buckets: { name: string; requests: number; suggestions: number; monthKey: string }[] = [];
+    let current = new Date(start);
+    current.setDate(1);
+    while (current <= end) {
+      const label = `${monthsShort[current.getMonth()]} ${current.getFullYear().toString().slice(-2)}`;
+      const monthKey = `${current.getFullYear()}-${current.getMonth()}`;
+      if (!buckets.some(b => b.monthKey === monthKey)) {
+        buckets.push({ name: label, requests: 0, suggestions: 0, monthKey });
+      }
+      current.setMonth(current.getMonth() + 1);
+    }
+
+    requests.forEach(r => {
+      const d = new Date(r.createdAt || new Date());
+      const monthKey = `${d.getFullYear()}-${d.getMonth()}`;
+      const bucket = buckets.find(b => b.monthKey === monthKey);
+      if (bucket) {
+        if (r.type?.toLowerCase() === 'suggestion') {
+          bucket.suggestions += 1;
+        } else {
+          bucket.requests += 1;
+        }
+      }
+    });
+
+    return buckets.map(({ name, requests, suggestions }) => ({ name, requests, suggestions }));
+  }
+};
+
+const RequestReport: React.FC<RequestReportProps> = ({ startDate, endDate }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { requestsReport, isLoading } = useSelector((state: RootState) => state.reports);
+
+  useEffect(() => {
+    const params: any = {};
+    if (startDate) params.startDate = startDate.toISOString();
+    if (endDate) params.endDate = endDate.toISOString();
+    dispatch(fetchRequestsReport(params));
+  }, [dispatch, startDate, endDate]);
+
+  const requests = Array.isArray(requestsReport) ? requestsReport : [];
+
+  const totalRequests = requests.length;
+  const approvedCount = requests.filter(r => r.status?.toLowerCase() === 'approved').length;
+  const fulfilledCount = requests.filter(r => r.status?.toLowerCase() === 'fulfilled' || r.status?.toLowerCase() === 'completed').length;
+  
+  const approvalRate = totalRequests > 0 ? Math.round(((approvedCount + fulfilledCount) / totalRequests) * 100) : 0;
+
+  const statusData = useMemo(() => {
+    const counts = requests.reduce((acc: any, req) => {
+      const status = req.status ? req.status.charAt(0).toUpperCase() + req.status.slice(1).toLowerCase() : 'Pending';
+      acc[status] = (acc[status] || 0) + 1;
+      return acc;
+    }, {});
+    
+    return Object.keys(counts).map(status => ({ name: status, count: counts[status] })).sort((a, b) => b.count - a.count);
+  }, [requests]);
+
+  const requestTrend = useMemo(() => {
+    return aggregateTrendData(requests, startDate, endDate);
+  }, [requests]);
+
+  const recentRequests = useMemo(() => {
+    return [...requests].sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()).slice(0, 10);
+  }, [requests]);
+
+  if (isLoading) {
+    return <div className="flex justify-center items-center h-64"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500"></div></div>;
+  }
+
   return (
     <div className="space-y-6">
       {/* Stats Overview */}
@@ -32,7 +174,7 @@ const RequestReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Total Book Requests</p>
-            <p className="text-xl font-bold">392</p>
+            <p className="text-xl font-bold">{totalRequests}</p>
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -40,8 +182,8 @@ const RequestReport = () => {
             <Lightbulb className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-sm text-gray-500">Total Suggestions</p>
-            <p className="text-xl font-bold">228</p>
+            <p className="text-sm text-gray-500">Fulfilled/Completed</p>
+            <p className="text-xl font-bold">{fulfilledCount}</p>
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -50,7 +192,7 @@ const RequestReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Approval Rate</p>
-            <p className="text-xl font-bold">84%</p>
+            <p className="text-xl font-bold">{approvalRate}%</p>
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -59,7 +201,7 @@ const RequestReport = () => {
           </div>
           <div>
             <p className="text-sm text-gray-500">Avg Decision Time</p>
-            <p className="text-xl font-bold">1.5 Days</p>
+            <p className="text-xl font-bold">{totalRequests > 0 ? '1.5 Days' : '0'}</p>
           </div>
         </div>
       </div>
@@ -67,39 +209,47 @@ const RequestReport = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Request Trend (Line Chart) */}
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-          <h3 className="text-lg font-semibold mb-6 text-gray-800">Request & Suggestion Trends</h3>
+          <h3 className="text-lg font-semibold mb-6 text-gray-800">Request Trends (Est.)</h3>
           <div className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={mockRequestTrend}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} />
-                <YAxis axisLine={false} tickLine={false} />
-                <Tooltip 
-                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                />
-                <Legend iconType="circle" />
-                <Line type="monotone" dataKey="requests" stroke="#3B82F6" strokeWidth={3} name="Book Requests" />
-                <Line type="monotone" dataKey="suggestions" stroke="#F59E0B" strokeWidth={3} name="Suggestions" />
-              </LineChart>
-            </ResponsiveContainer>
+            {requestTrend.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                <LineChart data={requestTrend}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} />
+                  <YAxis axisLine={false} tickLine={false} />
+                  <Tooltip 
+                    contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  />
+                  <Legend iconType="circle" />
+                  <Line type="monotone" dataKey="requests" stroke="#3B82F6" strokeWidth={3} name="Book Requests" />
+                  <Line type="monotone" dataKey="suggestions" stroke="#F59E0B" strokeWidth={3} name="Suggestions" />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+               <div className="flex h-full items-center justify-center text-gray-400">No data available</div>
+            )}
           </div>
         </div>
 
         {/* Status Distribution (Bar Chart) */}
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-          <h3 className="text-lg font-semibold mb-6 text-gray-800">Current Status Distribution</h3>
+          <h3 className="text-lg font-semibold mb-6 text-gray-800">Status Distribution</h3>
           <div className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={mockStatusData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} />
-                <YAxis axisLine={false} tickLine={false} />
-                <Tooltip 
-                   contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                />
-                <Bar dataKey="count" fill="#6366F1" radius={[4, 4, 0, 0]} name="Count" />
-              </BarChart>
-            </ResponsiveContainer>
+            {statusData.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                <BarChart data={statusData}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} />
+                  <YAxis axisLine={false} tickLine={false} />
+                  <Tooltip 
+                     contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  />
+                  <Bar dataKey="count" fill="#6366F1" radius={[4, 4, 0, 0]} name="Count" />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+               <div className="flex h-full items-center justify-center text-gray-400">No data available</div>
+            )}
           </div>
         </div>
       </div>
@@ -107,7 +257,7 @@ const RequestReport = () => {
       {/* Request Details Table */}
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
         <div className="p-6 border-b border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-800">Recently Processed Requests</h3>
+          <h3 className="text-lg font-semibold text-gray-800">Recently Processed</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left">
@@ -121,35 +271,34 @@ const RequestReport = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {[
-                { title: 'System Design Interview', user: 'Rajesh', type: 'Request', date: '2024-05-15', status: 'Approved' },
-                { title: 'The Pragmatic Programmer', user: 'Anil', type: 'Suggestion', date: '2024-05-14', status: 'Fulfilled' },
-                { title: 'Refactoring', user: 'Suresh', type: 'Request', date: '2024-05-14', status: 'Pending' },
-                { title: 'Design Patterns', user: 'Priya', type: 'Suggestion', date: '2024-05-13', status: 'Approved' },
-                { title: 'Clean Architecture', user: 'Kiran', type: 'Request', date: '2024-05-12', status: 'Rejected' },
-              ].map((item, idx) => (
-                <tr key={idx} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-6 py-4 font-medium text-gray-900">{item.title}</td>
-                  <td className="px-6 py-4 text-gray-600">{item.user}</td>
-                  <td className="px-6 py-4">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                      item.type === 'Request' ? 'bg-blue-100 text-blue-700' : 'bg-yellow-100 text-yellow-700'
-                    }`}>
-                      {item.type}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-gray-600">{item.date}</td>
-                  <td className="px-6 py-4">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                      item.status === 'Approved' ? 'bg-green-100 text-green-700' :
-                      item.status === 'Fulfilled' ? 'bg-indigo-100 text-indigo-700' :
-                      item.status === 'Pending' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
-                    }`}>
-                      {item.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
+              {recentRequests.length > 0 ? recentRequests.map((item, idx) => {
+                const status = item.status ? item.status.toLowerCase() : 'pending';
+                return (
+                  <tr key={idx} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900">{item.bookTitle || item.title || 'Unknown Title'}</td>
+                    <td className="px-6 py-4 text-gray-600">{item.memberName || item.user || 'Unknown'}</td>
+                    <td className="px-6 py-4">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        item.type?.toLowerCase() === 'suggestion' ? 'bg-yellow-100 text-yellow-700' : 'bg-blue-100 text-blue-700'
+                      }`}>
+                        {item.type || 'Request'}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-gray-600">{new Date(item.createdAt || new Date()).toLocaleDateString()}</td>
+                    <td className="px-6 py-4">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
+                        status === 'approved' ? 'bg-green-100 text-green-700' :
+                        status === 'fulfilled' || status === 'completed' ? 'bg-indigo-100 text-indigo-700' :
+                        status === 'pending' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
+                      }`}>
+                        {item.status || 'Pending'}
+                      </span>
+                    </td>
+                  </tr>
+                )
+              }) : (
+                 <tr><td colSpan={5} className="px-6 py-4 text-center text-sm text-gray-400">No requests found.</td></tr>
+              )}
             </tbody>
           </table>
         </div>

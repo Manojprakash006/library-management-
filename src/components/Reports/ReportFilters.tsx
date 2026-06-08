@@ -1,5 +1,4 @@
-import React from 'react';
-import { Calendar, ChevronDown } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 
@@ -20,12 +19,12 @@ const ReportFilters: React.FC<ReportFiltersProps> = ({
 }) => {
   return (
     <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6 flex flex-wrap items-center justify-between gap-4">
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 flex-wrap">
         {/* Daily Date Picker */}
         <div className="relative">
           <DatePicker
             selected={filterType === 'daily' ? startDate : new Date()}
-            onChange={(date) => {
+            onChange={(date: any) => {
               onFilterTypeChange('daily');
               onDateChange([date, date]);
             }}
@@ -64,8 +63,36 @@ const ReportFilters: React.FC<ReportFiltersProps> = ({
             Custom
           </button>
         </div>
+
+        {filterType === 'custom' && (
+          <div className="relative">
+            <DatePicker
+              selectsRange={true}
+              startDate={startDate}
+              endDate={endDate}
+              onChange={(update: [Date | null, Date | null]) => {
+                onDateChange(update);
+              }}
+              isClearable={true}
+              placeholderText="Select date range"
+              className="pl-9 pr-4 py-2 border border-blue-200 bg-blue-50 text-blue-700 rounded-lg text-sm font-bold transition-all focus:outline-none w-56 shadow-sm"
+              dateFormat="dd MMM yyyy"
+            />
+            <Calendar className="absolute left-3 top-2.5 w-4 h-4 text-blue-600" />
+          </div>
+        )}
       </div>
 
+      {startDate && endDate && (
+        <div className="flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-100 rounded-lg text-slate-600 text-sm font-semibold shadow-sm">
+          <Calendar className="w-4 h-4 text-slate-500" />
+          <span>
+            {startDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
+            {' - '}
+            {endDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
+          </span>
+        </div>
+      )}
     </div>
   );
 };
