@@ -96,6 +96,7 @@ export const API_END_POINTS = {
     rackInventory: "/library/books/reports/rack-inventory",
     rackInventoryByNumber: "/library/books/reports/rack-inventory/:rackNumber",
     memberActivity: "/library/books/reports/member-activity",
+<<<<<<< HEAD
     overview: "/library/books/reports/overview",
     staff: "/library/books/reports/staff",
     books: "/library/books/reports/books",
@@ -103,6 +104,18 @@ export const API_END_POINTS = {
     payments: "/library/books/reports/payments",
     requests: "/library/books/reports/requests",
     reviews: "/library/books/reports/reviews",
+=======
+    staffPerformance: "/library/members/staff/reports/staff-performance",
+    booksPerformance: "/library/books/books/reports/books-performance",
+    membersPerformance: "/library/members/members/reports/members-performance",
+    payments: "/library/payments/fines/reports/payments",
+    requests: "/library/requests/requests/reports/requests",
+    reviews: "/library/books/books/reports/reviews",
+    issuesOverview: "/library/issues/issues/reports/overview",
+    booksOverview: "/library/books/books/reports/overview",
+    membersOverview: "/library/members/members/reports/overview",
+    paymentsOverview: "/library/payments/fines/reports/overview",
+>>>>>>> 5ef83a9313b9004493cc71f9e02ac57214bbf798
   },
 
   racks: {

@@ -6,9 +6,6 @@ import {
   CreditCard, 
   ClipboardList, 
   LayoutDashboard,
-  Calendar,
-  Filter,
-  Download,
   Activity,
   Star
 } from "lucide-react";
@@ -23,14 +20,44 @@ import BookReviewReport from "../../components/Reports/BookReviewReport";
 
 const Reports = () => {
   const [activeTab, setActiveTab] = useState("overview");
+<<<<<<< HEAD
   const [startDate, setStartDate] = useState<Date | null>(new Date());
   const [endDate, setEndDate] = useState<Date | null>(new Date());
   const [filterType, setFilterType] = useState<'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom'>('daily');
+=======
+  const [startDate, setStartDate] = useState<Date | null>(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 30);
+    return d;
+  });
+  const [endDate, setEndDate] = useState<Date | null>(new Date());
+  const [filterType, setFilterType] = useState<'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom'>('monthly');
+>>>>>>> 5ef83a9313b9004493cc71f9e02ac57214bbf798
 
   const handleDateChange = (dates: [Date | null, Date | null]) => {
     const [start, end] = dates;
     setStartDate(start);
     setEndDate(end);
+  };
+
+  const handleFilterTypeChange = (type: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom') => {
+    setFilterType(type);
+    const today = new Date();
+    let start = new Date();
+    if (type === 'daily') {
+      start = new Date();
+    } else if (type === 'weekly') {
+      start.setDate(today.getDate() - 7);
+    } else if (type === 'monthly') {
+      start.setDate(today.getDate() - 30);
+    } else if (type === 'yearly') {
+      start.setDate(today.getDate() - 365);
+    }
+
+    if (type !== 'custom') {
+      setStartDate(start);
+      setEndDate(today);
+    }
   };
 
   const tabs = [
@@ -78,6 +105,14 @@ const Reports = () => {
         </div>
       </div>
 
+      <ReportFilters 
+        startDate={startDate} 
+        endDate={endDate} 
+        onDateChange={handleDateChange}
+        filterType={filterType}
+        onFilterTypeChange={handleFilterTypeChange}
+      />
+
       {/* Modern Segmented Navigation */}
       <div className="bg-white p-2 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-1 mb-8 overflow-x-auto no-scrollbar">
         {tabs.map((tab) => {
@@ -97,21 +132,6 @@ const Reports = () => {
             </button>
           );
         })}
-      </div>
-
-      {/* Global Filter Bar (Enhanced) */}
-      <div className="mb-8">
-        <div className="flex items-center gap-2 mb-4 text-sm font-bold text-gray-400 uppercase tracking-widest px-1">
-          <Filter className="w-4 h-4" />
-          Data Scope & Range
-        </div>
-        <ReportFilters 
-          startDate={startDate}
-          endDate={endDate}
-          onDateChange={handleDateChange}
-          filterType={filterType}
-          onFilterTypeChange={setFilterType}
-        />
       </div>
 
       {/* Main Reporting Canvas */}

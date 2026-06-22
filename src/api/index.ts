@@ -100,6 +100,7 @@ class Client {
       rackInventory: (params?: any) => httpClient.get(API_END_POINTS.reports.rackInventory, params),
       rackInventoryByNumber: (rackNumber: string, params?: any) => httpClient.get(API_END_POINTS.reports.rackInventoryByNumber.replace(":rackNumber", rackNumber), params),
       memberActivity: (params?: any) => httpClient.get(API_END_POINTS.reports.memberActivity, params),
+<<<<<<< HEAD
       overview: (params?: any) => httpClient.get(API_END_POINTS.reports.overview, params),
       staff: (params?: any) => httpClient.get(API_END_POINTS.reports.staff, params),
       books: (params?: any) => httpClient.get(API_END_POINTS.reports.books, params),
@@ -107,6 +108,18 @@ class Client {
       payments: (params?: any) => httpClient.get(API_END_POINTS.reports.payments, params),
       requests: (params?: any) => httpClient.get(API_END_POINTS.reports.requests, params),
       reviews: (params?: any) => httpClient.get(API_END_POINTS.reports.reviews, params),
+=======
+      staffPerformance: (params?: any) => httpClient.get(API_END_POINTS.reports.staffPerformance, params),
+      booksPerformance: (params?: any) => httpClient.get(API_END_POINTS.reports.booksPerformance, params),
+      membersPerformance: (params?: any) => httpClient.get(API_END_POINTS.reports.membersPerformance, params),
+      payments: (params?: any) => httpClient.get(API_END_POINTS.reports.payments, params),
+      requests: (params?: any) => httpClient.get(API_END_POINTS.reports.requests, params),
+      reviews: (params?: any) => httpClient.get(API_END_POINTS.reports.reviews, params),
+      issuesOverview: (params?: any) => httpClient.get(API_END_POINTS.reports.issuesOverview, params),
+      booksOverview: (params?: any) => httpClient.get(API_END_POINTS.reports.booksOverview, params),
+      membersOverview: (params?: any) => httpClient.get(API_END_POINTS.reports.membersOverview, params),
+      paymentsOverview: (params?: any) => httpClient.get(API_END_POINTS.reports.paymentsOverview, params),
+>>>>>>> 5ef83a9313b9004493cc71f9e02ac57214bbf798
     },
 
     racks: {

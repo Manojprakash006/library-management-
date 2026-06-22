@@ -5,6 +5,7 @@ import {
   fetchOverdueReport,
   fetchRackInventory,
   fetchMemberActivity,
+<<<<<<< HEAD
   fetchOverviewReport,
   fetchStaffReport,
   fetchBooksReport,
@@ -12,6 +13,15 @@ import {
   fetchPaymentsReport,
   fetchRequestsReport,
   fetchReviewsReport,
+=======
+  fetchStaffPerformanceReport,
+  fetchBooksPerformanceReport,
+  fetchMembersPerformanceReport,
+  fetchPaymentsReport,
+  fetchRequestsReport,
+  fetchReviewsReport,
+  fetchReportsOverview,
+>>>>>>> 5ef83a9313b9004493cc71f9e02ac57214bbf798
 } from '../../features/Reports/thunks';
 
 interface DailyIssueReturn {
@@ -49,6 +59,7 @@ interface ReportsState {
   overdueReport: OverdueReport | null;
   rackInventory: RackInventory[];
   memberActivity: MemberActivity | null;
+<<<<<<< HEAD
   overviewReport: any | null;
   staffReport: any | null;
   booksReport: any | null;
@@ -56,6 +67,15 @@ interface ReportsState {
   paymentsReport: any | null;
   requestsReport: any | null;
   reviewsReport: any | null;
+=======
+  staffPerformance: any[] | null;
+  booksPerformance: any[] | null;
+  membersPerformance: any[] | null;
+  paymentsReport: any[] | null;
+  requestsReport: any[] | null;
+  reviewsReport: any[] | null;
+  overviewReport: any | null;
+>>>>>>> 5ef83a9313b9004493cc71f9e02ac57214bbf798
   isLoading: boolean;
   error: string | null;
 }
@@ -65,6 +85,7 @@ const initialState: ReportsState = {
   overdueReport: null,
   rackInventory: [],
   memberActivity: null,
+<<<<<<< HEAD
   overviewReport: null,
   staffReport: null,
   booksReport: null,
@@ -72,6 +93,15 @@ const initialState: ReportsState = {
   paymentsReport: null,
   requestsReport: null,
   reviewsReport: null,
+=======
+  staffPerformance: null,
+  booksPerformance: null,
+  membersPerformance: null,
+  paymentsReport: null,
+  requestsReport: null,
+  reviewsReport: null,
+  overviewReport: null,
+>>>>>>> 5ef83a9313b9004493cc71f9e02ac57214bbf798
   isLoading: false,
   error: null,
 };
@@ -155,6 +185,7 @@ const reportsSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload as string;
       })
+<<<<<<< HEAD
       // 1. Overview Report
       .addCase(fetchOverviewReport.pending, (state) => {
         state.isLoading = true;
@@ -246,6 +277,36 @@ const reportsSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload as string;
       });
+=======
+      // Fetch Staff Performance
+      .addCase(fetchStaffPerformanceReport.pending, (state) => { state.isLoading = true; state.error = null; })
+      .addCase(fetchStaffPerformanceReport.fulfilled, (state, action) => { state.isLoading = false; state.staffPerformance = action.payload; })
+      .addCase(fetchStaffPerformanceReport.rejected, (state, action) => { state.isLoading = false; state.error = action.payload as string; })
+      // Fetch Books Performance
+      .addCase(fetchBooksPerformanceReport.pending, (state) => { state.isLoading = true; state.error = null; })
+      .addCase(fetchBooksPerformanceReport.fulfilled, (state, action) => { state.isLoading = false; state.booksPerformance = action.payload; })
+      .addCase(fetchBooksPerformanceReport.rejected, (state, action) => { state.isLoading = false; state.error = action.payload as string; })
+      // Fetch Members Performance
+      .addCase(fetchMembersPerformanceReport.pending, (state) => { state.isLoading = true; state.error = null; })
+      .addCase(fetchMembersPerformanceReport.fulfilled, (state, action) => { state.isLoading = false; state.membersPerformance = action.payload; })
+      .addCase(fetchMembersPerformanceReport.rejected, (state, action) => { state.isLoading = false; state.error = action.payload as string; })
+      // Fetch Payments Report
+      .addCase(fetchPaymentsReport.pending, (state) => { state.isLoading = true; state.error = null; })
+      .addCase(fetchPaymentsReport.fulfilled, (state, action) => { state.isLoading = false; state.paymentsReport = action.payload; })
+      .addCase(fetchPaymentsReport.rejected, (state, action) => { state.isLoading = false; state.error = action.payload as string; })
+      // Fetch Requests Report
+      .addCase(fetchRequestsReport.pending, (state) => { state.isLoading = true; state.error = null; })
+      .addCase(fetchRequestsReport.fulfilled, (state, action) => { state.isLoading = false; state.requestsReport = action.payload; })
+      .addCase(fetchRequestsReport.rejected, (state, action) => { state.isLoading = false; state.error = action.payload as string; })
+      // Fetch Reviews Report
+      .addCase(fetchReviewsReport.pending, (state) => { state.isLoading = true; state.error = null; })
+      .addCase(fetchReviewsReport.fulfilled, (state, action) => { state.isLoading = false; state.reviewsReport = action.payload; })
+      .addCase(fetchReviewsReport.rejected, (state, action) => { state.isLoading = false; state.error = action.payload as string; })
+      // Fetch Reports Overview
+      .addCase(fetchReportsOverview.pending, (state) => { state.isLoading = true; state.error = null; })
+      .addCase(fetchReportsOverview.fulfilled, (state, action) => { state.isLoading = false; state.overviewReport = action.payload; })
+      .addCase(fetchReportsOverview.rejected, (state, action) => { state.isLoading = false; state.error = action.payload as string; });
+>>>>>>> 5ef83a9313b9004493cc71f9e02ac57214bbf798
   },
 });
 
@@ -255,6 +316,7 @@ export {
   fetchOverdueReport,
   fetchRackInventory,
   fetchMemberActivity,
+<<<<<<< HEAD
   fetchOverviewReport,
   fetchStaffReport,
   fetchBooksReport,
@@ -262,6 +324,15 @@ export {
   fetchPaymentsReport,
   fetchRequestsReport,
   fetchReviewsReport,
+=======
+  fetchStaffPerformanceReport,
+  fetchBooksPerformanceReport,
+  fetchMembersPerformanceReport,
+  fetchPaymentsReport,
+  fetchRequestsReport,
+  fetchReviewsReport,
+  fetchReportsOverview,
+>>>>>>> 5ef83a9313b9004493cc71f9e02ac57214bbf798
 } from '../../features/Reports/thunks';
 
 export const { clearReportsError } = reportsSlice.actions;
