@@ -57,6 +57,7 @@ class HttpClient {
     const response = await Axios.put(url, data, {
       params: params,
     });
+    console.log('HTTP update body', data);
     return response?.data;
   }
 

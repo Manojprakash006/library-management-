@@ -146,6 +146,7 @@ const AttendanceList = () => {
           <thead className="bg-gray-50 text-gray-500 uppercase text-[10px] font-bold tracking-wider">
             <tr>
               <th className="px-6 py-4 text-left">Staff Info</th>
+              <th className="px-6 py-4 text-left">Designation</th>
               <th className="px-6 py-4 text-left">Check In</th>
               <th className="px-6 py-4 text-left">Break Time</th>
               <th className="px-6 py-4 text-left">Check Out</th>
@@ -170,6 +171,11 @@ const AttendanceList = () => {
                         ({record.staffId?.shift?.startTime || '09:00 AM'} - {record.staffId?.shift?.endTime || '06:00 PM'})
                       </span>
                     </div>
+                  </td>
+                  <td className="px-6 py-4">
+                    <span className="text-gray-500">
+                      {record.staffId?.designation}
+                    </span>
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex flex-col">

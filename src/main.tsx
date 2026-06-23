@@ -6,6 +6,12 @@ import { AuthProvider } from './contexts/AuthContext.tsx'
 import './index.css'
 import App from './App.tsx'
 
+const loader = document.getElementById("initial-loader");
+
+  if (loader) {
+    loader.remove();
+  }
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Provider store={store}>

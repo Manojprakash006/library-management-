@@ -82,17 +82,22 @@ export const removeRequest = createAsyncThunk(
   }
 );
 
-export const approveBookRequest = createAsyncThunk(
-  'requests/approve',
-  async (id: string, { rejectWithValue }) => {
-    try {
-      const response = await approveRequest(id);
-      return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to approve request');
+export const approveBookRequest = createAsyncThunk( 'requests/approve', async (
+      payload: { id: string; renewDays?: number },
+      { rejectWithValue }
+    ) => {
+      try {
+        const response = await approveRequest(payload.id, {
+          renewDays: payload.renewDays,
+        });
+        return response;
+      } catch (error: any) {
+        return rejectWithValue(
+          error.response?.data?.message || 'Failed to approve request'
+        );
+      }
     }
-  }
-);
+  );
 
 export const rejectBookRequest = createAsyncThunk(
   'requests/reject',

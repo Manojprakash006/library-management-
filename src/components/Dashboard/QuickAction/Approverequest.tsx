@@ -16,16 +16,21 @@ type Props = {
     bookId?: any;
     member?: any;
     memberId?: any;
+    requestType?: string;
   };
 };
 
 const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
+  console.log(request)
   const [showSuccess, setShowSuccess] = useState(false);
 
   const [isApproving, setIsApproving] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
 
   const { books } = useSelector((state: RootState) => state.books);
+
+  const [renewDays, setRenewDays] = useState<number>(0);
+  const isRenewRequest = request?.requestType?.toUpperCase() === "RENEW";
 
   const booksMap = useMemo(() => {
     const map: Record<string, any> = {};
@@ -63,7 +68,11 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
 
     setIsApproving(true);
     try {
-      await dispatch(approveBookRequest(requestId)).unwrap();
+      console.log('sending renew days', renewDays);
+      await dispatch(approveBookRequest({
+        id: requestId,
+        renewDays: isRenewRequest ? renewDays : undefined
+      })).unwrap();
       toast.success("Request approved successfully!");
       dispatch(fetchPendingRequestsCount());
       setShowSuccess(true);
@@ -102,6 +111,19 @@ const ApproveBookRequest: React.FC<Props> = ({ onClose, request = {} }) => {
             <h3 className="text-lg font-semibold">{book?.title || 'Unknown Title'}</h3>
             <p className="text-gray-500">by {book?.author || 'Unknown'}</p>
             <p className="text-gray-500">Request ID: {requestId || 'N/A'}</p>
+            {isRenewRequest && (
+              <p className="text-gray-500 font-bold">
+                Renew Days:
+                <input
+                  className="font-normal ml-2 border px-2 py-1 rounded"
+                  type="number"
+                  min={1}
+                  value={renewDays}
+                  onChange={(e) => setRenewDays(Number(e.target.value))}
+                  placeholder="Enter Renew Days"
+                />
+              </p>
+            )}
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-4">

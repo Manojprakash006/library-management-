@@ -444,6 +444,7 @@ const System = () => {
                     <span>Cancel</span>
                   </button>
                   <button
+                  type="button"
                     disabled={infoLoading}
                     onClick={async () => {
                       try {
@@ -473,8 +474,6 @@ const System = () => {
                           return;
                         }
 
-                        await dispatch(updatePublicInfo(tempInfo)).unwrap();
-
                         const today = dayjs().startOf('day');
                           if (
                             tempInfo.holidayFromDate &&
@@ -482,12 +481,13 @@ const System = () => {
                           ) {
                             const fromDate = dayjs(tempInfo.holidayFromDate).startOf('day');
                             const toDate = dayjs(tempInfo.holidayToDate).startOf('day');
-
                             if (fromDate.isSame(today) && toDate.isSame(today)) {
                               toast.error("Please select at least next day for holiday");
                               return;
                             }
                           }
+
+                        await dispatch(updatePublicInfo(tempInfo)).unwrap();
 
                         await dispatch(fetchLibraryInfo());
 
@@ -895,7 +895,7 @@ const System = () => {
                                   )}
                                 </p>
                               </div>
-                            )
+                            )    
 
                           ) : libraryInfo?.holidaysInfo === "Closed on public holidays" ? (
 

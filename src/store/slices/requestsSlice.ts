@@ -159,7 +159,7 @@ const requestsSlice = createSlice({
         state.isLoading = true;
         state.error = null;
         // Optimistic update
-        const id = action.meta.arg;
+        const id = action.meta.arg.id;
         const index = state.requests.findIndex((r) => r._id === id);
         if (index !== -1) {
           state.requests[index].status = 'Approved';

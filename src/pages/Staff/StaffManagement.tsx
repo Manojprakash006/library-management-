@@ -250,6 +250,7 @@ const StaffManagement = () => {
                 <tr>
                   <th className="p-3 text-left">Staff ID</th>
                   <th className="p-3 text-left">Name</th>
+                  <th className="p-3 text-left">Designation</th>
                   <th className="p-3 text-left">Email</th>
                   <th className="p-3 text-left">Phone</th>
                   <th className="p-3 text-left">Shift</th>
@@ -282,6 +283,7 @@ const StaffManagement = () => {
                             </div>
                             {displayName}
                           </td>
+                          <td className="p-3 text-gray-500">{staffMember.designation}</td>
                           <td className="p-3 text-gray-500">{staffMember.email}</td>
                           <td className="p-3 text-gray-500">{staffMember.phoneNumber || staffMember.phone || '-'}</td>
                                                     <td className="p-3">
@@ -331,7 +333,7 @@ const StaffManagement = () => {
       )}
 
       {activeTab === 'attendance' && <AttendanceList />}
-      {activeTab === 'leaves' && <LeaveRequestsList />}
+      {activeTab === 'leaves' && <LeaveRequestsList staffData = {staff}/>}
       {activeTab === 'shifts' && <ShiftManagementList />}
 
       {showAddstaffBook && <Addstafbook onClose={() => setShowAddBook(false)} />}
