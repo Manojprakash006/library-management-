@@ -439,8 +439,7 @@ export const FinePayments = () => {
                                 setShowCreateModal(true);
                               }}
                               className="p-1.5 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition"
-                              title="Edit Fine"
-                            >
+                              title="Edit Fine" >
                               <Edit2 size={14} />
                             </button>
                             <button
